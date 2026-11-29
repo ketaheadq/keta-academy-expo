@@ -7,12 +7,12 @@ Styled with [Tailwind CSS](https://tailwindcss.com/) via [Uniwind](https://uniwi
 ## Getting Started
 
 ```bash
-pnpm install
+npm install
 cp .env.example .env   # then edit if you need a non-default API URL
-pnpm dev
+npm run dev
 ```
 
-`pnpm dev` starts Metro and prints a QR code plus a menu. From there:
+`npm run dev` starts Metro and prints a QR code plus a menu. From there:
 
 - press `w` to open the app in a browser — no emulator needed, the fastest way to check routing and rendering
 - press `a` to launch on an Android emulator or connected device
@@ -25,7 +25,7 @@ pnpm dev
 | --- | --- | --- |
 | `EXPO_PUBLIC_STRAPI_URL` | `https://admin.ketalearn.cloud` | Strapi API base URL |
 
-Only `EXPO_PUBLIC_`-prefixed variables are inlined into the bundle, and they are baked in at build time — after changing `.env` you must restart Metro with `pnpm dev` (the `-c` flag also clears the cache).
+Only `EXPO_PUBLIC_`-prefixed variables are inlined into the bundle, and they are baked in at build time — after changing `.env` you must restart Metro with `npm run dev` (the `-c` flag also clears the cache).
 
 ## Choosing a test target
 
@@ -33,22 +33,22 @@ Pick the cheapest target that can actually exercise what you changed.
 
 | Target | Setup cost | Use it for | Cannot do |
 | --- | --- | --- | --- |
-| Web (`pnpm web`) | none | routing, layout, data fetching, empty/error states | native modules, gestures, real video playback |
+| Web (`npm run web`) | none | routing, layout, data fetching, empty/error states | native modules, gestures, real video playback |
 | Physical phone + Expo Go | none | quick UI checks, touch behaviour, camera-free flows | libraries whose native code is not bundled into Expo Go |
 | Android emulator | medium | the default day-to-day target; works on Windows, Linux **and** macOS; `adb` access | iOS-only behaviour |
 | iOS simulator | high (macOS + Xcode) | iOS layout, safe areas, navigation transitions | anything on Windows/Linux — Apple does not ship a simulator for them |
 | Development build | medium | release-like behaviour, profiling, and **any** native module | — |
 
-**Which one does this app need?** Today every native module actually imported by `src/` is part of Expo Go, so Expo Go and the emulator both work without extra setup. Adding any library with native code that Expo Go does not ship has the same effect: check with `pnpm exec expo install --check` after adding dependencies.
+**Which one does this app need?** Today every native module actually imported by `src/` is part of Expo Go, so Expo Go and the emulator both work without extra setup. Adding any library with native code that Expo Go does not ship has the same effect: check with `npx expo install --check` after adding dependencies.
 
 ### When you need a development build
 
 A development build is your own custom Expo Go containing this project's native code. You need one for native modules outside Expo Go, for release-mode profiling, and for anything involving `expo-updates`.
 
 ```bash
-pnpm add expo-dev-client     # once
-pnpm ios                     # builds + installs on the simulator (macOS)
-pnpm android                 # builds + installs on the emulator/device
+npm install expo-dev-client     # once
+npm run ios                     # builds + installs on the simulator (macOS)
+npm run android                 # builds + installs on the emulator/device
 ```
 
 Both commands require the platform toolchain below. First run compiles native code and takes several minutes; afterwards it is incremental. Alternatively use [EAS Build](https://docs.expo.dev/build/introduction/) with a `development` profile to build in the cloud — that is the only way to get an iOS build without a Mac.
@@ -163,7 +163,7 @@ adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do 
 ### Running against the emulator
 
 ```bash
-pnpm android     # or press `a` in the Metro menu
+npm run android     # or press `a` in the Metro menu
 ```
 
 Metro serves the bundle over the network. Emulators reach the host automatically, but a **physical device over USB** needs port forwarding:
@@ -172,7 +172,7 @@ Metro serves the bundle over the network. Emulators reach the host automatically
 adb reverse tcp:8081 tcp:8081
 ```
 
-For a device on the same Wi-Fi, run `pnpm dev` and scan the QR code, or press `s` in Metro to switch to tunnel mode if the network blocks the connection.
+For a device on the same Wi-Fi, run `npm run dev` and scan the QR code, or press `s` in Metro to switch to tunnel mode if the network blocks the connection.
 
 ## Routes
 
@@ -233,15 +233,15 @@ Two linters, deliberately split so neither duplicates the other:
 ### Commands
 
 ```bash
-pnpm verify        # typecheck + biome + eslint — run before every commit
-pnpm typecheck     # tsc --noEmit
-pnpm lint          # biome --write (auto-fixes formatting and safe lint fixes)
-pnpm lint:eslint   # eslint only, no writes
-pnpm lint:ci       # biome check + eslint, no writes (what CI runs)
-pnpm doctor        # expo-doctor
+npm run verify        # typecheck + biome + eslint — run before every commit
+npm run typecheck     # tsc --noEmit
+npm run lint          # biome --write (auto-fixes formatting and safe lint fixes)
+npm run lint:eslint   # eslint only, no writes
+npm run lint:ci       # biome check + eslint, no writes (what CI runs)
+npm run doctor        # expo-doctor
 ```
 
-**How to work with them.** `pnpm lint` rewrites files, so run it after finishing an edit and review the diff. It applies only *safe* fixes — unsafe ones (for example removing a hook dependency) are reported and must be handled by hand. `pnpm lint:ci` never writes and exits non-zero on anything unresolved, which makes it the right gate for CI.
+**How to work with them.** `npm run lint` rewrites files, so run it after finishing an edit and review the diff. It applies only *safe* fixes — unsafe ones (for example removing a hook dependency) are reported and must be handled by hand. `npm run lint:ci` never writes and exits non-zero on anything unresolved, which makes it the right gate for CI.
 
 If a hook dependency warning is intentional, suppress it on the line directly above the hook with a reason attached:
 
@@ -249,7 +249,7 @@ If a hook dependency warning is intentional, suppress it on the line directly ab
 // biome-ignore lint/correctity/useExhaustiveDependencies: depsKey and nonce are re-run triggers, not values read inside the effect.
 ```
 
-`pnpm doctor` runs [expo-doctor](https://docs.expo.dev/workflow/expo-doctor/): 18 checks covering dependency version alignment with the installed Expo SDK, native config sanity in `app.json`, and common misconfigurations. Run it after upgrading Expo, after adding a native dependency, and whenever a build fails for a reason you cannot explain. It is read-only — it reports, it never changes your project.
+`npm run doctor` runs [expo-doctor](https://docs.expo.dev/workflow/expo-doctor/): 18 checks covering dependency version alignment with the installed Expo SDK, native config sanity in `app.json`, and common misconfigurations. Run it after upgrading Expo, after adding a native dependency, and whenever a build fails for a reason you cannot explain. It is read-only — it reports, it never changes your project.
 
 ## Adding components
 

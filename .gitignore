@@ -32,7 +32,6 @@ expo-env.d.ts
 npm-debug.*
 yarn-debug.*
 yarn-error.*
-pnpm-debug.*
 output.txt
 
 # local env files
