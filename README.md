@@ -39,10 +39,7 @@ Pick the cheapest target that can actually exercise what you changed.
 | iOS simulator | high (macOS + Xcode) | iOS layout, safe areas, navigation transitions | anything on Windows/Linux — Apple does not ship a simulator for them |
 | Development build | medium | release-like behaviour, profiling, and **any** native module | — |
 
-**Which one does this app need?** Today every native module actually imported by `src/` is part of Expo Go, so Expo Go and the emulator both work without extra setup. Two caveats:
-
-- `react-native-keyboard-controller` is in `package.json` but **never imported** — a leftover from the React Native Reusables template. It contains native code, which Expo Go does not ship. The moment you import it, Expo Go stops working and you need a development build. Either remove the dependency or keep it unused.
-- Adding any other library with native code has the same effect. Check with `pnpm exec expo install --check` after adding dependencies.
+**Which one does this app need?** Today every native module actually imported by `src/` is part of Expo Go, so Expo Go and the emulator both work without extra setup. Adding any library with native code that Expo Go does not ship has the same effect: check with `pnpm exec expo install --check` after adding dependencies.
 
 ### When you need a development build
 

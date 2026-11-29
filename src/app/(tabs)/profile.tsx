@@ -18,6 +18,7 @@ import {
 	Users,
 } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { BrandMark } from '@/components/shared/brand-mark';
 import { Reveal } from '@/components/shared/motion';
 import { useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
@@ -167,9 +168,10 @@ export default function ProfileScreen() {
 			<MenuSection entries={SUPPORT} onNavigate={router.push} delay={200} />
 			<MenuSection entries={LEGAL} onNavigate={router.push} delay={260} />
 
-			<Text className="mt-8 mb-4 text-center text-muted-foreground text-xs">
-				Keta Akademi v1.0.0
-			</Text>
+			<View className="mt-8 mb-4 flex-row items-center justify-center gap-2">
+				<BrandMark size={28} />
+				<Text className="text-muted-foreground text-xs">Keta Akademi v1.0.0</Text>
+			</View>
 		</ScrollView>
 	);
 }

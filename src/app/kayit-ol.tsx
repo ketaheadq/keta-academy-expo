@@ -1,6 +1,7 @@
 import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, GraduationCap, HelpCircle, Sparkles, Trophy, Users } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { BrandMark } from '@/components/shared/brand-mark';
 import { appHref, safeAppReturnPath, withAppReturn } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import { useAuthError, useAuthLoading, useAuthStore } from '@/stores/auth-store';
@@ -54,6 +55,9 @@ export default function SignUpScreen() {
 			<Stack.Screen options={{ title: 'Kayıt Ol' }} />
 			<ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
 				<View className="items-center py-6">
+					<View className="mb-5">
+						<BrandMark size={72} />
+					</View>
 					<View className="mb-4 flex-row items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-2">
 						<Sparkles size={14} color={colors.accent} />
 						<Text className="font-bold text-accent text-xs">Yeni</Text>

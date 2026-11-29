@@ -1,7 +1,8 @@
 import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { BookOpen, GraduationCap, Shield, Users } from 'lucide-react-native';
+import { BookOpen, Shield, Users } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { BrandMark } from '@/components/shared/brand-mark';
 import { appHref, safeAppReturnPath, withAppReturn } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import {
@@ -41,9 +42,7 @@ export default function SignInScreen() {
 			<ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
 				{isAuthenticated ? (
 					<View className="flex-1 items-center gap-4 py-16">
-						<View className="size-16 items-center justify-center rounded-full bg-primary">
-							<GraduationCap size={32} color={colors.primaryForeground} />
-						</View>
+						<BrandMark size={64} />
 						<Text className="text-center font-bold text-2xl text-foreground">
 							{user?.name ?? 'KetaLearn'}
 						</Text>
@@ -60,8 +59,8 @@ export default function SignInScreen() {
 				) : (
 					<>
 						<View className="items-center py-6">
-							<View className="mb-5 size-16 items-center justify-center rounded-full bg-primary">
-								<GraduationCap size={32} color={colors.primaryForeground} />
+							<View className="mb-5">
+								<BrandMark size={72} />
 							</View>
 							<Text className="font-bold text-3xl text-foreground">Tekrar Hoşgeldiniz!</Text>
 							<Text className="mt-2 text-center text-muted-foreground">
