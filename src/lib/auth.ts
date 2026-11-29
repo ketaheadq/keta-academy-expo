@@ -1,3 +1,4 @@
+import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { safeAppReturnPath } from '@/lib/routes';
@@ -46,12 +47,7 @@ const PENDING_GOOGLE_AUTH_KEY = 'keta-google-auth-state';
 const GOOGLE_AUTH_SCHEME = 'ketaakademi';
 
 function createOAuthState(): string {
-	if (!globalThis.crypto?.getRandomValues) {
-		throw new Error('Giriş güvenliği başlatılamadı.');
-	}
-	const bytes = new Uint8Array(16);
-	globalThis.crypto.getRandomValues(bytes);
-	return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+	return Crypto.randomUUID();
 }
 
 export async function clearPendingGoogleAuth(): Promise<void> {
