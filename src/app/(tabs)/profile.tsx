@@ -17,11 +17,8 @@ import {
 	User,
 	Users,
 } from 'lucide-react-native';
-import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { Reveal } from '@/components/shared/motion';
-import type { StrapiAuthResponse } from '@/lib/auth';
-import { STRAPI_URL } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth-store';
@@ -55,37 +52,11 @@ const THEME_OPTIONS: { value: ThemePreference; label: string; icon: LucideIcon }
 export default function ProfileScreen() {
 	const router = useRouter();
 	const colors = useThemeColors();
-	const { user, signInWithGoogle, signOut, setAuth } = useAuthStore();
+	const { user, signInWithGoogle, signOut } = useAuthStore();
 	const isLoading = useAuthStore((state) => state.isLoading);
 	const error = useAuthStore((state) => state.error);
 	const preference = useThemeStore((state) => state.preference);
 	const setPreference = useThemeStore((state) => state.setPreference);
-	const [demoError, setDemoError] = useState(false);
-	const [demoLoading, setDemoLoading] = useState(false);
-
-	const signInDemo = async () => {
-		if (demoLoading) return;
-		setDemoError(false);
-		setDemoLoading(true);
-		try {
-			const response = await fetch(`${STRAPI_URL}/api/auth/local`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					identifier: 'demo-learner@ketalearn.test',
-					password: 'KetaDemo!2026',
-				}),
-			});
-			if (!response.ok) throw new Error('Demo girişi başarısız.');
-			const { jwt, user: strapiUser }: StrapiAuthResponse = await response.json();
-			if (!jwt || !strapiUser) throw new Error('Demo login returned no session');
-			setAuth(jwt, strapiUser);
-		} catch {
-			setDemoError(true);
-		} finally {
-			setDemoLoading(false);
-		}
-	};
 
 	return (
 		<ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingBottom: 40 }}>
@@ -141,22 +112,6 @@ export default function ProfileScreen() {
 									<Text className="font-bold text-foreground text-sm">Üye Ol</Text>
 								</Pressable>
 							</View>
-							{process.env.EXPO_PUBLIC_KETA_DEMO_LOGIN === 'true' ? (
-								<Pressable
-									onPress={signInDemo}
-									disabled={demoLoading || isLoading}
-									className="rounded-full bg-accent px-8 py-3 active:opacity-90"
-								>
-									<Text className="font-bold text-primary-foreground">
-										{demoLoading ? 'Giriş yapılıyor...' : 'Demo öğrenciyle giriş yap'}
-									</Text>
-								</Pressable>
-							) : null}
-							{demoError ? (
-								<Text accessibilityRole="alert" className="text-destructive text-sm">
-									Demo öğrenciyle giriş yapılamadı.
-								</Text>
-							) : null}
 						</View>
 					)}
 				</View>

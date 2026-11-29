@@ -198,6 +198,9 @@ importers:
       '@types/react':
         specifier: ~19.1.10
         version: 19.1.17
+      babel-preset-expo:
+        specifier: ~54.0.10
+        version: 54.0.10(@babel/core@7.29.0(supports-color@8.1.1))(@babel/runtime@7.28.6)(expo@54.0.33)(react-refresh@0.14.2)(supports-color@8.1.1)
       eslint:
         specifier: ^9.39.5
         version: 9.39.5(jiti@2.6.1)(supports-color@8.1.1)

@@ -24,7 +24,6 @@ pnpm dev
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `EXPO_PUBLIC_STRAPI_URL` | `https://admin.ketalearn.cloud` | Strapi API base URL |
-| `EXPO_PUBLIC_KETA_DEMO_LOGIN` | unset | Set to `true` to show the demo-student sign-in button |
 
 Only `EXPO_PUBLIC_`-prefixed variables are inlined into the bundle, and they are baked in at build time — after changing `.env` you must restart Metro with `pnpm dev` (the `-c` flag also clears the cache).
 

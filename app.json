@@ -22,7 +22,8 @@
 			"adaptiveIcon": {
 				"foregroundImage": "./src/assets/images/adaptive-icon.png",
 				"backgroundColor": "#0f172a"
-			}
+			},
+			"package": "com.anonymous.ketaakademi"
 		},
 		"web": {
 			"bundler": "metro",

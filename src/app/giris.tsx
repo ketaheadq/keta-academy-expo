@@ -1,10 +1,8 @@
 import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { BookOpen, GraduationCap, Shield, Users } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import type { StrapiAuthResponse } from '@/lib/auth';
 import { appHref, safeAppReturnPath, withAppReturn } from '@/lib/routes';
-import { STRAPI_URL } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
 import {
 	useAuthError,
@@ -13,8 +11,6 @@ import {
 	useIsAuthenticated,
 	useUser,
 } from '@/stores/auth-store';
-
-const DEMO_LOGIN_ENABLED = process.env.EXPO_PUBLIC_KETA_DEMO_LOGIN === 'true';
 
 export default function SignInScreen() {
 	const router = useRouter();
@@ -26,40 +22,12 @@ export default function SignInScreen() {
 	const error = useAuthError();
 	const signInWithGoogle = useAuthStore((state) => state.signInWithGoogle);
 	const signOut = useAuthStore((state) => state.signOut);
-	const setAuth = useAuthStore((state) => state.setAuth);
 	const clearError = useAuthStore((state) => state.clearError);
 	const colors = useThemeColors();
-
-	const [demoLoading, setDemoLoading] = useState(false);
-	const [demoError, setDemoError] = useState(false);
 
 	useEffect(() => {
 		clearError();
 	}, [clearError]);
-
-	const handleDemoSignIn = async () => {
-		setDemoLoading(true);
-		setDemoError(false);
-		try {
-			const response = await fetch(`${STRAPI_URL}/api/auth/local`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					identifier: 'demo-learner@ketalearn.test',
-					password: 'KetaDemo!2026',
-				}),
-			});
-			if (!response.ok) throw new Error('Demo girişi başarısız.');
-			const { jwt, user: strapiUser } = (await response.json()) as StrapiAuthResponse;
-			if (!jwt || !strapiUser) throw new Error('Demo girişi oturum döndürmedi.');
-			setAuth(jwt, strapiUser, returnTo);
-			router.replace(appHref(returnTo ?? '/'));
-		} catch {
-			setDemoError(true);
-		} finally {
-			setDemoLoading(false);
-		}
-	};
 
 	const handleGoogleSignIn = async () => {
 		if (await signInWithGoogle(returnTo)) {
@@ -133,25 +101,6 @@ export default function SignInScreen() {
 									</Text>
 								)}
 							</Pressable>
-
-							{DEMO_LOGIN_ENABLED ? (
-								<View className="mt-3">
-									<Pressable
-										onPress={handleDemoSignIn}
-										disabled={demoLoading || isLoading}
-										className="items-center rounded-xl border border-input bg-card py-3.5 active:bg-muted"
-									>
-										<Text className="font-bold text-secondary-foreground text-sm">
-											{demoLoading ? 'Giriş yapılıyor...' : 'Demo öğrenciyle giriş yap'}
-										</Text>
-									</Pressable>
-									{demoError ? (
-										<Text className="mt-2 text-center text-destructive text-sm">
-											Demo öğrenciyle giriş yapılamadı.
-										</Text>
-									) : null}
-								</View>
-							) : null}
 
 							<View className="my-5 flex-row items-center gap-2">
 								<View className="h-px flex-1 bg-border" />
