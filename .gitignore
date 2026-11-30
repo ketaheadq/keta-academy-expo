@@ -60,3 +60,7 @@ Desktop.ini
 *.swp
 *.swo
 *~
+
+# AI coding tools
+.qodo/
+.antigravity/
