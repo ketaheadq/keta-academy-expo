@@ -1,3 +1,4 @@
+import { cachedRequest } from '@/lib/request-cache';
 import { STRAPI_URL, type StrapiBlock } from '@/lib/strapi';
 
 /** Free mock exams ("deneme sınavları"): types and API calls. */
@@ -70,7 +71,11 @@ export function resolveMedia(media: Media): Media {
 	return { ...media, url: `${STRAPI_URL}${media.url}` };
 }
 
-export async function getDenemeler(): Promise<DenemeSummary[]> {
+export function getDenemeler(): Promise<DenemeSummary[]> {
+	return cachedRequest('deneme:list', requestDenemeler);
+}
+
+async function requestDenemeler(): Promise<DenemeSummary[]> {
 	const response = await fetch(`${STRAPI_URL}/api/denemeler`, {
 		headers: { 'Content-Type': 'application/json' },
 	});
@@ -79,7 +84,11 @@ export async function getDenemeler(): Promise<DenemeSummary[]> {
 	return json.data ?? [];
 }
 
-export async function getDeneme(slug: string): Promise<DenemeDetail | null> {
+export function getDeneme(slug: string): Promise<DenemeDetail | null> {
+	return cachedRequest(`deneme:detail:${slug}`, () => requestDeneme(slug));
+}
+
+async function requestDeneme(slug: string): Promise<DenemeDetail | null> {
 	const response = await fetch(`${STRAPI_URL}/api/denemeler/${encodeURIComponent(slug)}`, {
 		headers: { 'Content-Type': 'application/json' },
 	});

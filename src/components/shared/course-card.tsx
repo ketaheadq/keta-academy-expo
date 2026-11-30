@@ -1,6 +1,7 @@
 import { BookOpen, CheckCircle2, Clock } from 'lucide-react-native';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { AnimatedProgress, Reveal } from '@/components/shared/motion';
+import { Image } from '@/components/ui/image';
 import { getCourseIcon } from '@/lib/icons';
 import { mediaUrl, type StrapiCourse } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
@@ -50,7 +51,6 @@ export function CourseCard({
 					<Image
 						source={{ uri: cover }}
 						accessibilityLabel={course.thumbnail?.alternativeText ?? course.title}
-						resizeMode="cover"
 						style={{ width: '100%', height: 150 }}
 					/>
 				) : (

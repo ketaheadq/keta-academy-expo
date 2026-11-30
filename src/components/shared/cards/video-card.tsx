@@ -1,5 +1,6 @@
 import { Calendar, Play, Star } from 'lucide-react-native';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { Image } from '@/components/ui/image';
 import type { StrapiVideo } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
 import { extractYouTubeVideoId, formatDateTR } from '@/lib/utils';
@@ -18,7 +19,6 @@ export function VideoCard({ video, onPress }: { video: StrapiVideo; onPress: () 
 					<Image
 						source={{ uri: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` }}
 						className="h-44 w-full bg-muted"
-						resizeMode="cover"
 						accessibilityLabel={video.title}
 					/>
 					<View className="absolute top-2 left-2 flex-row items-center gap-1 rounded-full bg-black/60 px-2.5 py-1">

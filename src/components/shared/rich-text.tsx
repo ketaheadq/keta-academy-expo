@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import type * as React from 'react';
-import { Alert, Image, Linking, Text, type TextStyle, View } from 'react-native';
+import { Alert, Linking, Text, type TextStyle, View } from 'react-native';
+import { Image } from '@/components/ui/image';
 import { appHref, toAppRoute } from '@/lib/routes';
 import { mediaUrl, type StrapiBlock } from '@/lib/strapi';
 import { type AppTheme, useThemeColors } from '@/lib/theme';
@@ -186,7 +187,6 @@ function Block({ block, index }: { block: StrapiBlock; index: number }) {
 					<Image
 						source={{ uri: src }}
 						accessibilityLabel={image?.alternativeText ?? ''}
-						resizeMode="cover"
 						style={{ width: '100%', height: 200, borderRadius: 12 }}
 					/>
 					{image?.caption ? (

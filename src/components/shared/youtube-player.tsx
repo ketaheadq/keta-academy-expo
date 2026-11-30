@@ -1,8 +1,9 @@
 import { Play } from 'lucide-react-native';
 import * as React from 'react';
 import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
+import { Image } from '@/components/ui/image';
 import { useThemeColors } from '@/lib/theme';
 import { extractYouTubeVideoId } from '@/lib/utils';
 
@@ -165,7 +166,6 @@ export function YouTubePlayer({
 			>
 				<Image
 					source={{ uri: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` }}
-					resizeMode="cover"
 					style={{ width: '100%', height, position: 'absolute', opacity: 0.55 }}
 				/>
 				<View className="absolute inset-0 bg-black/40" />

@@ -1,5 +1,6 @@
 import { FileText } from 'lucide-react-native';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { Image } from '@/components/ui/image';
 import { openExternalUrl } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 
@@ -30,7 +31,6 @@ export function SampleReport() {
 					<Image
 						key={page}
 						source={{ uri: `${WEB_ORIGIN}/images/ornek-deneme-raporu-${page}.jpg` }}
-						resizeMode="cover"
 						className="flex-1 rounded-md border border-border"
 						style={{ aspectRatio: SAMPLE_PAGE_RATIO }}
 					/>

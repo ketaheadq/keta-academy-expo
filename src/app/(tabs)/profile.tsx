@@ -53,7 +53,9 @@ const THEME_OPTIONS: { value: ThemePreference; label: string; icon: LucideIcon }
 export default function ProfileScreen() {
 	const router = useRouter();
 	const colors = useThemeColors();
-	const { user, signInWithGoogle, signOut } = useAuthStore();
+	const user = useAuthStore((state) => state.user);
+	const signInWithGoogle = useAuthStore((state) => state.signInWithGoogle);
+	const signOut = useAuthStore((state) => state.signOut);
 	const isLoading = useAuthStore((state) => state.isLoading);
 	const error = useAuthStore((state) => state.error);
 	const preference = useThemeStore((state) => state.preference);

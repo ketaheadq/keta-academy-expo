@@ -10,12 +10,13 @@ import {
 	Target,
 } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import QuizModal from '@/components/features/quiz/quiz-modal';
 import { Reveal } from '@/components/shared/motion';
 import { RichText } from '@/components/shared/rich-text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
 import { YouTubePlayer } from '@/components/shared/youtube-player';
+import { Image } from '@/components/ui/image';
 import { useAsync } from '@/hooks/use-async';
 import { getLessonExams } from '@/lib/deneme';
 import { openExternalUrl, withAppReturn } from '@/lib/routes';
@@ -295,7 +296,6 @@ export default function CourseDetailScreen() {
 								<Image
 									source={{ uri: thumbnail }}
 									accessibilityLabel={course.thumbnail?.alternativeText || course.title}
-									resizeMode="cover"
 									style={{ width: '100%', height: 192, borderRadius: 12, marginTop: 16 }}
 								/>
 							) : null}

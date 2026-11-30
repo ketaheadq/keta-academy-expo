@@ -5,7 +5,7 @@ import { PortalHost } from '@rn-primitives/portal';
 import * as Linking from 'expo-linking';
 import { SplashScreen, Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Uniwind, useUniwind } from 'uniwind';
 import { AnimatedSplash } from '@/components/shared/animated-splash';
@@ -28,7 +28,11 @@ export const unstable_settings = {
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-	const { setAuth, setHydrated, refreshUser } = useAuthStore();
+	// Select actions individually: destructuring the whole store re-renders the root
+	// (and the entire navigator) on every auth state change, e.g. isLoading toggles.
+	const setAuth = useAuthStore((state) => state.setAuth);
+	const setHydrated = useAuthStore((state) => state.setHydrated);
+	const refreshUser = useAuthStore((state) => state.refreshUser);
 	const hasHydrated = useAuthHydrated();
 	const router = useRouter();
 	const { theme } = useUniwind();
@@ -39,6 +43,16 @@ export default function RootLayout() {
 	const [showSplash, setShowSplash] = useState(true);
 	const finishSplash = useCallback(() => setShowSplash(false), []);
 	const ready = hasHydrated && themeHydrated;
+	const screenOptions = useMemo(
+		() => ({
+			headerStyle: { backgroundColor: colors.card },
+			headerShadowVisible: false,
+			headerTitleStyle: { fontWeight: 'bold' as const, color: colors.foreground },
+			headerTintColor: colors.primary,
+			contentStyle: { backgroundColor: colors.background },
+		}),
+		[colors],
+	);
 
 	useEffect(() => {
 		Uniwind.setTheme(preference);
@@ -113,20 +127,7 @@ export default function RootLayout() {
 					importantForAccessibility={showSplash ? 'no-hide-descendants' : 'auto'}
 					aria-hidden={showSplash}
 				>
-					<Stack
-						screenOptions={{
-							headerStyle: {
-								backgroundColor: colors.card,
-							},
-							headerShadowVisible: false,
-							headerTitleStyle: {
-								fontWeight: 'bold',
-								color: colors.foreground,
-							},
-							headerTintColor: colors.primary,
-							contentStyle: { backgroundColor: colors.background },
-						}}
-					>
+					<Stack screenOptions={screenOptions}>
 						<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
 						<Stack.Screen name="modal" options={{ presentation: 'modal' }} />
 					</Stack>

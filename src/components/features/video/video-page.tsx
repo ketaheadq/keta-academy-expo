@@ -1,7 +1,8 @@
 import { BookOpen, Eye, Play, Share2, Target, Video as VideoIcon } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Image, Pressable, Share, Text, View } from 'react-native';
+import { Pressable, Share, Text, View } from 'react-native';
 import { YouTubePlayer } from '@/components/shared/youtube-player';
+import { Image } from '@/components/ui/image';
 import type { StrapiVideo } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
 import { cn, extractYouTubeVideoId, formatDateTR } from '@/lib/utils';
@@ -141,7 +142,6 @@ export function VideoPage({ video }: { video: StrapiVideo }) {
 					<Image
 						source={{ uri: currentThumb }}
 						className="mt-4 h-44 w-full rounded-xl bg-muted"
-						resizeMode="cover"
 						accessibilityLabel={current.title}
 					/>
 				) : (
@@ -179,7 +179,6 @@ export function VideoPage({ video }: { video: StrapiVideo }) {
 										<Image
 											source={{ uri: thumb }}
 											className="h-12 w-16"
-											resizeMode="cover"
 											accessibilityLabel={videoItem.title}
 										/>
 									) : null}

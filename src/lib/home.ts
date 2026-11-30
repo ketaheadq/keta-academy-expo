@@ -1,3 +1,4 @@
+import { cachedRequest } from '@/lib/request-cache';
 import { STRAPI_URL } from '@/lib/strapi';
 
 export type Slide = {
@@ -38,28 +39,29 @@ export const DEFAULT_SLIDES: Slide[] = [
 	},
 ];
 
-export async function getHomeSlides(): Promise<Slide[]> {
-	try {
-		const response = await fetch(
-			`${STRAPI_URL}/api/anasayfa-slaytlari?filters[aktif][$eq]=true&sort[0]=sira:asc&populate[gorsel][fields][0]=url&pagination[pageSize]=10`,
-			{ headers: { 'Content-Type': 'application/json' } },
-		);
-		if (!response.ok) return DEFAULT_SLIDES;
-		const json = (await response.json()) as { data?: StrapiSlide[] };
-		const slides: Slide[] = (json.data ?? []).map((s) => ({
-			id: s.id,
-			baslik: s.baslik,
-			altMetin: s.altMetin,
-			butonYazisi: s.butonYazisi,
-			link: s.link,
-			gorselUrl: s.gorsel?.url
-				? s.gorsel.url.startsWith('/')
-					? `${STRAPI_URL}${s.gorsel.url}`
-					: s.gorsel.url
-				: null,
-		}));
-		return slides.length ? slides : DEFAULT_SLIDES;
-	} catch {
-		return DEFAULT_SLIDES;
-	}
+export function getHomeSlides(): Promise<Slide[]> {
+	// Failures fall back to the default hero but are not cached, so the next visit retries.
+	return cachedRequest('home:slides', requestHomeSlides).catch(() => DEFAULT_SLIDES);
+}
+
+async function requestHomeSlides(): Promise<Slide[]> {
+	const response = await fetch(
+		`${STRAPI_URL}/api/anasayfa-slaytlari?filters[aktif][$eq]=true&sort[0]=sira:asc&populate[gorsel][fields][0]=url&pagination[pageSize]=10`,
+		{ headers: { 'Content-Type': 'application/json' } },
+	);
+	if (!response.ok) throw new Error(`Slaytlar yüklenemedi (${response.status})`);
+	const json = (await response.json()) as { data?: StrapiSlide[] };
+	const slides: Slide[] = (json.data ?? []).map((s) => ({
+		id: s.id,
+		baslik: s.baslik,
+		altMetin: s.altMetin,
+		butonYazisi: s.butonYazisi,
+		link: s.link,
+		gorselUrl: s.gorsel?.url
+			? s.gorsel.url.startsWith('/')
+				? `${STRAPI_URL}${s.gorsel.url}`
+				: s.gorsel.url
+			: null,
+	}));
+	return slides.length ? slides : DEFAULT_SLIDES;
 }

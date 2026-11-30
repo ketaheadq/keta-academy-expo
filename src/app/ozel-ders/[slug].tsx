@@ -1,12 +1,13 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { BookOpen, User } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Image, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { TutorContactButtons } from '@/components/features/tutoring/tutor-contact-buttons';
 import { TutorReviews } from '@/components/features/tutoring/tutor-reviews';
 import { RatingStars } from '@/components/shared/rating-stars';
 import { RichText } from '@/components/shared/rich-text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
+import { Image } from '@/components/ui/image';
 import { useAsync } from '@/hooks/use-async';
 import {
 	EMPTY_RATING,

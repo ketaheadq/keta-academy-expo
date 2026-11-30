@@ -9,12 +9,13 @@ import {
 	Users,
 } from 'lucide-react-native';
 import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { ReportRequestForm } from '@/components/features/deneme/report-request-form';
 import { SampleReport } from '@/components/features/deneme/sample-report';
 import { Reveal } from '@/components/shared/motion';
 import { RichText } from '@/components/shared/rich-text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
+import { Image } from '@/components/ui/image';
 import { useAsync } from '@/hooks/use-async';
 import {
 	ANALIZ_MADDELERI,
@@ -117,7 +118,6 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 	const [startedAt, setStartedAt] = useState<number | null>(null);
 	const [current, setCurrent] = useState(0);
 	const [answers, setAnswers] = useState<Record<number, string | null>>({});
-	const [now, setNow] = useState(() => Date.now());
 	const [result, setResult] = useState<SonucOzeti | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState<string | null>(null);
@@ -126,10 +126,6 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 
 	const total = deneme.sorular.length;
 	const limitSeconds = deneme.sureDakika * 60;
-	const remaining =
-		startedAt !== null
-			? Math.max(0, limitSeconds - Math.floor((now - startedAt) / 1000))
-			: limitSeconds;
 
 	useEffect(() => {
 		let active = true;
@@ -145,7 +141,6 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 					setStartedAt(draft.startedAt);
 					setCurrent(draft.current);
 					setAnswers(draft.answers);
-					setNow(Date.now());
 					setStage('running');
 				} else if (stored) {
 					await secureStorage.removeItem(key);
@@ -201,15 +196,18 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 		}
 	}, [answers, deneme.slug, limitSeconds, oturumId, startedAt]);
 
+	// Auto-submit when time runs out. A single timeout instead of a 1s tick keeps the
+	// whole exam screen from re-rendering every second; only <ExamClock> ticks.
 	useEffect(() => {
-		if (stage !== 'running') return;
-		const timer = setInterval(() => setNow(Date.now()), 1000);
-		return () => clearInterval(timer);
-	}, [stage]);
-
-	useEffect(() => {
-		if (stage === 'running' && startedAt !== null && remaining === 0) void finish();
-	}, [stage, startedAt, remaining, finish]);
+		if (stage !== 'running' || startedAt === null) return;
+		const msLeft = startedAt + limitSeconds * 1000 - Date.now();
+		if (msLeft <= 0) {
+			void finish();
+			return;
+		}
+		const timer = setTimeout(() => void finish(), msLeft);
+		return () => clearTimeout(timer);
+	}, [stage, startedAt, limitSeconds, finish]);
 
 	const start = () => {
 		submittedRef.current = false;
@@ -218,7 +216,6 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 		setCurrent(0);
 		setSubmitError(null);
 		setStartedAt(Date.now());
-		setNow(Date.now());
 		setStage('running');
 	};
 
@@ -305,7 +302,8 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 					answers={answers}
 					answered={Object.values(answers).filter(Boolean).length}
 					total={total}
-					remaining={remaining}
+					startedAt={startedAt}
+					limitSeconds={limitSeconds}
 					submitting={submitting}
 					submitError={submitError}
 					onChoose={(letter) => {
@@ -334,7 +332,8 @@ function RunningStage({
 	answers,
 	answered,
 	total,
-	remaining,
+	startedAt,
+	limitSeconds,
 	submitting,
 	submitError,
 	onChoose,
@@ -347,7 +346,8 @@ function RunningStage({
 	answers: Record<number, string | null>;
 	answered: number;
 	total: number;
-	remaining: number;
+	startedAt: number | null;
+	limitSeconds: number;
 	submitting: boolean;
 	submitError: string | null;
 	onChoose: (letter: string) => void;
@@ -356,7 +356,6 @@ function RunningStage({
 }) {
 	const colors = useThemeColors();
 	const question = deneme.sorular[current];
-	const urgent = remaining <= 60;
 
 	return (
 		<ScrollView
@@ -373,22 +372,7 @@ function RunningStage({
 					</Text>
 					<Text className="text-muted-foreground text-sm">{answered} cevaplandı</Text>
 				</View>
-				<View
-					className={cn(
-						'flex-row items-center gap-1 rounded-full px-3 py-1',
-						urgent ? 'bg-destructive/10' : 'bg-accent/10',
-					)}
-				>
-					<Clock size={14} color={urgent ? colors.destructive : colors.accent} />
-					<Text
-						className={cn(
-							'font-mono font-semibold text-sm',
-							urgent ? 'text-destructive' : 'text-primary',
-						)}
-					>
-						{formatClock(remaining)}
-					</Text>
-				</View>
+				<ExamClock startedAt={startedAt} limitSeconds={limitSeconds} />
 			</View>
 
 			{question ? (
@@ -577,6 +561,54 @@ function RunningStage({
 	);
 }
 
+function remainingSeconds(startedAt: number | null, limitSeconds: number) {
+	if (startedAt === null) return limitSeconds;
+	return Math.max(0, limitSeconds - Math.floor((Date.now() - startedAt) / 1000));
+}
+
+/** Owns the 1s tick so only this badge re-renders while the exam runs. */
+function ExamClock({
+	startedAt,
+	limitSeconds,
+}: {
+	startedAt: number | null;
+	limitSeconds: number;
+}) {
+	const colors = useThemeColors();
+	const [remaining, setRemaining] = useState(() => remainingSeconds(startedAt, limitSeconds));
+
+	useEffect(() => {
+		setRemaining(remainingSeconds(startedAt, limitSeconds));
+		if (startedAt === null) return;
+		const timer = setInterval(() => {
+			const next = remainingSeconds(startedAt, limitSeconds);
+			setRemaining(next);
+			if (next === 0) clearInterval(timer);
+		}, 1000);
+		return () => clearInterval(timer);
+	}, [startedAt, limitSeconds]);
+
+	const urgent = remaining <= 60;
+	return (
+		<View
+			className={cn(
+				'flex-row items-center gap-1 rounded-full px-3 py-1',
+				urgent ? 'bg-destructive/10' : 'bg-accent/10',
+			)}
+		>
+			<Clock size={14} color={urgent ? colors.destructive : colors.accent} />
+			<Text
+				className={cn(
+					'font-mono font-semibold text-sm',
+					urgent ? 'text-destructive' : 'text-primary',
+				)}
+			>
+				{formatClock(remaining)}
+			</Text>
+		</View>
+	);
+}
+
 function ResultStage({
 	deneme,
 	heading,
@@ -693,7 +725,7 @@ function MediaImage({ media, className }: { media: Media; className?: string }) 
 			<Image
 				source={{ uri: resolved.url }}
 				accessibilityLabel={resolved.alt}
-				resizeMode="contain"
+				contentFit="contain"
 				style={{
 					width: '100%',
 					aspectRatio: (resolved.width ?? 800) / (resolved.height ?? 450),

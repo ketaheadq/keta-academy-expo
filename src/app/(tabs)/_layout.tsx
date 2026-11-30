@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import { BookText, Home, PlayCircle, User } from 'lucide-react-native';
+import { useMemo } from 'react';
 import { useThemeColors } from '@/lib/theme';
 
 function HomeIcon({ color, size }: Readonly<{ color: string; size: number }>) {
@@ -20,37 +21,39 @@ function ProfileIcon({ color, size }: Readonly<{ color: string; size: number }>)
 
 export default function TabLayout() {
 	const colors = useThemeColors();
+	const screenOptions = useMemo(
+		() => ({
+			tabBarActiveTintColor: colors.primary,
+			tabBarInactiveTintColor: colors.mutedForeground,
+			headerShown: true,
+			headerStyle: {
+				backgroundColor: colors.card,
+				borderBottomWidth: 1,
+				borderBottomColor: colors.border,
+				elevation: 0,
+				shadowOpacity: 0,
+			},
+			headerTitleStyle: {
+				fontWeight: 'bold' as const,
+				color: colors.foreground,
+			},
+			tabBarStyle: {
+				backgroundColor: colors.card,
+				borderTopWidth: 1,
+				borderTopColor: colors.border,
+				height: 64,
+				paddingBottom: 8,
+				paddingTop: 8,
+			},
+			tabBarLabelStyle: {
+				fontSize: 11,
+				fontWeight: '600' as const,
+			},
+		}),
+		[colors],
+	);
 	return (
-		<Tabs
-			screenOptions={{
-				tabBarActiveTintColor: colors.primary,
-				tabBarInactiveTintColor: colors.mutedForeground,
-				headerShown: true,
-				headerStyle: {
-					backgroundColor: colors.card,
-					borderBottomWidth: 1,
-					borderBottomColor: colors.border,
-					elevation: 0,
-					shadowOpacity: 0,
-				},
-				headerTitleStyle: {
-					fontWeight: 'bold',
-					color: colors.foreground,
-				},
-				tabBarStyle: {
-					backgroundColor: colors.card,
-					borderTopWidth: 1,
-					borderTopColor: colors.border,
-					height: 64,
-					paddingBottom: 8,
-					paddingTop: 8,
-				},
-				tabBarLabelStyle: {
-					fontSize: 11,
-					fontWeight: '600',
-				},
-			}}
-		>
+		<Tabs screenOptions={screenOptions}>
 			<Tabs.Screen
 				name="index"
 				options={{

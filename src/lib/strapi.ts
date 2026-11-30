@@ -1,3 +1,5 @@
+import { cachedRequest } from '@/lib/request-cache';
+
 export interface StrapiRichTextBlock {
 	type: string;
 	children: StrapiRichTextNode[];
@@ -446,7 +448,13 @@ export function mediaUrl(url?: string | null): string | null {
 	return `${STRAPI_URL}${url}`;
 }
 
-async function fetchStrapiData<T>(endpoint: string, allowForbidden = true): Promise<T> {
+function fetchStrapiData<T>(endpoint: string, allowForbidden = true): Promise<T> {
+	return cachedRequest(`strapi:${allowForbidden ? 1 : 0}:${endpoint}`, () =>
+		requestStrapiData<T>(endpoint, allowForbidden),
+	);
+}
+
+async function requestStrapiData<T>(endpoint: string, allowForbidden: boolean): Promise<T> {
 	const response = await fetch(`${STRAPI_URL}/api/${endpoint}`, {
 		headers: { 'Content-Type': 'application/json' },
 	});

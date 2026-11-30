@@ -1,5 +1,6 @@
 import { Calendar, ExternalLink, FileText } from 'lucide-react-native';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { Image } from '@/components/ui/image';
 import { mediaUrl, type StrapiBlog } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
 import { extractTextFromBlocks, formatDateTR } from '@/lib/utils';
@@ -23,7 +24,6 @@ export function BlogCard({ blog, onPress }: { blog: StrapiBlog; onPress: () => v
 					<Image
 						source={{ uri: imageUri }}
 						className="h-44 w-full bg-muted"
-						resizeMode="cover"
 						accessibilityLabel={blog.image?.alternativeText || blog.title}
 					/>
 					<View className="absolute top-2 left-2 flex-row items-center gap-1 rounded-full bg-black/60 px-2.5 py-1">

@@ -9,7 +9,6 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
 	FlatList,
-	Image,
 	type NativeScrollEvent,
 	type NativeSyntheticEvent,
 	Pressable,
@@ -23,6 +22,7 @@ import { DenemeCard } from '@/components/features/deneme/deneme-card';
 import { CourseCard } from '@/components/shared/course-card';
 import { AnimatedProgress, Reveal } from '@/components/shared/motion';
 import { SectionHeading } from '@/components/shared/states';
+import { Image } from '@/components/ui/image';
 import { type DenemeSummary, getDenemeler } from '@/lib/deneme';
 import { DEFAULT_SLIDES, getHomeSlides, type Slide } from '@/lib/home';
 import { openExternalUrl, toAppRoute } from '@/lib/routes';
@@ -37,7 +37,7 @@ import { useThemeColors } from '@/lib/theme';
 import { useJWT } from '@/stores/auth-store';
 
 const SLIDER_INTERVAL = 6000;
-const SLIDER_GAP = 16;
+const SLIDER_INSET = 20;
 
 const SAMPLE_TOPICS = [
 	{ label: 'Üslü İfadeler', value: 83 },
@@ -49,33 +49,52 @@ function HomeSlider({ slides }: { slides: Slide[] }) {
 	const router = useRouter();
 	const colors = useThemeColors();
 	const reduceMotion = useReducedMotion();
-	const { width } = useWindowDimensions();
-	const itemWidth = width - 40;
+	const { width: windowWidth } = useWindowDimensions();
+	// Each page is exactly as wide as the list, with the card inset by padding. Paging on
+	// native and scroll-snap on web both move by the list width, so offsets line up with
+	// slides (a card + gap narrower than the viewport used to drift off on every swipe).
+	const [measuredWidth, setMeasuredWidth] = useState(0);
+	const pageWidth = measuredWidth || windowWidth;
 	const listRef = useRef<FlatList<Slide>>(null);
 	const [index, setIndex] = useState(0);
 	const [autoplayPaused, setAutoplayPaused] = useState(false);
+
+	const scrollToSlide = useCallback(
+		(next: number) => {
+			listRef.current?.scrollToOffset({ offset: next * pageWidth, animated: !reduceMotion });
+			setIndex(next);
+		},
+		[pageWidth, reduceMotion],
+	);
 
 	useEffect(() => {
 		if (slides.length < 2 || autoplayPaused || reduceMotion) return;
 		const timer = setInterval(() => {
 			setIndex((current) => {
 				const next = (current + 1) % slides.length;
-				listRef.current?.scrollToOffset({
-					offset: next * (itemWidth + SLIDER_GAP),
-					animated: !reduceMotion,
-				});
+				listRef.current?.scrollToOffset({ offset: next * pageWidth, animated: true });
 				return next;
 			});
 		}, SLIDER_INTERVAL);
 		return () => clearInterval(timer);
-	}, [slides.length, itemWidth, autoplayPaused, reduceMotion]);
+	}, [slides.length, pageWidth, autoplayPaused, reduceMotion]);
 
 	const onScroll = useCallback(
 		(event: NativeSyntheticEvent<NativeScrollEvent>) => {
-			const next = Math.round(event.nativeEvent.contentOffset.x / (itemWidth + SLIDER_GAP));
-			if (next !== index && next >= 0 && next < slides.length) setIndex(next);
+			if (!pageWidth) return;
+			const next = Math.round(event.nativeEvent.contentOffset.x / pageWidth);
+			if (next >= 0 && next < slides.length) setIndex(next);
 		},
-		[itemWidth, index, slides.length],
+		[pageWidth, slides.length],
+	);
+
+	const getItemLayout = useCallback(
+		(_: ArrayLike<Slide> | null | undefined, itemIndex: number) => ({
+			length: pageWidth,
+			offset: pageWidth * itemIndex,
+			index: itemIndex,
+		}),
+		[pageWidth],
 	);
 
 	const openSlide = (slide: Slide) => {
@@ -94,48 +113,54 @@ function HomeSlider({ slides }: { slides: Slide[] }) {
 				keyExtractor={(slide) => String(slide.id)}
 				horizontal
 				pagingEnabled
+				onLayout={(event) => setMeasuredWidth(event.nativeEvent.layout.width)}
+				getItemLayout={getItemLayout}
 				showsHorizontalScrollIndicator={false}
 				onScroll={onScroll}
 				onScrollBeginDrag={() => setAutoplayPaused(true)}
 				onScrollEndDrag={() => setAutoplayPaused(false)}
 				onMomentumScrollEnd={() => setAutoplayPaused(false)}
 				scrollEventThrottle={16}
-				contentContainerStyle={{ paddingHorizontal: 20, gap: SLIDER_GAP }}
 				renderItem={({ item }) => (
-					<View style={{ width: itemWidth }} className="overflow-hidden rounded-3xl bg-hero">
-						{item.gorselUrl ? (
-							<View>
-								<Image
-									source={{ uri: item.gorselUrl }}
-									accessibilityLabel={item.baslik}
-									resizeMode="cover"
-									style={{ width: '100%', height: 240 }}
-								/>
-								<View className="absolute inset-x-0 bottom-0 h-24 bg-black/35" />
-							</View>
-						) : (
-							<View className="h-24 w-full bg-accent" />
-						)}
-						<View className="gap-3 p-6">
-							<Text className="font-extrabold text-2xl text-white leading-tight">
-								{item.baslik}
-							</Text>
-							{item.altMetin ? (
-								<Text className="text-hero-foreground/75 text-sm leading-relaxed">
-									{item.altMetin}
+					<View style={{ width: pageWidth, paddingHorizontal: SLIDER_INSET }}>
+						<View className="overflow-hidden rounded-3xl bg-hero">
+							{item.gorselUrl ? (
+								<View>
+									<Image
+										source={{ uri: item.gorselUrl }}
+										accessibilityLabel={item.baslik}
+										style={{ width: '100%', height: 240 }}
+									/>
+									<View className="absolute inset-x-0 bottom-0 h-24 bg-black/35" />
+								</View>
+							) : (
+								<View className="h-24 w-full bg-accent" />
+							)}
+							<View className="gap-3 p-6">
+								<Text className="font-extrabold text-2xl text-white leading-tight">
+									{item.baslik}
 								</Text>
-							) : null}
-							{item.butonYazisi && item.link ? (
-								<Pressable
-									onPress={() => openSlide(item)}
-									className="mt-1 flex-row items-center self-start rounded-full bg-accent px-5 py-2.5 active:bg-accent/90"
-								>
-									<Text className="font-bold text-accent-foreground text-sm">
-										{item.butonYazisi}
+								{item.altMetin ? (
+									<Text className="text-hero-foreground/75 text-sm leading-relaxed">
+										{item.altMetin}
 									</Text>
-									<ArrowRight size={16} color={colors.accentForeground} style={{ marginLeft: 6 }} />
-								</Pressable>
-							) : null}
+								) : null}
+								{item.butonYazisi && item.link ? (
+									<Pressable
+										onPress={() => openSlide(item)}
+										className="mt-1 flex-row items-center self-start rounded-full bg-accent px-5 py-2.5 active:bg-accent/90"
+									>
+										<Text className="font-bold text-accent-foreground text-sm">
+											{item.butonYazisi}
+										</Text>
+										<ArrowRight
+											size={16}
+											color={colors.accentForeground}
+											style={{ marginLeft: 6 }}
+										/>
+									</Pressable>
+								) : null}
+							</View>
 						</View>
 					</View>
 				)}
@@ -144,14 +169,7 @@ function HomeSlider({ slides }: { slides: Slide[] }) {
 				<View className="mt-4 flex-row items-center justify-center gap-2">
 					<Pressable
 						accessibilityLabel="Önceki slayt"
-						onPress={() => {
-							const next = (index - 1 + slides.length) % slides.length;
-							listRef.current?.scrollToOffset({
-								offset: next * (itemWidth + SLIDER_GAP),
-								animated: !reduceMotion,
-							});
-							setIndex(next);
-						}}
+						onPress={() => scrollToSlide((index - 1 + slides.length) % slides.length)}
 						className="rounded-full bg-muted p-1.5 active:bg-secondary"
 					>
 						<ChevronLeft size={16} color={colors.mutedForeground} />
@@ -168,14 +186,7 @@ function HomeSlider({ slides }: { slides: Slide[] }) {
 					))}
 					<Pressable
 						accessibilityLabel="Sonraki slayt"
-						onPress={() => {
-							const next = (index + 1) % slides.length;
-							listRef.current?.scrollToOffset({
-								offset: next * (itemWidth + SLIDER_GAP),
-								animated: !reduceMotion,
-							});
-							setIndex(next);
-						}}
+						onPress={() => scrollToSlide((index + 1) % slides.length)}
 						className="rounded-full bg-muted p-1.5 active:bg-secondary"
 					>
 						<ChevronRight size={16} color={colors.mutedForeground} />
