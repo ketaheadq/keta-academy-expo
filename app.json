@@ -27,7 +27,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/images/adaptive-icon.png",
         "monochromeImage": "./src/assets/images/adaptive-icon-monochrome.png",
-        "backgroundColor": "#0F172A"
+        "backgroundColor": "#2952E3"
       },
       "package": "com.anonymous.ketaakademi"
     },
@@ -44,7 +44,7 @@
         "expo-splash-screen",
         {
           "image": "./src/assets/images/splash.png",
-          "imageWidth": 180,
+          "imageWidth": 120,
           "resizeMode": "contain",
           "backgroundColor": "#0F172A",
           "dark": {

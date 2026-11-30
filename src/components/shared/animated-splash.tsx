@@ -84,7 +84,7 @@ export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: 
 					height={126}
 					delay={120}
 					duration={8200}
-					color="rgba(245, 158, 11, 0.22)"
+					color="rgba(143, 168, 255, 0.22)"
 				/>
 				<OrbitRing
 					reduceMotion={reduceMotion}
@@ -94,7 +94,7 @@ export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: 
 					reverse
 					delay={380}
 					initialRotation={38}
-					color="rgba(245, 158, 11, 0.11)"
+					color="rgba(245, 165, 36, 0.14)"
 				/>
 				<PulseRing reduceMotion={reduceMotion} />
 			</View>
@@ -107,8 +107,8 @@ export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: 
 			/>
 
 			<Animated.View style={[styles.copy, copyStyle]}>
-				<Text className="font-display text-2xl text-bone tracking-tight">Keta Akademi</Text>
-				<Text className="mt-2 text-base text-bone/55">Öğrenmek bir keşif.</Text>
+				<Text className="font-display-bold text-2xl text-bone tracking-tight">Keta Akademi</Text>
+				<Text className="mt-2 text-base text-bone/55">Ücretsiz dersler ve denemeler.</Text>
 				<View className="mt-7 h-1 w-12 overflow-hidden rounded-full bg-white/10">
 					<LoadingLine reduceMotion={reduceMotion} />
 				</View>
@@ -175,7 +175,7 @@ function Particle({
 					width: size,
 					height: size,
 					borderRadius: size / 2,
-					backgroundColor: size >= 5 ? '#dfff9c' : '#c9f66f',
+					backgroundColor: size >= 5 ? '#f5a524' : '#8fa8ff',
 				},
 				style,
 			]}
@@ -274,7 +274,7 @@ function PulseRing({ reduceMotion }: { reduceMotion: boolean }) {
 					marginLeft: -118,
 					marginTop: -118,
 					borderWidth: 1,
-					borderColor: '#c9f66f',
+					borderColor: '#8fa8ff',
 					borderRadius: 999,
 				},
 				style,
@@ -301,7 +301,7 @@ function LoadingLine({ reduceMotion }: { reduceMotion: boolean }) {
 	const style = useAnimatedStyle(() => ({
 		width: `${progress.value * 100}%`,
 		height: '100%',
-		backgroundColor: '#c9f66f',
+		backgroundColor: '#f5a524',
 		borderRadius: 999,
 	}));
 
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'center',
 		overflow: 'hidden',
-		backgroundColor: '#171a15',
+		backgroundColor: '#0f172a',
 	},
 	orbits: {
 		position: 'absolute',
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
 		right: 0,
 		bottom: 0,
 	},
-	icon: { width: 180, height: 180 },
+	icon: { width: 120, height: 120 },
 	copy: {
 		position: 'absolute',
 		top: '61%',
