@@ -1,13 +1,13 @@
 import '@/global.css';
 
 import { ThemeProvider } from '@react-navigation/native';
-import { PortalHost } from '@rn-primitives/portal';
 import * as Linking from 'expo-linking';
 import { SplashScreen, Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Uniwind, useUniwind } from 'uniwind';
+import { PortalHost } from '@/components/primitives/portal';
 import { AnimatedSplash } from '@/components/shared/animated-splash';
 import { completeGoogleSignIn } from '@/lib/auth';
 import { appHref } from '@/lib/routes';
