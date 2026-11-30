@@ -43,7 +43,7 @@ export function CourseCard({
 				accessibilityRole="button"
 				accessibilityLabel={`${course.title}. ${courseButtonLabel(progress ?? null, !!hasJwt)}`}
 				className={cn(
-					'overflow-hidden rounded-2xl border border-border bg-card shadow-black/5 shadow-sm active:bg-muted',
+					'overflow-hidden rounded-3xl border border-border bg-card shadow-black/5 shadow-sm active:bg-muted',
 					className,
 				)}
 			>
@@ -65,7 +65,10 @@ export function CourseCard({
 						{course.subject?.title ? <Badge label={course.subject.title} tone="blue" /> : null}
 					</View>
 
-					<Text className="font-bold text-foreground text-lg leading-tight" numberOfLines={2}>
+					<Text
+						className="font-display text-base text-foreground leading-tight tracking-tight"
+						numberOfLines={2}
+					>
 						{course.title}
 					</Text>
 					<Text className="text-muted-foreground text-sm" numberOfLines={2}>
@@ -101,12 +104,17 @@ export function CourseCard({
 
 					<View
 						className={cn(
-							'mt-3 flex-row items-center justify-center rounded-xl py-2.5',
-							done ? 'bg-success/10' : 'bg-accent/10',
+							'mt-3 flex-row items-center justify-center rounded-full py-3',
+							done ? 'border border-success/30 bg-success/10' : 'bg-primary',
 						)}
 					>
 						{done ? <CheckCircle2 size={16} color={colors.success} /> : null}
-						<Text className={cn('font-bold text-sm', done ? 'ml-1.5 text-success' : 'text-accent')}>
+						<Text
+							className={cn(
+								'font-bold text-sm',
+								done ? 'ml-1.5 text-success' : 'text-primary-foreground',
+							)}
+						>
 							{courseButtonLabel(progress ?? null, !!hasJwt)}
 						</Text>
 					</View>
@@ -118,11 +126,16 @@ export function CourseCard({
 
 function Badge({ label, tone = 'slate' }: { label: string; tone?: 'slate' | 'blue' }) {
 	return (
-		<View className={cn('rounded-full px-2.5 py-1', tone === 'blue' ? 'bg-accent/10' : 'bg-muted')}>
+		<View
+			className={cn(
+				'rounded-full border px-2.5 py-1',
+				tone === 'blue' ? 'border-electric/30 bg-electric/10' : 'border-border bg-muted',
+			)}
+		>
 			<Text
 				className={cn(
-					'font-semibold text-xs',
-					tone === 'blue' ? 'text-accent' : 'text-muted-foreground',
+					'font-mono text-[10px] uppercase tracking-[0.8px]',
+					tone === 'blue' ? 'text-electric' : 'text-muted-foreground',
 				)}
 			>
 				{label}

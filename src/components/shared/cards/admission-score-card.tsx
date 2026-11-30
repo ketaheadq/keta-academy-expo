@@ -18,7 +18,7 @@ export function AdmissionScoreCard({
 	return (
 		<Pressable
 			onPress={onPress}
-			className="mb-3 flex-row overflow-hidden rounded-2xl border border-border bg-card active:bg-muted"
+			className="mb-3 flex-row overflow-hidden rounded-3xl border border-border bg-card active:bg-muted"
 		>
 			<View className="w-20 items-center justify-center bg-primary px-2 py-4">
 				<Award size={24} color={colors.accent} />

@@ -12,7 +12,7 @@ export function VideoCard({ video, onPress }: { video: StrapiVideo; onPress: () 
 	return (
 		<Pressable
 			onPress={onPress}
-			className="mb-4 overflow-hidden rounded-2xl border border-border bg-card active:bg-muted"
+			className="mb-4 overflow-hidden rounded-3xl border border-border bg-card active:bg-muted"
 		>
 			{videoId ? (
 				<View>

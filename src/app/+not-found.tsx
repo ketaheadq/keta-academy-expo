@@ -10,11 +10,13 @@ export default function NotFoundScreen() {
 	return (
 		<>
 			<Stack.Screen options={{ title: 'Sayfa Bulunamadı' }} />
-			<View className="flex-1 items-center justify-center gap-4 bg-background px-8">
+			<View className="flex-1 items-center justify-center gap-4 px-8">
 				<View className="size-20 items-center justify-center rounded-full bg-muted">
 					<FileQuestion size={38} color={colors.mutedForeground} />
 				</View>
-				<Text className="font-extrabold text-2xl text-foreground">Sayfa Bulunamadı</Text>
+				<Text className="font-display text-foreground text-xl tracking-tight">
+					Sayfa Bulunamadı
+				</Text>
 				<Text className="text-center text-muted-foreground">
 					Üzgünüz, aradığınız sayfayı bulamadık.
 				</Text>

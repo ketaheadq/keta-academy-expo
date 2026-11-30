@@ -190,7 +190,9 @@ export default function SayfaListeScreen() {
 			case 'tools':
 				content = (
 					<View className="items-center px-6 py-16">
-						<Text className="font-bold text-foreground text-xl">Hesaplama Araçları</Text>
+						<Text className="font-display text-foreground text-lg tracking-tight">
+							Hesaplama Araçları
+						</Text>
 						<Text className="mt-2 text-center text-muted-foreground">
 							Calculation tools will be implemented here
 						</Text>
@@ -207,7 +209,7 @@ export default function SayfaListeScreen() {
 	}
 
 	return (
-		<View className="flex-1 bg-background">
+		<View className="flex-1">
 			<Stack.Screen options={{ title: data?.page.title ?? 'Sayfalar' }} />
 			{content}
 		</View>

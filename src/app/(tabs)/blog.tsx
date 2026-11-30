@@ -42,13 +42,13 @@ export default function BlogScreen() {
 
 	return (
 		<FlatList
-			className="flex-1 bg-background"
+			className="flex-1"
 			data={filtered}
 			keyExtractor={(blog) => blog.documentId}
 			contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}
 			ListHeaderComponent={
 				<View className="mb-2 gap-3">
-					<Text className="font-extrabold text-2xl text-foreground">Blog</Text>
+					<Text className="font-display text-foreground text-xl tracking-tight">Blog</Text>
 					<View className="flex-row items-center rounded-xl border border-input bg-card px-3">
 						<TextInput
 							accessibilityLabel="Blog yazılarında ara"

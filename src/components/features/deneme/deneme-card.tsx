@@ -13,7 +13,7 @@ export function DenemeCard({ deneme, onPress }: { deneme: DenemeSummary; onPress
 				onPress={onPress}
 				accessibilityRole="button"
 				accessibilityLabel={`${deneme.baslik}. Ücretsiz çöz`}
-				className="rounded-2xl border border-border bg-card p-5 shadow-black/5 shadow-sm active:bg-muted"
+				className="rounded-3xl border border-border bg-card p-5 shadow-black/5 shadow-sm active:bg-muted"
 			>
 				<View className="mb-3 flex-row flex-wrap gap-2">
 					<Badge label={SINAV_TURU_LABEL[deneme.sinavTuru]} tone="blue" />
@@ -21,7 +21,9 @@ export function DenemeCard({ deneme, onPress }: { deneme: DenemeSummary; onPress
 					{deneme.ders ? <Badge label={deneme.ders.title} tone="outline" /> : null}
 				</View>
 
-				<Text className="font-bold text-foreground text-lg leading-snug">{deneme.baslik}</Text>
+				<Text className="font-display text-base text-foreground leading-snug tracking-tight">
+					{deneme.baslik}
+				</Text>
 				{deneme.aciklama ? (
 					<Text className="mt-2 text-muted-foreground text-sm" numberOfLines={2}>
 						{deneme.aciklama}
@@ -47,7 +49,7 @@ export function DenemeCard({ deneme, onPress }: { deneme: DenemeSummary; onPress
 					) : null}
 				</View>
 
-				<View className="mt-5 flex-row items-center justify-center rounded-xl bg-accent py-2.5">
+				<View className="mt-5 flex-row items-center justify-center rounded-full bg-accent py-2.5">
 					<Text className="font-bold text-accent-foreground text-sm">Ücretsiz çöz</Text>
 					<ArrowRight size={16} color={colors.accentForeground} className="ml-1.5" />
 				</View>
@@ -60,16 +62,16 @@ function Badge({ label, tone = 'slate' }: { label: string; tone?: 'slate' | 'blu
 	return (
 		<View
 			className={cn(
-				'rounded-full px-2.5 py-1',
-				tone === 'blue' && 'bg-accent/10',
-				tone === 'outline' && 'border border-input bg-card',
-				tone === 'slate' && 'bg-muted',
+				'rounded-full border px-2.5 py-1',
+				tone === 'blue' && 'border-electric/30 bg-electric/10',
+				tone === 'outline' && 'border-border bg-card',
+				tone === 'slate' && 'border-border bg-muted',
 			)}
 		>
 			<Text
 				className={cn(
-					'font-semibold text-xs',
-					tone === 'blue' ? 'text-accent' : 'text-muted-foreground',
+					'font-mono text-[10px] uppercase tracking-[0.8px]',
+					tone === 'blue' ? 'text-electric' : 'text-muted-foreground',
 				)}
 			>
 				{label}

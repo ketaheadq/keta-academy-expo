@@ -1,14 +1,19 @@
 import '@/global.css';
 
+import { IBMPlexMono_500Medium } from '@expo-google-fonts/ibm-plex-mono';
+import { Unbounded_600SemiBold, Unbounded_700Bold } from '@expo-google-fonts/unbounded';
+
 import { ThemeProvider } from '@react-navigation/native';
+import { useFonts } from 'expo-font';
 import * as Linking from 'expo-linking';
 import { SplashScreen, Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Uniwind, useUniwind } from 'uniwind';
 import { PortalHost } from '@/components/primitives/portal';
 import { AnimatedSplash } from '@/components/shared/animated-splash';
+import { ScreenShell } from '@/components/shared/fx';
 import { completeGoogleSignIn } from '@/lib/auth';
 import { appHref } from '@/lib/routes';
 import { NAV_THEME, useThemeColors } from '@/lib/theme';
@@ -27,6 +32,10 @@ export const unstable_settings = {
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
+function renderScreenLayout({ children }: { children: ReactNode }) {
+	return <ScreenShell>{children}</ScreenShell>;
+}
+
 export default function RootLayout() {
 	// Select actions individually: destructuring the whole store re-renders the root
 	// (and the entire navigator) on every auth state change, e.g. isLoading toggles.
@@ -42,13 +51,23 @@ export default function RootLayout() {
 	const setThemeHydrated = useThemeStore((state) => state.setHydrated);
 	const [showSplash, setShowSplash] = useState(true);
 	const finishSplash = useCallback(() => setShowSplash(false), []);
-	const ready = hasHydrated && themeHydrated;
+	// Fonts never block startup for long: on failure the system font is used instead.
+	const [fontsLoaded, fontError] = useFonts({
+		Unbounded_600SemiBold,
+		Unbounded_700Bold,
+		IBMPlexMono_500Medium,
+	});
+	const ready = hasHydrated && themeHydrated && (fontsLoaded || fontError !== null);
 	const screenOptions = useMemo(
 		() => ({
-			headerStyle: { backgroundColor: colors.card },
+			headerStyle: { backgroundColor: colors.background },
 			headerShadowVisible: false,
-			headerTitleStyle: { fontWeight: 'bold' as const, color: colors.foreground },
-			headerTintColor: colors.primary,
+			headerTitleStyle: {
+				fontFamily: 'Unbounded_600SemiBold',
+				fontSize: 15,
+				color: colors.foreground,
+			},
+			headerTintColor: colors.electric,
 			contentStyle: { backgroundColor: colors.background },
 		}),
 		[colors],
@@ -127,7 +146,7 @@ export default function RootLayout() {
 					importantForAccessibility={showSplash ? 'no-hide-descendants' : 'auto'}
 					aria-hidden={showSplash}
 				>
-					<Stack screenOptions={screenOptions}>
+					<Stack screenOptions={screenOptions} screenLayout={renderScreenLayout}>
 						<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
 						<Stack.Screen name="modal" options={{ presentation: 'modal' }} />
 					</Stack>

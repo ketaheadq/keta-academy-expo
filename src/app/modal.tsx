@@ -3,8 +3,8 @@ import { Platform, Text, View } from 'react-native';
 
 export default function ModalScreen() {
 	return (
-		<View className="flex-1 items-center justify-center bg-background p-6">
-			<Text className="mb-4 font-bold text-2xl text-foreground">Hakkımızda</Text>
+		<View className="flex-1 items-center justify-center p-6">
+			<Text className="mb-4 font-display text-foreground text-xl tracking-tight">Hakkımızda</Text>
 			<View className="my-6 h-px w-4/5 bg-border" />
 
 			<Text className="text-center text-muted-foreground leading-relaxed">

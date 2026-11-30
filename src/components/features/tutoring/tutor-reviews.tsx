@@ -124,13 +124,15 @@ export function TutorReviews({
 	};
 
 	return (
-		<View className="rounded-2xl border border-border bg-card p-5">
+		<View className="rounded-3xl border border-border bg-card p-5">
 			<View className="mb-5 flex-row flex-wrap items-end justify-between gap-3">
 				<View>
-					<Text className="font-bold text-foreground text-xl">Öğrenci Değerlendirmeleri</Text>
+					<Text className="font-display text-foreground text-lg tracking-tight">
+						Öğrenci Değerlendirmeleri
+					</Text>
 					{summary.count > 0 ? (
 						<View className="mt-2 flex-row flex-wrap items-center gap-2">
-							<Text className="font-bold text-2xl text-foreground">
+							<Text className="font-display text-foreground text-xl tracking-tight">
 								{formatNumberTR(summary.average)}
 							</Text>
 							<RatingStars rating={summary.average} size={20} />
@@ -141,8 +143,10 @@ export function TutorReviews({
 					)}
 				</View>
 				{summary.satisfaction !== null ? (
-					<View className="items-center rounded-xl bg-accent/10 px-4 py-2">
-						<Text className="font-bold text-accent text-xl">%{summary.satisfaction}</Text>
+					<View className="items-center rounded-full bg-accent/10 px-4 py-2">
+						<Text className="font-display text-accent text-lg tracking-tight">
+							%{summary.satisfaction}
+						</Text>
 						<Text className="text-muted-foreground text-xs">Memnuniyet</Text>
 					</View>
 				) : null}
@@ -195,7 +199,7 @@ export function TutorReviews({
 									!rating || status === 'saving' || myReview.loading || Boolean(myReview.error)
 								}
 								className={cn(
-									'rounded-xl bg-primary px-6 py-3 active:opacity-80',
+									'rounded-full bg-primary px-6 py-3 active:opacity-80',
 									(!rating || status === 'saving' || myReview.loading || Boolean(myReview.error)) &&
 										'opacity-50',
 								)}

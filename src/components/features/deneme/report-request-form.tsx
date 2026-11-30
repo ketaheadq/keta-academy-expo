@@ -81,7 +81,9 @@ export function ReportRequestForm({
 		return (
 			<View className="rounded-2xl border border-success/30 bg-success/10 p-5">
 				<CheckCircle2 size={32} color={colors.success} />
-				<Text className="mt-2 mb-2 font-bold text-foreground text-xl">Analiz raporun</Text>
+				<Text className="mt-2 mb-2 font-display text-foreground text-lg tracking-tight">
+					Analiz raporun
+				</Text>
 				<RaporHazir raporKey={raporKey} denemeBaslik={denemeBaslik} />
 				<Pressable
 					onPress={() => router.push('/courses')}
@@ -94,8 +96,10 @@ export function ReportRequestForm({
 	}
 
 	return (
-		<View className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-			<Text className="font-bold text-foreground text-xl">Raporunu hazırlayalım</Text>
+		<View className="rounded-3xl border border-border bg-card p-5 shadow-sm">
+			<Text className="font-display text-foreground text-lg tracking-tight">
+				Raporunu hazırlayalım
+			</Text>
 			<Text className="mt-1 text-muted-foreground text-sm">
 				Rapor birkaç saniye içinde burada açılır. Numarayı, Çağlar Hoca sonucu sizinle
 				değerlendirebilsin diye istiyoruz. E-posta istemiyoruz.

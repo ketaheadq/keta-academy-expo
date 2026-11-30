@@ -11,7 +11,7 @@ export default function SayfalarScreen() {
 	const colors = useThemeColors();
 
 	return (
-		<View className="flex-1 bg-background">
+		<View className="flex-1">
 			<Stack.Screen options={{ title: 'Tüm Sayfalar' }} />
 			{loading ? (
 				<LoadingState />
@@ -25,10 +25,12 @@ export default function SayfalarScreen() {
 				/>
 			) : (
 				<ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
-					<Text className="mb-6 font-bold text-2xl text-foreground">Tüm Sayfalar</Text>
+					<Text className="mb-6 font-display text-foreground text-xl tracking-tight">
+						Tüm Sayfalar
+					</Text>
 					<View className="gap-6">
 						{data.map((category) => (
-							<View key={category.id} className="rounded-2xl border border-border bg-card p-4">
+							<View key={category.id} className="rounded-3xl border border-border bg-card p-4">
 								<Text className="mb-3 font-bold text-foreground text-lg">{category.title}</Text>
 								<View className="gap-2">
 									{category.pages.map((page) => (

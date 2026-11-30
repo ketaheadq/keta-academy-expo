@@ -14,7 +14,7 @@
     "splash": {
       "image": "./src/assets/images/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0B1120"
+      "backgroundColor": "#171A15"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -27,7 +27,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/images/adaptive-icon.png",
         "monochromeImage": "./src/assets/images/adaptive-icon-monochrome.png",
-        "backgroundColor": "#0B1120"
+        "backgroundColor": "#171A15"
       },
       "package": "com.anonymous.ketaakademi"
     },
@@ -46,13 +46,14 @@
           "image": "./src/assets/images/splash.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#0B1120",
+          "backgroundColor": "#171A15",
           "dark": {
             "image": "./src/assets/images/splash.png",
-            "backgroundColor": "#0B1120"
+            "backgroundColor": "#171A15"
           }
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true

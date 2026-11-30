@@ -107,8 +107,8 @@ export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: 
 			/>
 
 			<Animated.View style={[styles.copy, copyStyle]}>
-				<Text className="font-extrabold text-3xl text-[#f8fafc] tracking-tight">Keta Akademi</Text>
-				<Text className="mt-2 text-[#94a3b8] text-base">Öğrenmek bir keşif.</Text>
+				<Text className="font-display text-2xl text-bone tracking-tight">Keta Akademi</Text>
+				<Text className="mt-2 text-base text-bone/55">Öğrenmek bir keşif.</Text>
 				<View className="mt-7 h-1 w-12 overflow-hidden rounded-full bg-white/10">
 					<LoadingLine reduceMotion={reduceMotion} />
 				</View>
@@ -175,7 +175,7 @@ function Particle({
 					width: size,
 					height: size,
 					borderRadius: size / 2,
-					backgroundColor: size >= 5 ? '#fbbf24' : '#f59e0b',
+					backgroundColor: size >= 5 ? '#dfff9c' : '#c9f66f',
 				},
 				style,
 			]}
@@ -274,7 +274,7 @@ function PulseRing({ reduceMotion }: { reduceMotion: boolean }) {
 					marginLeft: -118,
 					marginTop: -118,
 					borderWidth: 1,
-					borderColor: '#f59e0b',
+					borderColor: '#c9f66f',
 					borderRadius: 999,
 				},
 				style,
@@ -301,7 +301,7 @@ function LoadingLine({ reduceMotion }: { reduceMotion: boolean }) {
 	const style = useAnimatedStyle(() => ({
 		width: `${progress.value * 100}%`,
 		height: '100%',
-		backgroundColor: '#f59e0b',
+		backgroundColor: '#c9f66f',
 		borderRadius: 999,
 	}));
 
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'center',
 		overflow: 'hidden',
-		backgroundColor: '#0b1120',
+		backgroundColor: '#171a15',
 	},
 	orbits: {
 		position: 'absolute',

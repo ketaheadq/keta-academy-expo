@@ -14,7 +14,7 @@ export function SampleReport() {
 	const openSamplePdf = () => openExternalUrl(`${WEB_ORIGIN}/ornek-deneme-raporu.pdf`);
 
 	return (
-		<View className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+		<View className="rounded-3xl border border-border bg-card p-5 shadow-sm">
 			<View className="mb-3 flex-row items-center justify-between gap-2">
 				<Text className="flex-1 font-bold text-foreground text-lg">Örnek analiz raporu</Text>
 				<Pressable

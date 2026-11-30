@@ -71,7 +71,7 @@ export function VeliForm({
 	if (sent) return null;
 
 	return (
-		<View className="gap-3 rounded-2xl border border-border bg-card p-5 shadow-sm">
+		<View className="gap-3 rounded-3xl border border-border bg-card p-5 shadow-sm">
 			<TextInput
 				value={adSoyad}
 				onChangeText={setAdSoyad}

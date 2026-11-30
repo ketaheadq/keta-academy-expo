@@ -37,13 +37,13 @@ export default function SignInScreen() {
 	};
 
 	return (
-		<View className="flex-1 bg-background">
+		<View className="flex-1">
 			<Stack.Screen options={{ title: 'Giriş Yap' }} />
 			<ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
 				{isAuthenticated ? (
 					<View className="flex-1 items-center gap-4 py-16">
 						<BrandMark size={64} />
-						<Text className="text-center font-bold text-2xl text-foreground">
+						<Text className="text-center font-display text-foreground text-xl tracking-tight">
 							{user?.name ?? 'KetaLearn'}
 						</Text>
 						{user?.email ? (
@@ -62,14 +62,16 @@ export default function SignInScreen() {
 							<View className="mb-5">
 								<BrandMark size={72} />
 							</View>
-							<Text className="font-bold text-3xl text-foreground">Tekrar Hoşgeldiniz!</Text>
+							<Text className="font-display text-2xl text-foreground tracking-tight">
+								Tekrar Hoşgeldiniz!
+							</Text>
 							<Text className="mt-2 text-center text-muted-foreground">
 								Öğrenme yolculuğunuza devam etmek için giriş yapın
 							</Text>
 						</View>
 
-						<View className="rounded-2xl border border-border bg-card p-5">
-							<Text className="text-center font-bold text-foreground text-xl">
+						<View className="rounded-3xl border border-border bg-card p-5">
+							<Text className="text-center font-display text-foreground text-lg tracking-tight">
 								KetaLearn'e Giriş
 							</Text>
 							<Text className="mt-1 mb-5 text-center text-muted-foreground text-sm">
@@ -85,7 +87,7 @@ export default function SignInScreen() {
 							<Pressable
 								onPress={handleGoogleSignIn}
 								disabled={isLoading}
-								className="flex-row items-center justify-center gap-2 rounded-xl bg-primary py-3.5 active:bg-primary/90"
+								className="flex-row items-center justify-center gap-2 rounded-full bg-primary py-3.5 active:bg-primary/90"
 							>
 								{isLoading ? (
 									<>

@@ -90,7 +90,7 @@ export default function CourseDetailScreen() {
 		return (
 			<>
 				<Stack.Screen options={{ title: 'Kurs' }} />
-				<View className="flex-1 justify-center bg-background">
+				<View className="flex-1 justify-center">
 					<EmptyState
 						title="Aradığınız kurs bulunamadı."
 						actionLabel="Ana Sayfaya Dön"
@@ -148,7 +148,7 @@ export default function CourseDetailScreen() {
 	return (
 		<>
 			<Stack.Screen options={{ title: course.title }} />
-			<ScrollView ref={scrollRef} className="flex-1 bg-background">
+			<ScrollView ref={scrollRef} className="flex-1">
 				<View className="gap-6 p-4">
 					{!jwt ? (
 						<View className="rounded-xl border border-accent/30 bg-accent/10 p-4">
@@ -164,7 +164,7 @@ export default function CourseDetailScreen() {
 
 					{current ? (
 						<Reveal key={current.documentId} delay={40}>
-							<View className="overflow-hidden rounded-2xl border border-border bg-card shadow-black/5 shadow-sm">
+							<View className="overflow-hidden rounded-3xl border border-border bg-card shadow-black/5 shadow-sm">
 								<YouTubePlayer
 									key={current.documentId}
 									videoURL={current.videoURL}
@@ -173,7 +173,9 @@ export default function CourseDetailScreen() {
 								/>
 								<View className="gap-4 p-4">
 									<View>
-										<Text className="font-bold text-foreground text-xl">{current.title}</Text>
+										<Text className="font-display text-foreground text-lg tracking-tight">
+											{current.title}
+										</Text>
 										<Text className="mt-1 text-muted-foreground">{current.description}</Text>
 									</View>
 
@@ -241,7 +243,7 @@ export default function CourseDetailScreen() {
 											<Pressable
 												onPress={() => void markComplete(current.documentId)}
 												disabled={Boolean(completingId)}
-												className="flex-row items-center gap-2 rounded-xl bg-primary px-5 py-2.5 active:bg-primary/90 disabled:opacity-50"
+												className="flex-row items-center gap-2 rounded-full bg-primary px-5 py-2.5 active:bg-primary/90 disabled:opacity-50"
 											>
 												<Circle size={16} color={colors.primaryForeground} />
 												<Text className="font-semibold text-primary-foreground text-sm">
@@ -276,7 +278,7 @@ export default function CourseDetailScreen() {
 					) : null}
 
 					<Reveal delay={100}>
-						<View className="rounded-2xl border border-border bg-card p-4 shadow-black/5 shadow-sm">
+						<View className="rounded-3xl border border-border bg-card p-4 shadow-black/5 shadow-sm">
 							<View className="mb-3 flex-row items-center gap-2">
 								<BookOpen size={20} color={colors.foreground} />
 								<Text className="font-bold text-foreground text-lg">Bu Kurs Hakkında</Text>
@@ -303,7 +305,7 @@ export default function CourseDetailScreen() {
 					</Reveal>
 
 					<Reveal delay={160}>
-						<View className="rounded-2xl border border-border bg-card p-4 shadow-black/5 shadow-sm">
+						<View className="rounded-3xl border border-border bg-card p-4 shadow-black/5 shadow-sm">
 							<View className="flex-row items-center justify-between">
 								<Text className="font-bold text-foreground text-lg">Kurs Dersleri</Text>
 								<View className="rounded-full bg-muted px-2.5 py-1">

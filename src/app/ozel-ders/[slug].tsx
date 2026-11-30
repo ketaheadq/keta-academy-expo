@@ -21,7 +21,7 @@ import { formatNumberTR } from '@/lib/utils';
 
 function StatTile({ value, label }: { value: string; label: string }) {
 	return (
-		<View className="flex-1 items-center rounded-xl bg-accent/10 px-1 py-3">
+		<View className="flex-1 items-center rounded-full bg-accent/10 px-1 py-3">
 			<Text className="font-bold text-accent text-lg">{value}</Text>
 			<Text className="text-center text-muted-foreground text-xs">{label}</Text>
 		</View>
@@ -65,8 +65,8 @@ export default function TutorProfileScreen() {
 		);
 	} else {
 		body = (
-			<ScrollView className="flex-1 bg-background" contentContainerStyle={{ padding: 16, gap: 16 }}>
-				<View className="rounded-2xl border border-border bg-card p-5">
+			<ScrollView className="flex-1" contentContainerStyle={{ padding: 16, gap: 16 }}>
+				<View className="rounded-3xl border border-border bg-card p-5">
 					<View className="flex-row items-center gap-4">
 						{picture ? (
 							<Image
@@ -79,7 +79,9 @@ export default function TutorProfileScreen() {
 							</View>
 						)}
 						<View className="min-w-0 flex-1">
-							<Text className="font-bold text-2xl text-foreground">{tutor.name}</Text>
+							<Text className="font-display text-foreground text-xl tracking-tight">
+								{tutor.name}
+							</Text>
 							<Text className="mt-1 font-medium text-primary">{tutor.title}</Text>
 						</View>
 					</View>
@@ -118,10 +120,10 @@ export default function TutorProfileScreen() {
 					</View>
 				</View>
 
-				<View className="rounded-2xl border border-border bg-card p-5">
+				<View className="rounded-3xl border border-border bg-card p-5">
 					<View className="mb-4 flex-row items-center gap-2">
 						<BookOpen size={20} color={colors.foreground} />
-						<Text className="font-bold text-foreground text-xl">Hakkında</Text>
+						<Text className="font-display text-foreground text-lg tracking-tight">Hakkında</Text>
 					</View>
 					{expertise.length > 0 ? (
 						<View className="mb-4 flex-row flex-wrap gap-2">
@@ -137,8 +139,8 @@ export default function TutorProfileScreen() {
 
 				<TutorReviews tutor={tutor} returnPath={`/ozel-ders/${encodeURIComponent(slug)}`} />
 
-				<View className="rounded-2xl border border-border bg-card p-5">
-					<Text className="font-bold text-3xl text-foreground">
+				<View className="rounded-3xl border border-border bg-card p-5">
+					<Text className="font-display text-2xl text-foreground tracking-tight">
 						₺{tutor.price}
 						<Text className="font-normal text-base text-muted-foreground">/saat</Text>
 					</Text>
@@ -160,7 +162,7 @@ export default function TutorProfileScreen() {
 	}
 
 	return (
-		<View className="flex-1 bg-background">
+		<View className="flex-1">
 			<Stack.Screen options={{ title: tutor?.name ?? 'Özel Ders' }} />
 			{body}
 		</View>

@@ -106,9 +106,9 @@ function renderInline(
 }
 
 const HEADING_CLASS: Record<number, string> = {
-	1: 'mb-3 font-bold text-3xl text-foreground',
-	2: 'mb-3 font-bold text-2xl text-foreground',
-	3: 'mb-2 font-bold text-xl text-foreground',
+	1: 'font-display mb-3 text-2xl text-foreground tracking-tight',
+	2: 'font-display mb-3 text-xl text-foreground tracking-tight',
+	3: 'font-display mb-2 text-lg text-foreground tracking-tight',
 	4: 'mb-2 font-semibold text-lg text-foreground',
 	5: 'mb-2 font-semibold text-base text-foreground',
 	6: 'mb-2 font-semibold text-sm text-foreground',
@@ -163,7 +163,7 @@ function Block({ block, index }: { block: StrapiBlock; index: number }) {
 
 		case 'code':
 			return (
-				<View className="mb-4 rounded-xl bg-hero p-4">
+				<View className="mb-4 rounded-2xl border border-lime/15 bg-hero p-4">
 					<Text className="font-mono text-hero-foreground text-sm">
 						{renderInline(children, key, colors)}
 					</Text>

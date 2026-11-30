@@ -91,14 +91,14 @@ export default function CoursesScreen() {
 
 	return (
 		<FlatList
-			className="flex-1 bg-background"
+			className="flex-1"
 			data={filtered}
 			keyExtractor={(course) => course.documentId}
 			contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}
 			ListHeaderComponent={
 				<Reveal>
 					<View className="mb-2 gap-3">
-						<Text className="font-extrabold text-2xl text-foreground">Dersler</Text>
+						<Text className="font-display text-foreground text-xl tracking-tight">Dersler</Text>
 						<View className="flex-row items-center gap-2">
 							<View className="flex-1 flex-row items-center rounded-xl border border-input bg-card px-3">
 								<TextInput

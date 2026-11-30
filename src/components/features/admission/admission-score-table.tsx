@@ -187,7 +187,9 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 	return (
 		<View className="gap-4">
 			<View className="flex-row items-center justify-between gap-3">
-				<Text className="flex-1 font-bold text-foreground text-xl">{title} Detayları</Text>
+				<Text className="flex-1 font-display text-foreground text-lg tracking-tight">
+					{title} Detayları
+				</Text>
 				{filterableColumns.length > 0 ? (
 					<Pressable
 						accessibilityState={{ expanded: showFilters }}
@@ -223,7 +225,7 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 			</View>
 
 			{showFilters && filterableColumns.length > 0 ? (
-				<View className="gap-4 rounded-2xl border border-border bg-card p-4">
+				<View className="gap-4 rounded-3xl border border-border bg-card p-4">
 					{filterableColumns.map((column) => {
 						const allLabel = `${ALL_PREFIX}${column.label}`;
 						const selected = selectedFilters[column.key] ?? allLabel;

@@ -34,7 +34,7 @@ export function TutorCard({
 	return (
 		<Pressable
 			onPress={onPress}
-			className="overflow-hidden rounded-2xl border border-border bg-card active:bg-muted"
+			className="overflow-hidden rounded-3xl border border-border bg-card active:bg-muted"
 		>
 			<View className="flex-row items-start gap-4 p-5 pb-4">
 				{picture ? (
@@ -48,7 +48,7 @@ export function TutorCard({
 					</View>
 				)}
 				<View className="min-w-0 flex-1">
-					<Text className="font-bold text-foreground text-xl">{tutor.name}</Text>
+					<Text className="font-display text-foreground text-lg tracking-tight">{tutor.name}</Text>
 					<Text className="mb-1.5 font-medium text-primary text-sm">{tutor.title}</Text>
 					<View className="flex-row flex-wrap items-center gap-2">
 						{summary.count > 0 ? (
@@ -94,7 +94,7 @@ export function TutorCard({
 
 			<View className="px-5 pb-5">
 				<View className="mb-3 flex-row items-center justify-between">
-					<Text className="font-bold text-2xl text-foreground">
+					<Text className="font-display text-foreground text-xl tracking-tight">
 						₺{tutor.price}
 						<Text className="font-normal text-muted-foreground text-sm">/saat</Text>
 					</Text>

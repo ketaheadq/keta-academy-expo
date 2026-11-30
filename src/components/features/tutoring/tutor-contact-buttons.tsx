@@ -30,12 +30,12 @@ export function TutorContactButtons({
 						openExternalUrl(whatsapp);
 					}}
 					className={cn(
-						'flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#25D366] active:opacity-80',
+						'flex-1 flex-row items-center justify-center gap-2 rounded-full bg-[#25D366] active:opacity-80',
 						compact ? 'py-2.5' : 'py-3.5',
 					)}
 				>
-					<MessageCircle size={compact ? 16 : 20} color="#0f172a" />
-					<Text className="font-bold text-[#0f172a] text-sm">WhatsApp'tan Yaz</Text>
+					<MessageCircle size={compact ? 16 : 20} color="#171a15" />
+					<Text className="font-bold text-ink text-sm">WhatsApp'tan Yaz</Text>
 				</Pressable>
 			) : null}
 			{tel ? (

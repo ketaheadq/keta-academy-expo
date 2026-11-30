@@ -76,7 +76,7 @@ export default function SubjectScreen() {
 		return (
 			<>
 				<Stack.Screen options={{ title: 'Konu' }} />
-				<View className="flex-1 justify-center bg-background">
+				<View className="flex-1 justify-center">
 					<EmptyState title="Konu bulunamadı" />
 				</View>
 			</>
@@ -102,14 +102,14 @@ export default function SubjectScreen() {
 	return (
 		<>
 			<Stack.Screen options={{ title: subject.title }} />
-			<ScrollView className="flex-1 bg-background">
+			<ScrollView className="flex-1">
 				<View className="gap-8 p-4">
 					<Reveal delay={20}>
 						<View className="items-center pt-4">
 							<View className="mb-3 rounded-full bg-primary/10 p-3">
 								<Icon size={24} color={colors.primary} />
 							</View>
-							<Text className="text-center font-bold text-3xl text-foreground">
+							<Text className="text-center font-display text-2xl text-foreground tracking-tight">
 								{subject.title} Öğren
 							</Text>
 							<Text className="mt-2 text-center text-lg text-muted-foreground">

@@ -19,8 +19,9 @@ import {
 } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { BrandMark } from '@/components/shared/brand-mark';
+import { Console } from '@/components/shared/fx';
 import { Reveal } from '@/components/shared/motion';
-import { useThemeColors } from '@/lib/theme';
+import { BRAND, useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth-store';
 import { type ThemePreference, useThemeStore } from '@/stores/theme-store';
@@ -62,17 +63,20 @@ export default function ProfileScreen() {
 	const setPreference = useThemeStore((state) => state.setPreference);
 
 	return (
-		<ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingBottom: 40 }}>
+		<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 40 }}>
 			<Reveal>
-				<View className="items-center border-border border-b bg-card px-6 py-8">
-					<View className="mb-4 size-24 items-center justify-center rounded-full bg-primary/10">
-						<User size={48} color={colors.primary} />
+				<Console className="mx-4 mt-4" contentClassName="items-center px-6 py-8">
+					<View
+						className="mb-4 size-24 items-center justify-center rounded-[32px] bg-lime"
+						style={{ boxShadow: '0 0 48px rgba(201,246,111,0.45)' }}
+					>
+						<User size={44} color={BRAND.ink} />
 					</View>
-					<Text className="text-center font-bold text-foreground text-xl">
+					<Text className="text-center font-display text-bone text-lg tracking-tight">
 						{user?.name ?? 'Hoş Geldiniz'}
 					</Text>
 					{user?.email ? (
-						<Text className="mt-1 text-center text-muted-foreground text-sm">{user.email}</Text>
+						<Text className="mt-1 text-center text-bone/55 text-sm">{user.email}</Text>
 					) : null}
 
 					{user ? (
@@ -93,37 +97,38 @@ export default function ProfileScreen() {
 							<Pressable
 								onPress={() => void signInWithGoogle()}
 								disabled={isLoading}
-								className="w-full items-center rounded-full bg-primary px-8 py-3 active:bg-primary/90"
+								className="w-full items-center rounded-full bg-lime px-8 py-3.5 active:opacity-90"
+								style={{ boxShadow: '0 10px 30px rgba(201,246,111,0.45)' }}
 							>
 								{isLoading ? (
-									<ActivityIndicator size="small" color={colors.primaryForeground} />
+									<ActivityIndicator size="small" color={BRAND.ink} />
 								) : (
-									<Text className="font-bold text-primary-foreground">Google ile Giriş Yap</Text>
+									<Text className="font-bold text-ink">Google ile Giriş Yap</Text>
 								)}
 							</Pressable>
 							<View className="flex-row gap-3">
 								<Pressable
 									onPress={() => router.push('/giris')}
-									className="rounded-full border border-input bg-card px-5 py-2.5 active:bg-muted"
+									className="rounded-full border border-bone/15 bg-bone/5 px-5 py-2.5 active:bg-bone/10"
 								>
-									<Text className="font-bold text-foreground text-sm">Giriş Yap</Text>
+									<Text className="font-bold text-bone text-sm">Giriş Yap</Text>
 								</Pressable>
 								<Pressable
 									onPress={() => router.push('/kayit-ol')}
-									className="rounded-full border border-input bg-card px-5 py-2.5 active:bg-muted"
+									className="rounded-full border border-bone/15 bg-bone/5 px-5 py-2.5 active:bg-bone/10"
 								>
-									<Text className="font-bold text-foreground text-sm">Üye Ol</Text>
+									<Text className="font-bold text-bone text-sm">Üye Ol</Text>
 								</Pressable>
 							</View>
 						</View>
 					)}
-				</View>
+				</Console>
 			</Reveal>
 
 			<Reveal delay={80}>
-				<View className="mx-4 mt-6 gap-3 rounded-2xl border border-border bg-card p-4">
+				<View className="mx-4 mt-6 gap-3 rounded-3xl border border-border bg-card p-4">
 					<View>
-						<Text className="font-bold text-foreground text-lg">Görünüm</Text>
+						<Text className="font-display text-base text-foreground tracking-tight">Görünüm</Text>
 						<Text className="mt-1 text-muted-foreground text-sm">
 							Gözünüze en rahat gelen temayı seçin.
 						</Text>
@@ -190,7 +195,7 @@ function MenuSection({
 	const colors = useThemeColors();
 	return (
 		<Reveal delay={delay}>
-			<View className="mx-4 mt-6 overflow-hidden rounded-2xl border border-border bg-card">
+			<View className="mx-4 mt-6 overflow-hidden rounded-3xl border border-border bg-card">
 				{entries.map((entry, index) => (
 					<ProfileItem
 						key={entry.label}

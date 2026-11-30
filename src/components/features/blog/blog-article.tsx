@@ -25,7 +25,7 @@ export function BlogArticle({ blog }: { blog: StrapiBlog }) {
 
 	return (
 		<View className="px-4 py-6">
-			<Text className="text-center font-extrabold text-3xl text-foreground leading-tight">
+			<Text className="text-center font-display text-2xl text-foreground leading-tight tracking-tight">
 				{blog.title}
 			</Text>
 
@@ -68,7 +68,7 @@ export function BlogArticle({ blog }: { blog: StrapiBlog }) {
 			</View>
 
 			<View className="mt-6 items-center rounded-3xl bg-primary p-6">
-				<Text className="text-center font-bold text-primary-foreground text-xl">
+				<Text className="text-center font-display text-lg text-primary-foreground tracking-tight">
 					Bu yazıyı beğendiniz mi?
 				</Text>
 				<Text className="mt-2 text-center text-primary-foreground/80 text-sm">

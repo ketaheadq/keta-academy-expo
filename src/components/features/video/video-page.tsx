@@ -38,7 +38,7 @@ export function VideoPage({ video }: { video: StrapiVideo }) {
 			{youtubeId ? (
 				<YouTubePlayer key={current.id} videoURL={current.href} />
 			) : (
-				<View className="h-52 items-center justify-center rounded-xl bg-hero px-4">
+				<View className="h-52 items-center justify-center rounded-2xl border border-lime/15 bg-hero px-4">
 					<Text className="font-semibold text-lg text-white">Video yüklenemedi</Text>
 					<Text className="mt-2 text-center text-sm text-white/80">
 						Video URL'si geçersiz: {current.href}
@@ -46,7 +46,9 @@ export function VideoPage({ video }: { video: StrapiVideo }) {
 				</View>
 			)}
 
-			<Text className="mt-4 font-bold text-2xl text-foreground">{current.title}</Text>
+			<Text className="mt-4 font-display text-foreground text-xl tracking-tight">
+				{current.title}
+			</Text>
 			{current.isPopular ? (
 				<View className="mt-2 self-start rounded-full bg-accent px-3 py-1">
 					<Text className="font-semibold text-accent-foreground text-xs">Popüler</Text>
@@ -103,7 +105,7 @@ export function VideoPage({ video }: { video: StrapiVideo }) {
 				</Pressable>
 			</View>
 
-			<View className="mt-6 rounded-2xl border border-border bg-card p-4">
+			<View className="mt-6 rounded-3xl border border-border bg-card p-4">
 				<View className="flex-row items-center gap-2">
 					<BookOpen size={18} color={colors.primary} />
 					<Text className="font-bold text-foreground text-lg">Bu Video Hakkında</Text>
@@ -151,7 +153,7 @@ export function VideoPage({ video }: { video: StrapiVideo }) {
 				)}
 			</View>
 
-			<View className="mt-6 rounded-2xl border border-border bg-card p-4">
+			<View className="mt-6 rounded-3xl border border-border bg-card p-4">
 				<View className="flex-row items-center justify-between">
 					<Text className="font-bold text-foreground text-lg">Videolar</Text>
 					<View className="rounded-full bg-primary/10 px-3 py-1">

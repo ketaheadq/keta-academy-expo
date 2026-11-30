@@ -4,93 +4,113 @@
 @import "tw-animate-css";
 
 @theme {
-	--radius: 12px;
-	--radius-sm: calc(var(--radius) - 4px);
-	--radius-md: calc(var(--radius) - 2px);
+	--radius: 16px;
+	--radius-sm: calc(var(--radius) - 6px);
+	--radius-md: calc(var(--radius) - 4px);
 	--radius-lg: var(--radius);
-	--radius-xl: calc(var(--radius) + 6px);
+	--radius-xl: calc(var(--radius) + 4px);
+	--radius-2xl: 22px;
+	--radius-3xl: 28px;
+
+	/* Same families as the web frontend; names match the expo-font keys loaded in _layout. */
+	--font-display: Unbounded_600SemiBold;
+	--font-display-bold: Unbounded_700Bold;
+	--font-mono: IBMPlexMono_500Medium;
+
+	/* Brand constants shared with the web frontend (identical in both themes). */
+	--color-ink: #171a15;
+	--color-bone: #f7f9f2;
+	--color-lime: #c9f66f;
+	--color-violet: #6558f5;
+	--color-lilac: #a69dff;
+	--color-coral: #ff795b;
 }
 
 @layer theme {
 	:root {
 		@variant light {
-			--color-background: #f4f6fa;
-			--color-foreground: #0f172a;
-			--color-card: #ffffff;
-			--color-card-foreground: #1e293b;
-			--color-popover: #ffffff;
-			--color-popover-foreground: #0f172a;
-			--color-primary: #0f172a;
-			--color-primary-foreground: #f8fafc;
-			--color-secondary: #e7ecf4;
-			--color-secondary-foreground: #334155;
-			--color-muted: #eceff5;
-			--color-muted-foreground: #64748b;
-			--color-accent: #b45309;
+			--color-background: #f3f4ee;
+			--color-foreground: #171a15;
+			/* Slightly translucent so the ambient aurora reads through every card. */
+			--color-card: rgba(252, 253, 248, 0.82);
+			--color-card-foreground: #22261f;
+			--color-popover: #fcfdf8;
+			--color-popover-foreground: #171a15;
+			--color-primary: #171a15;
+			--color-primary-foreground: #f7f9f2;
+			--color-secondary: #e5e8de;
+			--color-secondary-foreground: #30372c;
+			--color-muted: #e9ece3;
+			--color-muted-foreground: #687160;
+			--color-accent: #6558f5;
 			--color-accent-foreground: #ffffff;
-			--color-hero: #0f172a;
-			--color-hero-foreground: #f8fafc;
-			--color-destructive: #991b1b;
+			--color-electric: #6558f5;
+			--color-glow: #c9f66f;
+			--color-hero: #171a15;
+			--color-hero-foreground: #f7f9f2;
+			--color-destructive: #d63c2f;
 			--color-destructive-foreground: #ffffff;
-			--color-success: #15803d;
+			--color-success: #4f7c3a;
 			--color-warning: #a16207;
-			--color-info: #1d4ed8;
-			--color-border: #dce3ee;
-			--color-input: #cbd5e1;
-			--color-ring: #0f172a;
-			--color-chart-1: #0f172a;
-			--color-chart-2: #b45309;
-			--color-chart-3: #475569;
-			--color-chart-4: #f97316;
-			--color-chart-5: #94a3b8;
-			--color-sidebar: #0f172a;
-			--color-sidebar-foreground: #f8fafc;
-			--color-sidebar-primary: #b45309;
-			--color-sidebar-primary-foreground: #ffffff;
-			--color-sidebar-accent: #1e293b;
-			--color-sidebar-accent-foreground: #f8fafc;
-			--color-sidebar-border: #1e293b;
-			--color-sidebar-ring: #94a3b8;
+			--color-info: #6558f5;
+			--color-border: #cfd5c7;
+			--color-input: #c7cebf;
+			--color-ring: #6558f5;
+			--color-chart-1: #171a15;
+			--color-chart-2: #c9f66f;
+			--color-chart-3: #6558f5;
+			--color-chart-4: #ff795b;
+			--color-chart-5: #8a9480;
+			--color-sidebar: #171a15;
+			--color-sidebar-foreground: #f7f9f2;
+			--color-sidebar-primary: #c9f66f;
+			--color-sidebar-primary-foreground: #171a15;
+			--color-sidebar-accent: #282e24;
+			--color-sidebar-accent-foreground: #f7f9f2;
+			--color-sidebar-border: #353c30;
+			--color-sidebar-ring: #c9f66f;
 		}
 
 		@variant dark {
-			--color-background: #0b1120;
-			--color-foreground: #f1f5f9;
-			--color-card: #131c2e;
-			--color-card-foreground: #e2e8f0;
-			--color-popover: #162033;
-			--color-popover-foreground: #f1f5f9;
-			--color-primary: #93c5fd;
-			--color-primary-foreground: #0b1120;
-			--color-secondary: #1e293b;
-			--color-secondary-foreground: #cbd5e1;
-			--color-muted: #1a2436;
-			--color-muted-foreground: #94a3b8;
-			--color-accent: #f59e0b;
-			--color-accent-foreground: #0f172a;
-			--color-hero: #16233b;
-			--color-hero-foreground: #f8fafc;
-			--color-destructive: #f87171;
-			--color-destructive-foreground: #0b1120;
-			--color-success: #4ade80;
+			--color-background: #11140f;
+			--color-foreground: #f3f6ec;
+			--color-card: rgba(25, 30, 22, 0.8);
+			--color-card-foreground: #e5eadf;
+			--color-popover: #20261c;
+			--color-popover-foreground: #f3f6ec;
+			--color-primary: #c9f66f;
+			--color-primary-foreground: #171a15;
+			--color-secondary: #252c20;
+			--color-secondary-foreground: #d7dece;
+			--color-muted: #1d2419;
+			--color-muted-foreground: #a2ad97;
+			--color-accent: #c9f66f;
+			--color-accent-foreground: #171a15;
+			--color-electric: #a69dff;
+			--color-glow: #c9f66f;
+			--color-hero: #171a15;
+			--color-hero-foreground: #f7f9f2;
+			--color-destructive: #ff8a78;
+			--color-destructive-foreground: #171a15;
+			--color-success: #a6d84d;
 			--color-warning: #facc15;
-			--color-info: #93c5fd;
-			--color-border: #293548;
-			--color-input: #334155;
-			--color-ring: #93c5fd;
-			--color-chart-1: #93c5fd;
-			--color-chart-2: #f59e0b;
-			--color-chart-3: #cbd5e1;
-			--color-chart-4: #fb923c;
-			--color-chart-5: #64748b;
-			--color-sidebar: #131c2e;
-			--color-sidebar-foreground: #f1f5f9;
-			--color-sidebar-primary: #f59e0b;
-			--color-sidebar-primary-foreground: #0f172a;
-			--color-sidebar-accent: #1e293b;
-			--color-sidebar-accent-foreground: #f8fafc;
-			--color-sidebar-border: #293548;
-			--color-sidebar-ring: #94a3b8;
+			--color-info: #a69dff;
+			--color-border: #343d2e;
+			--color-input: #3c4735;
+			--color-ring: #c9f66f;
+			--color-chart-1: #c9f66f;
+			--color-chart-2: #a69dff;
+			--color-chart-3: #f3f6ec;
+			--color-chart-4: #ff967f;
+			--color-chart-5: #46513d;
+			--color-sidebar: #191e16;
+			--color-sidebar-foreground: #f3f6ec;
+			--color-sidebar-primary: #c9f66f;
+			--color-sidebar-primary-foreground: #171a15;
+			--color-sidebar-accent: #2a3324;
+			--color-sidebar-accent-foreground: #f3f6ec;
+			--color-sidebar-border: #38432f;
+			--color-sidebar-ring: #c9f66f;
 		}
 	}
 }

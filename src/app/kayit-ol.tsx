@@ -51,7 +51,7 @@ export default function SignUpScreen() {
 	};
 
 	return (
-		<View className="flex-1 bg-background">
+		<View className="flex-1">
 			<Stack.Screen options={{ title: 'Kayıt Ol' }} />
 			<ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
 				<View className="items-center py-6">
@@ -63,7 +63,7 @@ export default function SignUpScreen() {
 						<Text className="font-bold text-accent text-xs">Yeni</Text>
 						<Text className="text-accent text-xs">Eğitim yolculuğunuzun ilk adımı</Text>
 					</View>
-					<Text className="text-center font-bold text-3xl text-foreground leading-tight">
+					<Text className="text-center font-display text-2xl text-foreground leading-tight tracking-tight">
 						Öğrenme Yolculuğunuza Bugün Başlayın
 					</Text>
 					<Text className="mt-3 text-center text-base text-muted-foreground leading-relaxed">
@@ -76,10 +76,10 @@ export default function SignUpScreen() {
 					{FEATURES.map((feature) => (
 						<View
 							key={feature.title}
-							className="rounded-2xl border border-border bg-card p-4"
+							className="rounded-3xl border border-border bg-card p-4"
 							style={{ flexGrow: 1, flexBasis: '45%' }}
 						>
-							<View className="mb-3 size-10 items-center justify-center rounded-xl bg-primary/10">
+							<View className="mb-3 size-10 items-center justify-center rounded-full bg-primary/10">
 								<feature.icon size={20} color={colors.primary} />
 							</View>
 							<Text className="font-bold text-foreground text-sm">{feature.title}</Text>
@@ -90,8 +90,8 @@ export default function SignUpScreen() {
 					))}
 				</View>
 
-				<View className="mt-6 rounded-2xl border border-border bg-card p-5">
-					<Text className="text-center font-bold text-foreground text-xl">
+				<View className="mt-6 rounded-3xl border border-border bg-card p-5">
+					<Text className="text-center font-display text-foreground text-lg tracking-tight">
 						Hesabınızı Oluşturun
 					</Text>
 					<Text className="mt-1 mb-5 text-center text-muted-foreground text-sm">
@@ -107,7 +107,7 @@ export default function SignUpScreen() {
 					<Pressable
 						onPress={handleGoogleSignIn}
 						disabled={isLoading}
-						className="flex-row items-center justify-center gap-2 rounded-xl bg-primary py-3.5 active:bg-primary/90"
+						className="flex-row items-center justify-center gap-2 rounded-full bg-primary py-3.5 active:bg-primary/90"
 					>
 						{isLoading ? (
 							<>

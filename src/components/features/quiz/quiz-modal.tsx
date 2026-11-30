@@ -282,7 +282,7 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProp
 										onPress={() => void handleSubmit()}
 										accessibilityRole="button"
 										className={cn(
-											'flex-row items-center gap-2 rounded-xl bg-primary px-5 py-3 active:bg-primary/90',
+											'flex-row items-center gap-2 rounded-full bg-primary px-5 py-3 active:bg-primary/90',
 											(!allAnswered || isSubmitting) && 'opacity-40',
 										)}
 									>
@@ -297,7 +297,7 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProp
 										disabled={isSubmitting || remainingSeconds === 0}
 										accessibilityRole="button"
 										accessibilityLabel="Sonraki soru"
-										className="flex-row items-center gap-2 rounded-xl bg-primary px-5 py-3 active:bg-primary/90 disabled:opacity-40"
+										className="flex-row items-center gap-2 rounded-full bg-primary px-5 py-3 active:bg-primary/90 disabled:opacity-40"
 									>
 										<Text className="font-semibold text-primary-foreground text-sm">Sonraki</Text>
 										<ArrowRight size={16} color={colors.primaryForeground} />
@@ -406,7 +406,7 @@ function ResultScreen({
 							<XCircle size={32} color={colors.destructive} />
 						)}
 					</View>
-					<Text className="text-center font-bold text-2xl text-foreground">
+					<Text className="text-center font-display text-foreground text-xl tracking-tight">
 						{result.passed ? 'Tebrikler!' : 'Tekrar Deneyin!'}
 					</Text>
 					<Text className="text-center text-muted-foreground">
@@ -455,7 +455,7 @@ function ResultScreen({
 					<Pressable
 						onPress={onRetake}
 						accessibilityRole="button"
-						className="flex-row items-center gap-2 rounded-xl bg-primary px-5 py-3 active:bg-primary/90"
+						className="flex-row items-center gap-2 rounded-full bg-primary px-5 py-3 active:bg-primary/90"
 					>
 						<RotateCcw size={16} color={colors.primaryForeground} />
 						<Text className="font-semibold text-primary-foreground text-sm">Tekrar Dene</Text>
@@ -499,7 +499,7 @@ function StatTile({
 				>
 					<Text
 						className={cn(
-							'font-bold text-2xl',
+							'font-display text-xl tracking-tight',
 							tone === 'success'
 								? 'text-success'
 								: tone === 'destructive'

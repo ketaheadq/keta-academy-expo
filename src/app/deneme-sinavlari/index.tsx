@@ -61,13 +61,10 @@ export default function DenemeSinavlariScreen() {
 			) : error ? (
 				<ErrorState message={error} onRetry={reload} />
 			) : (
-				<ScrollView
-					className="flex-1 bg-background"
-					contentContainerStyle={{ padding: 16, gap: 16 }}
-				>
+				<ScrollView className="flex-1" contentContainerStyle={{ padding: 16, gap: 16 }}>
 					<Reveal delay={20}>
 						<View>
-							<Text className="font-extrabold text-2xl text-foreground">
+							<Text className="font-display text-foreground text-xl tracking-tight">
 								Ücretsiz Deneme Sınavları
 							</Text>
 							<Text className="mt-2 text-base text-muted-foreground leading-relaxed">

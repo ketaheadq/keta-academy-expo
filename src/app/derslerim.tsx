@@ -48,7 +48,7 @@ export default function DerslerimScreen() {
 		<>
 			<Stack.Screen options={{ title: 'Derslerim' }} />
 			{!jwt ? (
-				<View className="flex-1 justify-center bg-background">
+				<View className="flex-1 justify-center">
 					<EmptyState
 						title="Derslerinizi görmek için giriş yapmanız gerekiyor."
 						actionLabel="Giriş Yap"
@@ -60,7 +60,7 @@ export default function DerslerimScreen() {
 			) : error ? (
 				<ErrorState message="Veriler yüklenirken bir hata oluştu" onRetry={reload} />
 			) : (
-				<ScrollView className="flex-1 bg-background">
+				<ScrollView className="flex-1">
 					<View className="gap-4 p-4">
 						<Reveal delay={20}>
 							<Text className="text-center text-lg text-muted-foreground">

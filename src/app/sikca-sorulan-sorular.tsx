@@ -44,7 +44,7 @@ export default function FaqScreen() {
 	const colors = useThemeColors();
 
 	return (
-		<View className="flex-1 bg-background">
+		<View className="flex-1">
 			<Stack.Screen options={{ title: 'Sıkça Sorulan Sorular' }} />
 			<ScrollView className="flex-1">
 				<View className="px-5 pt-10 pb-6">
@@ -53,7 +53,7 @@ export default function FaqScreen() {
 							<HelpCircle size={28} color={colors.primary} />
 						</View>
 					</View>
-					<Text className="text-center font-bold text-3xl text-foreground">
+					<Text className="text-center font-display text-2xl text-foreground tracking-tight">
 						Sıkça Sorulan Sorular
 					</Text>
 					<Text className="mt-3 text-center text-base text-muted-foreground leading-relaxed">
@@ -104,7 +104,7 @@ export default function FaqScreen() {
 						<MessageCircle size={14} color={colors.accent} />
 						<Text className="font-medium text-accent text-xs">Hala sorunuz mu var?</Text>
 					</View>
-					<Text className="text-center font-bold text-foreground text-xl">
+					<Text className="text-center font-display text-foreground text-lg tracking-tight">
 						Size daha fazla yardımcı olabiliriz
 					</Text>
 					<Text className="mt-2 text-center text-muted-foreground text-sm leading-relaxed">

@@ -98,7 +98,7 @@ export default function DenemeScreen() {
 		return (
 			<>
 				<Stack.Screen options={{ title: 'Deneme bulunamadı' }} />
-				<View className="flex-1 items-center justify-center bg-background">
+				<View className="flex-1 items-center justify-center">
 					<EmptyState
 						title="Deneme bulunamadı"
 						actionLabel="Deneme sınavlarına git"
@@ -236,7 +236,9 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 		<Reveal delay={20} distance={10}>
 			<View className="px-4 pt-4">
 				<Text className="font-medium text-primary text-sm">{eyebrow}</Text>
-				<Text className="mt-1 font-bold text-2xl text-foreground">{deneme.baslik}</Text>
+				<Text className="mt-1 font-display text-foreground text-xl tracking-tight">
+					{deneme.baslik}
+				</Text>
 				{deneme.aciklama ? (
 					<Text className="mt-2 text-base text-muted-foreground leading-relaxed">
 						{deneme.aciklama}
@@ -250,11 +252,11 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 		<>
 			<Stack.Screen options={{ title: deneme.baslik }} />
 			{stage === 'intro' ? (
-				<ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingBottom: 16 }}>
+				<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
 					{heading}
 					<View className="gap-4 p-4">
 						<Reveal delay={70}>
-							<View className="rounded-2xl border border-border bg-card p-5 shadow-black/5 shadow-sm">
+							<View className="rounded-3xl border border-border bg-card p-5 shadow-black/5 shadow-sm">
 								<View className="flex-row gap-3">
 									<Stat icon={FileQuestion} value={`${deneme.soruSayisi}`} label="soru" />
 									<Stat icon={Clock} value={`${deneme.sureDakika} dk`} label="süre" />
@@ -280,7 +282,7 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 								) : null}
 								<Pressable
 									onPress={start}
-									className="mt-6 items-center rounded-xl bg-primary px-6 py-3.5 active:bg-primary/90"
+									className="mt-6 items-center rounded-full bg-primary px-6 py-3.5 active:bg-primary/90"
 								>
 									<Text className="font-bold text-primary-foreground text-sm">
 										Kayıt gerekmez, hemen başla
@@ -359,7 +361,7 @@ function RunningStage({
 
 	return (
 		<ScrollView
-			className="flex-1 bg-background"
+			className="flex-1"
 			contentContainerStyle={{ paddingBottom: 16 }}
 			stickyHeaderIndices={[1]}
 			pointerEvents={submitting ? 'none' : 'auto'}
@@ -378,7 +380,7 @@ function RunningStage({
 			{question ? (
 				<View className="gap-4 p-4">
 					<Reveal key={current} delay={0} distance={10}>
-						<View className="rounded-2xl border border-border bg-card p-4 shadow-black/5 shadow-sm">
+						<View className="rounded-3xl border border-border bg-card p-4 shadow-black/5 shadow-sm">
 							<Text className="font-semibold text-muted-foreground text-sm">
 								{question.no}. soru
 							</Text>
@@ -465,7 +467,7 @@ function RunningStage({
 								{current < total - 1 ? (
 									<Pressable
 										onPress={() => onGo(current + 1)}
-										className="flex-row items-center gap-1 rounded-xl bg-primary px-4 py-2.5 active:bg-primary/90"
+										className="flex-row items-center gap-1 rounded-full bg-primary px-4 py-2.5 active:bg-primary/90"
 									>
 										<Text className="font-semibold text-primary-foreground text-sm">Sonraki</Text>
 										<ChevronRight size={16} color={colors.primaryForeground} />
@@ -493,7 +495,7 @@ function RunningStage({
 						</View>
 					</Reveal>
 
-					<View className="rounded-2xl border border-border bg-card p-4 shadow-black/5 shadow-sm">
+					<View className="rounded-3xl border border-border bg-card p-4 shadow-black/5 shadow-sm">
 						<View className="flex-row flex-wrap gap-2">
 							{deneme.sorular.map((soru, index) => {
 								const isAnswered = Boolean(answers[index]);
@@ -623,12 +625,12 @@ function ResultStage({
 	const colors = useThemeColors();
 
 	return (
-		<ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingBottom: 16 }}>
+		<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
 			{heading}
 			<View className="gap-4 p-4">
 				<Reveal delay={70}>
-					<View className="rounded-2xl border border-border bg-card p-5 shadow-black/5 shadow-sm">
-						<Text className="font-bold text-2xl text-foreground">Sonucun</Text>
+					<View className="rounded-3xl border border-border bg-card p-5 shadow-black/5 shadow-sm">
+						<Text className="font-display text-foreground text-xl tracking-tight">Sonucun</Text>
 						<View className="mt-4 flex-row gap-3">
 							<ResultStat label="Net" value={formatNumberTR(result.net)} highlight />
 							<ResultStat label="Doğru" value={result.dogru} />
@@ -640,7 +642,7 @@ function ResultStage({
 
 				<Reveal delay={120}>
 					<View className="rounded-2xl border border-accent/30 bg-accent/10 p-5">
-						<Text className="font-bold text-foreground text-xl">
+						<Text className="font-display text-foreground text-lg tracking-tight">
 							Geniş analiz raporunu ister misin?
 						</Text>
 						<Text className="mt-1 text-muted-foreground text-sm">
@@ -662,7 +664,7 @@ function ResultStage({
 							<View className="mt-5 gap-3">
 								<Pressable
 									onPress={() => setChoice('yes')}
-									className="items-center rounded-xl bg-primary px-6 py-3.5 active:bg-primary/90"
+									className="items-center rounded-full bg-primary px-6 py-3.5 active:bg-primary/90"
 								>
 									<Text className="font-bold text-primary-foreground text-sm">
 										Evet, raporu istiyorum
@@ -681,7 +683,7 @@ function ResultStage({
 							<View className="mt-5 flex-row flex-wrap items-center gap-3">
 								<Pressable
 									onPress={() => router.push('/courses')}
-									className="rounded-xl bg-primary px-4 py-2.5 active:bg-primary/90"
+									className="rounded-full bg-primary px-4 py-2.5 active:bg-primary/90"
 								>
 									<Text className="font-bold text-primary-foreground text-sm">Derslere göz at</Text>
 								</Pressable>
@@ -762,7 +764,7 @@ function ResultStat({
 		>
 			<Text
 				className={cn(
-					'font-bold text-xl',
+					'font-display text-lg tracking-tight',
 					highlight ? 'text-primary-foreground' : 'text-foreground',
 				)}
 			>

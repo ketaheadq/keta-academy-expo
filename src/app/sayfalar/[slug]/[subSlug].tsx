@@ -67,7 +67,7 @@ function ExpandableDetailsCard({ title, blocks }: { title: string; blocks: Strap
 	const hasMore = JSON.stringify(preview) !== JSON.stringify(blocks);
 
 	return (
-		<View className="mb-6 rounded-2xl border border-border bg-card p-4">
+		<View className="mb-6 rounded-3xl border border-border bg-card p-4">
 			<View className="mb-2 flex-row items-center gap-2">
 				<School size={18} color={colors.primary} />
 				<Text className="font-bold text-card-foreground text-lg">{title}</Text>
@@ -211,7 +211,7 @@ export default function SayfaDetayScreen() {
 	}
 
 	return (
-		<View className="flex-1 bg-background">
+		<View className="flex-1">
 			<Stack.Screen options={{ title: headerTitle }} />
 			{content}
 		</View>

@@ -70,11 +70,11 @@ export default function ContactScreen() {
 	};
 
 	return (
-		<View className="flex-1 bg-background">
+		<View className="flex-1">
 			<Stack.Screen options={{ title: 'İletişim' }} />
 			<ScrollView className="flex-1">
-				<View className="bg-hero px-6 py-12">
-					<Text className="text-center font-bold text-3xl text-hero-foreground leading-tight">
+				<View className="m-4 overflow-hidden rounded-[28px] border border-lime/20 bg-hero px-6 py-10">
+					<Text className="text-center font-display text-2xl text-hero-foreground leading-tight tracking-tight">
 						Bizimle İletişime Geçin
 					</Text>
 					<Text className="mt-4 text-center text-base text-hero-foreground/85 leading-relaxed">
@@ -95,10 +95,12 @@ export default function ContactScreen() {
 				</View>
 
 				<View className="p-5">
-					<View className="rounded-2xl border border-border bg-card p-5">
+					<View className="rounded-3xl border border-border bg-card p-5">
 						<View className="mb-1 flex-row items-center gap-2">
 							<MessageCircle size={22} color={colors.primary} />
-							<Text className="font-bold text-foreground text-xl">İletişim Bilgileri</Text>
+							<Text className="font-display text-foreground text-lg tracking-tight">
+								İletişim Bilgileri
+							</Text>
 						</View>
 						<Text className="mb-5 text-muted-foreground text-sm">
 							Bize ulaşmak için aşağıdaki bilgileri kullanabilirsiniz
@@ -156,8 +158,8 @@ export default function ContactScreen() {
 						</View>
 					</View>
 
-					<View className="mt-6 rounded-2xl border border-border bg-card p-5">
-						<Text className="text-center font-bold text-foreground text-xl">
+					<View className="mt-6 rounded-3xl border border-border bg-card p-5">
+						<Text className="text-center font-display text-foreground text-lg tracking-tight">
 							Sıkça Sorulan Sorular
 						</Text>
 						<Text className="mt-1 mb-4 text-center text-muted-foreground text-sm">

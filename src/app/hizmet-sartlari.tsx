@@ -24,7 +24,9 @@ export default function TermsOfServiceScreen() {
 	} else if (error && !data) {
 		body = (
 			<View className="flex-1 items-center gap-3 px-8 py-20">
-				<Text className="text-center font-bold text-foreground text-xl">Yükleme Hatası</Text>
+				<Text className="text-center font-display text-foreground text-lg tracking-tight">
+					Yükleme Hatası
+				</Text>
 				<Text className="text-center text-muted-foreground text-sm">
 					Hizmet şartları yüklenirken bir hata oluştu.
 				</Text>
@@ -38,11 +40,13 @@ export default function TermsOfServiceScreen() {
 		);
 	} else {
 		body = (
-			<ScrollView className="flex-1 bg-background" contentContainerStyle={{ padding: 20 }}>
-				<View className="rounded-2xl border border-border bg-card p-5">
+			<ScrollView className="flex-1" contentContainerStyle={{ padding: 20 }}>
+				<View className="rounded-3xl border border-border bg-card p-5">
 					<View className="mb-3 flex-row items-center gap-2">
 						<FileText size={20} color={colors.primary} />
-						<Text className="font-bold text-card-foreground text-xl">Hizmet Şartları</Text>
+						<Text className="font-display text-card-foreground text-lg tracking-tight">
+							Hizmet Şartları
+						</Text>
 					</View>
 					<Text className="mb-4 text-muted-foreground text-xs">
 						Son güncelleme: {formatDateTR(data?.updatedAt)}
@@ -82,7 +86,7 @@ export default function TermsOfServiceScreen() {
 	}
 
 	return (
-		<View className="flex-1 bg-background">
+		<View className="flex-1">
 			<Stack.Screen options={{ title: 'Hizmet Şartları' }} />
 			{body}
 		</View>

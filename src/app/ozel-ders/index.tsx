@@ -122,22 +122,17 @@ export default function TutoringListScreen() {
 	};
 
 	return (
-		<View className="flex-1 bg-background">
+		<View className="flex-1">
 			<Stack.Screen options={{ title: 'Özel Ders' }} />
 			{loading && !data ? (
 				<LoadingState />
 			) : error && !data ? (
 				<ErrorState message={error} onRetry={reload} />
 			) : (
-				<ScrollView
-					ref={scrollRef}
-					className="flex-1 bg-background"
-					showsVerticalScrollIndicator={false}
-				>
-					<View className="bg-hero px-6 py-12">
-						<Text className="text-center font-bold text-3xl text-hero-foreground leading-tight">
-							Uzman Öğretmenlerle{' '}
-							<Text className="rounded bg-hero-foreground px-1 text-accent">Birebir Eğitim</Text>
+				<ScrollView ref={scrollRef} className="flex-1" showsVerticalScrollIndicator={false}>
+					<View className="m-4 overflow-hidden rounded-[28px] border border-lime/20 bg-hero px-6 py-10">
+						<Text className="text-center font-display text-2xl text-hero-foreground leading-tight tracking-tight">
+							Uzman Öğretmenlerle <Text className="text-lime">Birebir Eğitim</Text>
 						</Text>
 						<Text className="mt-4 text-center text-base text-hero-foreground/80 leading-relaxed">
 							Alanında uzman öğretmenlerle hedeflerinize özel ders alın. Kişiselleştirilmiş bir
@@ -165,7 +160,7 @@ export default function TutoringListScreen() {
 						}}
 						className="px-4 py-8"
 					>
-						<View className="mb-4 rounded-2xl border border-border bg-card p-4">
+						<View className="mb-4 rounded-3xl border border-border bg-card p-4">
 							<ScrollView
 								horizontal
 								showsHorizontalScrollIndicator={false}
@@ -258,7 +253,7 @@ export default function TutoringListScreen() {
 						}}
 						className="bg-muted px-6 py-12"
 					>
-						<Text className="text-center font-bold text-2xl text-foreground">
+						<Text className="text-center font-display text-foreground text-xl tracking-tight">
 							Geleceğinizi 3 Adımda Planlayın
 						</Text>
 						<Text className="mt-2 text-center text-base text-muted-foreground">
@@ -281,8 +276,8 @@ export default function TutoringListScreen() {
 						</View>
 					</View>
 
-					<View className="items-center bg-hero px-6 py-12">
-						<Text className="text-center font-bold text-2xl text-hero-foreground">
+					<View className="m-4 items-center overflow-hidden rounded-[28px] border border-lime/20 bg-hero px-6 py-10">
+						<Text className="text-center font-display text-hero-foreground text-xl tracking-tight">
 							Geleceğiniz İçin İlk Adımı Bugün Atın
 						</Text>
 						<Text className="mt-3 text-center text-base text-hero-foreground/80 leading-relaxed">

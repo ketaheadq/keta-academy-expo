@@ -39,7 +39,7 @@ export default function VeliPage() {
 		return (
 			<>
 				<Stack.Screen options={{ title: 'Rapor bulunamadı' }} />
-				<View className="flex-1 items-center justify-center bg-background">
+				<View className="flex-1 items-center justify-center">
 					<EmptyState
 						title="Rapor bulunamadı"
 						description="Linki rapordaki haliyle açtığınızdan emin olun."
@@ -54,10 +54,12 @@ export default function VeliPage() {
 	return (
 		<>
 			<Stack.Screen options={{ title: 'Raporu velinle paylaş' }} />
-			<ScrollView className="flex-1 bg-background" contentContainerStyle={{ padding: 16, gap: 20 }}>
+			<ScrollView className="flex-1" contentContainerStyle={{ padding: 16, gap: 20 }}>
 				<View>
 					<Text className="font-medium text-primary text-sm">{rapor.denemeBaslik}</Text>
-					<Text className="mt-1 font-bold text-2xl text-foreground">Raporu velinle paylaş</Text>
+					<Text className="mt-1 font-display text-foreground text-xl tracking-tight">
+						Raporu velinle paylaş
+					</Text>
 					<Text className="mt-2 text-base text-muted-foreground leading-relaxed">
 						Velinin numarasını yaz; Çağlar Hoca velini arayıp raporu 15 dakikada ücretsiz birlikte
 						değerlendirsin.
