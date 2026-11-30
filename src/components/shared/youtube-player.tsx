@@ -162,7 +162,7 @@ export function YouTubePlayer({
 				accessibilityRole="button"
 				accessibilityLabel="Videoyu oynat"
 				style={{ height }}
-				className="items-center justify-center overflow-hidden rounded-2xl border border-lime/15 bg-hero"
+				className="items-center justify-center overflow-hidden rounded-2xl border border-bone/10 bg-hero"
 			>
 				<Image
 					source={{ uri: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` }}

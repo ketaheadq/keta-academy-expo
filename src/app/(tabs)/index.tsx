@@ -1,34 +1,35 @@
 import { useRouter } from 'expo-router';
 import {
 	ArrowRight,
-	Check,
-	ChevronLeft,
-	ChevronRight,
+	BarChart3,
+	ClipboardCheck,
 	FileText,
 	GraduationCap,
+	type LucideIcon,
+	MessageCircle,
 	Play,
+	Search,
+	Sparkles,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
 	FlatList,
-	type NativeScrollEvent,
-	type NativeSyntheticEvent,
 	Pressable,
 	ScrollView,
 	Text,
+	TextInput,
 	useWindowDimensions,
 	View,
 } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 import { DenemeCard } from '@/components/features/deneme/deneme-card';
 import { CourseCard } from '@/components/shared/course-card';
-import { Console, SignalDot } from '@/components/shared/fx';
+import { Console, SHADOW_FLOAT, SignalDot } from '@/components/shared/fx';
 import { AnimatedProgress, Reveal } from '@/components/shared/motion';
 import { SectionHeading } from '@/components/shared/states';
 import { Image } from '@/components/ui/image';
 import { type DenemeSummary, getDenemeler } from '@/lib/deneme';
 import { DEFAULT_SLIDES, getHomeSlides, type Slide } from '@/lib/home';
-import { openExternalUrl, toAppRoute } from '@/lib/routes';
+import { openExternalUrl, SITE_ORIGIN, toAppRoute } from '@/lib/routes';
 import {
 	getCourseProgress,
 	getPublishedCourses,
@@ -36,69 +37,46 @@ import {
 	type StrapiCourse,
 	type StrapiSubject,
 } from '@/lib/strapi';
+import { subjectColor } from '@/lib/subject-style';
 import { BRAND, useThemeColors } from '@/lib/theme';
+import { cn } from '@/lib/utils';
 import { useJWT } from '@/stores/auth-store';
 
-const SLIDER_INTERVAL = 6000;
-const SLIDER_INSET = 20;
+const CARD_GAP = 14;
+const SIDE_INSET = 20;
 
-const GLOW_LIME = { boxShadow: '0 10px 30px rgba(201,246,111,0.45)' } as const;
+/** Card colors, in turn: light, blue, ink (the web hero's tones). */
+const TONES = [
+	{
+		card: 'border border-border bg-card',
+		icon: 'bg-secondary',
+		title: 'text-card-foreground',
+		text: 'text-muted-foreground',
+		link: 'text-primary',
+	},
+	{
+		card: 'border border-primary bg-primary',
+		icon: 'bg-primary-foreground/15',
+		title: 'text-primary-foreground',
+		text: 'text-primary-foreground/90',
+		link: 'text-primary-foreground',
+	},
+	{
+		card: 'border border-bone/10 bg-ink',
+		icon: 'bg-accent',
+		title: 'text-[#e2e8f0]',
+		text: 'text-[#e2e8f0]/80',
+		link: 'text-[#e2e8f0]',
+	},
+] as const;
 
-const HERO_STATS = [
-	{ k: 'Deneme', v: 'Anında net' },
-	{ k: 'Analiz', v: 'Konu konu' },
-	{ k: 'Ders', v: 'Kendi hızında' },
-];
-
-const FOCUS_STEPS = [
-	{ label: 'Konuyu izle', done: true },
-	{ label: 'Kendini dene', done: false },
-	{ label: 'Eksikleri analiz et', done: false },
-];
-
-/** Shown on slides without an image: a glass "today's focus" card. */
-function FocusCard() {
-	return (
-		<View className="rounded-2xl border border-bone/10 bg-bone/5 p-4">
-			<View className="flex-row items-center justify-between border-bone/10 border-b pb-3">
-				<View>
-					<Text className="font-mono text-[8px] text-lime uppercase tracking-[1.8px]">
-						Bugünün odağı
-					</Text>
-					<Text className="mt-1 font-display text-bone text-sm tracking-tight">Fonksiyonlar</Text>
-					<Text className="text-bone/50 text-xs">Matematik · 12 dk</Text>
-				</View>
-				<View className="size-10 items-center justify-center rounded-2xl bg-lime" style={GLOW_LIME}>
-					<Play size={16} color={BRAND.ink} fill={BRAND.ink} />
-				</View>
-			</View>
-			{FOCUS_STEPS.map((step, i) => (
-				<View key={step.label} className="mt-2.5 flex-row items-center gap-2.5">
-					<View
-						className={
-							step.done
-								? 'size-5 items-center justify-center rounded-full bg-lime'
-								: 'size-5 items-center justify-center rounded-full border border-bone/20'
-						}
-					>
-						{step.done ? (
-							<Check size={11} color={BRAND.ink} />
-						) : (
-							<Text className="font-mono text-[9px] text-bone/50">{i + 1}</Text>
-						)}
-					</View>
-					<Text
-						className={step.done ? 'text-bone/45 text-xs line-through' : 'text-bone/85 text-xs'}
-					>
-						{step.label}
-					</Text>
-				</View>
-			))}
-			<View className="mt-3 h-1.5 overflow-hidden rounded-full bg-bone/10">
-				<View className="h-full w-1/3 rounded-full bg-linear-to-r from-lilac to-lime" />
-			</View>
-		</View>
-	);
+/** Slides have no icon field, so the icon follows where the slide leads. */
+function iconFor(link: string | null | undefined): LucideIcon {
+	if (!link) return Sparkles;
+	if (/rapor|analiz|veli/i.test(link)) return BarChart3;
+	if (/deneme|sinav/i.test(link)) return ClipboardCheck;
+	if (/kurs|ders|konu/i.test(link)) return Play;
+	return Sparkles;
 }
 
 const SAMPLE_TOPICS = [
@@ -107,173 +85,145 @@ const SAMPLE_TOPICS = [
 	{ label: 'Kareköklü İfadeler', value: 25 },
 ];
 
-function HomeSlider({ slides }: { slides: Slide[] }) {
+/** Report bar color by score, as on the web: amber strong, blue middling, coral weak. */
+function barColor(value: number) {
+	if (value >= 75) return BRAND.lime;
+	if (value >= 50) return BRAND.lilac;
+	return BRAND.coral;
+}
+
+function SlideCard({
+	slide,
+	index,
+	width,
+	onOpen,
+}: {
+	slide: Slide;
+	index: number;
+	width: number;
+	onOpen: (slide: Slide) => void;
+}) {
+	const colors = useThemeColors();
+	const toneIndex = index % TONES.length;
+	const tone = TONES[toneIndex];
+	const Icon = iconFor(slide.link);
+	const iconColor = [colors.primary, colors.primaryForeground, BRAND.ink][toneIndex];
+	const linkColor = [colors.primary, colors.primaryForeground, '#e2e8f0'][toneIndex];
+
+	return (
+		<Pressable
+			disabled={!slide.link}
+			onPress={() => onOpen(slide)}
+			accessibilityRole={slide.link ? 'link' : undefined}
+			accessibilityLabel={slide.baslik}
+			className={cn('overflow-hidden rounded-[22px] p-6 active:opacity-90', tone.card)}
+			style={[{ width }, SHADOW_FLOAT]}
+		>
+			{slide.gorselUrl ? (
+				<View className="-mx-6 -mt-6 mb-5" style={{ aspectRatio: 16 / 9 }}>
+					<Image
+						source={{ uri: slide.gorselUrl }}
+						accessibilityLabel=""
+						style={{ width: '100%', height: '100%' }}
+					/>
+				</View>
+			) : (
+				<View className={cn('mb-5 size-13 items-center justify-center rounded-2xl', tone.icon)}>
+					<Icon size={24} color={iconColor} />
+				</View>
+			)}
+			<Text
+				className={cn('font-display-bold text-[22px] leading-[27px] tracking-tight', tone.title)}
+			>
+				{slide.baslik}
+			</Text>
+			{slide.altMetin ? (
+				<Text className={cn('mt-2 text-base leading-relaxed', tone.text)}>{slide.altMetin}</Text>
+			) : null}
+			{slide.link ? (
+				<View className="mt-5 flex-row items-center gap-2">
+					<Text className={cn('font-semibold text-[15px]', tone.link)}>
+						{slide.butonYazisi || 'İncele'}
+					</Text>
+					<ArrowRight size={16} color={linkColor} />
+				</View>
+			) : null}
+		</Pressable>
+	);
+}
+
+/**
+ * Home hero: one question with a search box, then the slides from Strapi
+ * ("Anasayfa Slaytı") as a row of cards that scrolls sideways.
+ */
+function HomeHero({ slides }: { slides: Slide[] }) {
 	const router = useRouter();
 	const colors = useThemeColors();
-	const reduceMotion = useReducedMotion();
 	const { width: windowWidth } = useWindowDimensions();
-	// Each page is exactly as wide as the list, with the card inset by padding. Paging on
-	// native and scroll-snap on web both move by the list width, so offsets line up with
-	// slides (a card + gap narrower than the viewport used to drift off on every swipe).
-	const [measuredWidth, setMeasuredWidth] = useState(0);
-	const pageWidth = measuredWidth || windowWidth;
-	const listRef = useRef<FlatList<Slide>>(null);
-	const [index, setIndex] = useState(0);
-	const [autoplayPaused, setAutoplayPaused] = useState(false);
-
-	const scrollToSlide = useCallback(
-		(next: number) => {
-			listRef.current?.scrollToOffset({ offset: next * pageWidth, animated: !reduceMotion });
-			setIndex(next);
-		},
-		[pageWidth, reduceMotion],
-	);
-
-	useEffect(() => {
-		if (slides.length < 2 || autoplayPaused || reduceMotion) return;
-		const timer = setInterval(() => {
-			setIndex((current) => {
-				const next = (current + 1) % slides.length;
-				listRef.current?.scrollToOffset({ offset: next * pageWidth, animated: true });
-				return next;
-			});
-		}, SLIDER_INTERVAL);
-		return () => clearInterval(timer);
-	}, [slides.length, pageWidth, autoplayPaused, reduceMotion]);
-
-	const onScroll = useCallback(
-		(event: NativeSyntheticEvent<NativeScrollEvent>) => {
-			if (!pageWidth) return;
-			const next = Math.round(event.nativeEvent.contentOffset.x / pageWidth);
-			if (next >= 0 && next < slides.length) setIndex(next);
-		},
-		[pageWidth, slides.length],
-	);
-
-	const getItemLayout = useCallback(
-		(_: ArrayLike<Slide> | null | undefined, itemIndex: number) => ({
-			length: pageWidth,
-			offset: pageWidth * itemIndex,
-			index: itemIndex,
-		}),
-		[pageWidth],
-	);
+	const [query, setQuery] = useState('');
+	const cardWidth = Math.min(Math.round(windowWidth * 0.82), 360);
 
 	const openSlide = (slide: Slide) => {
-		if (!slide.butonYazisi || !slide.link) return;
 		const route = toAppRoute(slide.link);
 		if (!route) return;
 		if (/^https?:\/\//.test(route)) openExternalUrl(route);
 		else router.push(route as never);
 	};
 
+	const search = () => {
+		const q = query.trim();
+		router.push(q ? { pathname: '/courses', params: { q } } : '/courses');
+	};
+
 	return (
-		<View className="mb-8">
+		<View className="mb-10">
+			<View className="items-center px-5">
+				<Text className="text-center font-display-bold text-[32px] text-foreground leading-[36px] tracking-tight">
+					Bugün ne yapmak istersin?
+				</Text>
+				<Text className="mt-3 text-center text-base text-muted-foreground leading-relaxed">
+					5–12. sınıf için ücretsiz dersler ve denemeler. Kayıt gerekmez.
+				</Text>
+				<View
+					className="mt-5 h-14 w-full flex-row items-center gap-3 rounded-2xl border border-input bg-card px-4"
+					style={SHADOW_FLOAT}
+				>
+					<Search size={20} color={colors.mutedForeground} />
+					<TextInput
+						value={query}
+						onChangeText={setQuery}
+						onSubmitEditing={search}
+						returnKeyType="search"
+						placeholder="Bir konu ara: üslü ifadeler, fotosentez…"
+						placeholderTextColor={colors.mutedForeground}
+						selectionColor={colors.primary}
+						accessibilityLabel="Ders veya konu ara"
+						className="h-full flex-1 text-base text-foreground"
+					/>
+				</View>
+			</View>
+
 			<FlatList
-				ref={listRef}
 				data={slides}
 				keyExtractor={(slide) => String(slide.id)}
 				horizontal
-				pagingEnabled
-				onLayout={(event) => setMeasuredWidth(event.nativeEvent.layout.width)}
-				getItemLayout={getItemLayout}
 				showsHorizontalScrollIndicator={false}
-				onScroll={onScroll}
-				onScrollBeginDrag={() => setAutoplayPaused(true)}
-				onScrollEndDrag={() => setAutoplayPaused(false)}
-				onMomentumScrollEnd={() => setAutoplayPaused(false)}
-				scrollEventThrottle={16}
-				renderItem={({ item }) => (
-					<View style={{ width: pageWidth, paddingHorizontal: SLIDER_INSET }}>
-						<Console contentClassName="gap-4 p-6">
-							<View className="flex-row items-center justify-between">
-								<View className="flex-row items-center gap-2 rounded-full border border-bone/10 bg-bone/5 px-3 py-1.5">
-									<SignalDot size={6} />
-									<Text className="font-mono text-[9px] text-lime uppercase tracking-[2px]">
-										Yeni nesil öğrenme · 2027
-									</Text>
-								</View>
-								<Text className="font-mono text-[10px] text-bone/45 tracking-[2px]">
-									{String(slides.indexOf(item) + 1).padStart(2, '0')} —{' '}
-									{String(slides.length).padStart(2, '0')}
-								</Text>
-							</View>
-							{item.gorselUrl ? (
-								<View className="overflow-hidden rounded-2xl border border-bone/10">
-									<Image
-										source={{ uri: item.gorselUrl }}
-										accessibilityLabel={item.baslik}
-										style={{ width: '100%', height: 180 }}
-									/>
-									<View className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-ink/80 to-transparent" />
-								</View>
-							) : (
-								<FocusCard />
-							)}
-							<Text className="font-display text-[26px] text-bone leading-[30px] tracking-tight">
-								{item.baslik}
-							</Text>
-							{item.altMetin ? (
-								<Text className="text-bone/60 text-sm leading-relaxed">{item.altMetin}</Text>
-							) : null}
-							{item.butonYazisi && item.link ? (
-								<Pressable
-									onPress={() => openSlide(item)}
-									className="mt-1 flex-row items-center self-start rounded-full bg-lime px-6 py-3 active:opacity-90"
-									style={GLOW_LIME}
-								>
-									<Text className="font-bold text-ink text-sm">{item.butonYazisi}</Text>
-									<ArrowRight size={16} color={BRAND.ink} style={{ marginLeft: 8 }} />
-								</Pressable>
-							) : null}
-							<View className="mt-1 flex-row border-bone/10 border-t pt-4">
-								{HERO_STATS.map((stat) => (
-									<View key={stat.k} className="flex-1">
-										<Text className="font-mono text-[8px] text-bone/40 uppercase tracking-[1.8px]">
-											{stat.k}
-										</Text>
-										<Text className="mt-1 font-semibold text-bone/85 text-xs">{stat.v}</Text>
-									</View>
-								))}
-							</View>
-						</Console>
-					</View>
+				snapToInterval={cardWidth + CARD_GAP}
+				decelerationRate="fast"
+				accessibilityLabel="Öne çıkanlar"
+				className="mt-8"
+				contentContainerStyle={{ paddingHorizontal: SIDE_INSET, gap: CARD_GAP, paddingBottom: 12 }}
+				renderItem={({ item, index }) => (
+					<SlideCard slide={item} index={index} width={cardWidth} onOpen={openSlide} />
 				)}
 			/>
-			{slides.length > 1 ? (
-				<View className="mt-4 flex-row items-center justify-center gap-2">
-					<Pressable
-						accessibilityLabel="Önceki slayt"
-						onPress={() => scrollToSlide((index - 1 + slides.length) % slides.length)}
-						className="rounded-full border border-border bg-card p-2 active:bg-muted"
-					>
-						<ChevronLeft size={16} color={colors.mutedForeground} />
-					</Pressable>
-					{slides.map((slide, dotIndex) => (
-						<View
-							key={`dot-${slide.id}`}
-							className={
-								dotIndex === index
-									? 'h-1.5 w-8 rounded-full bg-linear-to-r from-violet to-lime'
-									: 'h-1.5 w-1.5 rounded-full bg-muted-foreground/40'
-							}
-						/>
-					))}
-					<Pressable
-						accessibilityLabel="Sonraki slayt"
-						onPress={() => scrollToSlide((index + 1) % slides.length)}
-						className="rounded-full border border-border bg-card p-2 active:bg-muted"
-					>
-						<ChevronRight size={16} color={colors.mutedForeground} />
-					</Pressable>
-				</View>
-			) : null}
 		</View>
 	);
 }
 
 export default function HomeScreen() {
 	const router = useRouter();
+	const colors = useThemeColors();
 	const jwt = useJWT();
 	const [slides, setSlides] = useState<Slide[]>(DEFAULT_SLIDES);
 	const [denemeler, setDenemeler] = useState<DenemeSummary[]>([]);
@@ -345,20 +295,18 @@ export default function HomeScreen() {
 		<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 40 }}>
 			<View className="pt-6 pb-10">
 				<Reveal>
-					<HomeSlider slides={slides} />
+					<HomeHero slides={slides} />
 				</Reveal>
 
 				{exams.length ? (
 					<View className="mb-8 px-5">
 						<SectionHeading
 							eyebrow="01 · Deneme laboratuvarı"
-							title="Bu dönemin denemeleri"
-							actionLabel="Tümünü gör"
+							title="Hazır olduğunda, sınava gir."
+							description="Kayıt olmadan çöz. Netini hemen gör ve çalışman gereken konuları keşfet."
+							actionLabel="Tüm denemeler"
 							onAction={() => router.push('/deneme-sinavlari')}
 						/>
-						<Text className="-mt-2 mb-4 text-muted-foreground text-sm">
-							Kayıt olmadan çöz, netini hemen gör.
-						</Text>
 						<View className="gap-3">
 							{exams.map((deneme) => (
 								<DenemeCard
@@ -374,7 +322,8 @@ export default function HomeScreen() {
 				<View className="mb-8 px-5">
 					<SectionHeading
 						eyebrow="02 · Ders arşivi"
-						title="Dersler"
+						title="Merak ettiğin yere başla."
+						description="Konu anlatımlarını izle, quizlerle pekiştir ve kendi öğrenme ritmini oluştur."
 						actionLabel="Tüm dersler"
 						onAction={() => router.push('/courses')}
 					/>
@@ -401,15 +350,23 @@ export default function HomeScreen() {
 
 				{subjects.length ? (
 					<View className="mb-8 px-5">
-						<SectionHeading eyebrow="03 · Keşfet" title="Konular" />
+						<SectionHeading
+							eyebrow="03 · Keşfet"
+							title="Konular"
+							description="Bir konu seç, o konudaki tüm dersleri gör."
+						/>
 						<View className="flex-row flex-wrap gap-2">
 							{subjects.map((subject) => (
 								<Pressable
 									key={subject.documentId}
 									onPress={() => router.push(`/konular/${subject.slug}`)}
-									className="rounded-full border border-input bg-card px-4 py-2 active:bg-muted"
+									className="flex-row items-center gap-2 rounded-full border border-border bg-card px-4 py-2 active:bg-muted"
 								>
-									<Text className="font-medium text-foreground text-sm">{subject.title}</Text>
+									<View
+										className="size-2.5 rounded-full"
+										style={{ backgroundColor: subjectColor(subject) }}
+									/>
+									<Text className="font-semibold text-foreground text-sm">{subject.title}</Text>
 								</Pressable>
 							))}
 						</View>
@@ -417,10 +374,13 @@ export default function HomeScreen() {
 				) : null}
 
 				<View className="mb-8 px-5">
-					<View className="gap-4 rounded-3xl border border-border bg-card p-6">
+					<View
+						className="gap-4 rounded-[22px] border border-border bg-card p-6"
+						style={SHADOW_FLOAT}
+					>
 						<View className="flex-row items-center gap-3">
-							<View className="size-11 items-center justify-center rounded-2xl bg-ink">
-								<GraduationCap size={22} color={BRAND.lime} />
+							<View className="size-11 items-center justify-center rounded-xl bg-secondary">
+								<GraduationCap size={22} color={colors.primary} />
 							</View>
 							<Text className="font-display text-base text-foreground tracking-tight">
 								Çağlar Hoca kimdir?
@@ -433,7 +393,7 @@ export default function HomeScreen() {
 						</Text>
 						<Pressable
 							onPress={() => router.push('/ozel-ders')}
-							className="self-start rounded-full bg-primary px-5 py-2.5 active:opacity-90"
+							className="self-start rounded-xl bg-primary px-5 py-3 active:opacity-90"
 						>
 							<Text className="font-bold text-primary-foreground text-sm">Özel ders bilgisi</Text>
 						</Pressable>
@@ -445,76 +405,99 @@ export default function HomeScreen() {
 						<Console contentClassName="gap-5 p-6">
 							<View className="flex-row items-center gap-2 self-start rounded-full border border-bone/10 bg-bone/5 px-3 py-1.5">
 								<SignalDot size={6} />
-								<Text className="font-mono text-[9px] text-lime uppercase tracking-[2px]">
-									Veli modu · Sonuçlar, tahmin değil
+								<Text className="font-semibold text-[11px] text-lilac uppercase tracking-[0.9px]">
+									Sonuçlar, tahmin değil
 								</Text>
 							</View>
-							<Text className="font-display text-[22px] text-bone leading-[27px] tracking-tight">
+							<Text className="font-display-bold text-[26px] text-bone leading-[30px] tracking-tight">
 								Çocuğunuz nerede eksik, birlikte görün.
 							</Text>
-							<Text className="text-bone/65 text-sm leading-relaxed">
-								Ücretsiz denemeyi çözen öğrencinin PDF analiz raporu hemen hazırlanır: yanlış
-								yaptığı her soru çözümüyle, konu konu başarısı, izlemesi gereken dersler ve Çağlar
-								Hoca'nın notu. İsterseniz raporu 15 dakikada birlikte değerlendiririz.
+							<Text className="text-base text-bone/65 leading-relaxed">
+								Ücretsiz deneme çözüldükten sonra konu bazlı analiz hazırlanır. Yanlış sorular,
+								izlenmesi gereken dersler ve sıradaki adım tek bir raporda buluşur.
 							</Text>
 
 							<View className="gap-4 rounded-2xl border border-bone/10 bg-bone/5 p-4">
-								<Text className="font-mono text-[9px] text-bone/45 uppercase tracking-[1.8px]">
-									Örnek rapor · konu analizi
-								</Text>
-								{SAMPLE_TOPICS.map((topic, i) => (
+								<View className="border-bone/10 border-b pb-3">
+									<Text className="font-semibold text-[10px] text-bone/45 uppercase tracking-[0.9px]">
+										Örnek rapor · Konu analizi
+									</Text>
+									<Text className="mt-1 font-display text-base text-bone tracking-tight">
+										Konu bazlı başarı
+									</Text>
+								</View>
+								{SAMPLE_TOPICS.map((topic) => (
 									<View key={topic.label} className="gap-1.5">
 										<View className="flex-row justify-between">
-											<Text className="font-medium text-bone/80 text-xs">{topic.label}</Text>
-											<Text className="font-mono text-bone/60 text-xs">%{topic.value}</Text>
+											<Text className="font-medium text-bone/85 text-sm">{topic.label}</Text>
+											<Text className="font-semibold text-bone/60 text-xs">%{topic.value}</Text>
 										</View>
 										<AnimatedProgress
 											progress={topic.value}
-											className="h-1.5"
+											className="h-2"
 											trackClassName="bg-bone/10"
-											color={[BRAND.lime, BRAND.lilac, BRAND.coral][i] ?? BRAND.lime}
-											accessibilityLabel="Konu ilerlemesi"
+											color={barColor(topic.value)}
+											accessibilityLabel={`${topic.label} başarısı`}
 										/>
 									</View>
 								))}
-							</View>
-
-							<View className="rounded-2xl border border-bone/10 bg-bone/5 p-4">
-								<Text className="mb-1 font-mono text-[8px] text-lime uppercase tracking-[1.8px]">
-									Öğretmen notu
-								</Text>
-								<Text className="text-bone/75 text-sm italic leading-relaxed">
-									Öncelikle kareköklü ifadelere çalışalım: şu dersi izle → Kareköklü İfadelerde
-									Sadeleştirme
-								</Text>
+								<View className="rounded-xl border border-bone/10 bg-bone/5 p-3">
+									<Text className="mb-1 font-semibold text-[10px] text-lilac uppercase tracking-[0.9px]">
+										Öğretmen notu
+									</Text>
+									<Text className="text-bone/75 text-sm leading-relaxed">
+										“Önce kareköklü ifadelere odaklanalım. Ardından sadeleştirme videosunu birlikte
+										izleyelim.”
+									</Text>
+								</View>
 							</View>
 
 							<View className="gap-3">
 								<Pressable
 									onPress={() => router.push('/deneme-sinavlari')}
-									className="flex-row items-center justify-center rounded-full bg-lime py-3.5 active:opacity-90"
-									style={GLOW_LIME}
+									className="flex-row items-center justify-center rounded-xl bg-violet py-3.5 active:opacity-90"
 								>
-									<Text className="font-bold text-ink text-sm">Ücretsiz deneme çöz</Text>
+									<Text className="font-bold text-sm text-white">Ücretsiz deneme çöz</Text>
 								</Pressable>
 								<Pressable
 									onPress={() => router.push('/ozel-ders')}
-									className="flex-row items-center justify-center rounded-full border border-bone/15 bg-bone/5 py-3.5 active:bg-bone/10"
+									className="flex-row items-center justify-center gap-2 rounded-xl border border-bone/15 bg-bone/5 py-3.5 active:bg-bone/10"
 								>
-									<Text className="font-bold text-bone text-sm">Deneme dersi için yazın</Text>
+									<MessageCircle size={16} color={BRAND.bone} />
+									<Text className="font-bold text-bone text-sm">Birlikte değerlendirelim</Text>
 								</Pressable>
 								<Pressable
-									onPress={() => openExternalUrl('https://ketalearn.cloud/ornek-deneme-raporu.pdf')}
+									onPress={() => openExternalUrl(`${SITE_ORIGIN}/ornek-deneme-raporu.pdf`)}
 									className="flex-row items-center justify-center gap-2 py-1 active:opacity-70"
 								>
-									<FileText size={15} color={BRAND.lime} />
-									<Text className="font-semibold text-lime text-sm">
+									<FileText size={15} color={BRAND.lilac} />
+									<Text className="font-semibold text-lilac text-sm">
 										Örnek PDF raporu inceleyin
 									</Text>
 								</Pressable>
 							</View>
 						</Console>
 					</Reveal>
+				</View>
+
+				<View className="mt-8 px-5">
+					<View className="gap-5 rounded-3xl bg-primary p-7">
+						<View className="gap-2">
+							<Text className="font-display-bold text-[24px] text-primary-foreground leading-[29px] tracking-tight">
+								Bugün bir deneme çöz, eksiğini gör.
+							</Text>
+							<Text className="text-base text-primary-foreground/90 leading-relaxed">
+								Ücretsiz, kayıt gerekmez. Bitirince netin ve konu raporun hazır.
+							</Text>
+						</View>
+						<Pressable
+							onPress={() => router.push('/deneme-sinavlari')}
+							className="h-14 flex-row items-center gap-2.5 self-start rounded-2xl bg-accent px-6 active:opacity-90"
+						>
+							<Text className="font-semibold text-accent-foreground text-base">Denemeye başla</Text>
+							<ArrowRight size={18} color={BRAND.ink} />
+						</Pressable>
+					</View>
 				</View>
 			</View>
 		</ScrollView>

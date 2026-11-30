@@ -58,10 +58,10 @@ export default function SignUpScreen() {
 					<View className="mb-5">
 						<BrandMark size={72} />
 					</View>
-					<View className="mb-4 flex-row items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-2">
-						<Sparkles size={14} color={colors.accent} />
-						<Text className="font-bold text-accent text-xs">Yeni</Text>
-						<Text className="text-accent text-xs">Eğitim yolculuğunuzun ilk adımı</Text>
+					<View className="mb-4 flex-row items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-2">
+						<Sparkles size={14} color={colors.primary} />
+						<Text className="font-bold text-primary text-xs">Yeni</Text>
+						<Text className="text-primary text-xs">Eğitim yolculuğunuzun ilk adımı</Text>
 					</View>
 					<Text className="text-center font-display text-2xl text-foreground leading-tight tracking-tight">
 						Öğrenme Yolculuğunuza Bugün Başlayın

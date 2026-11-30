@@ -52,9 +52,9 @@ export function AdmissionScoreCard({
 					) : (
 						<View />
 					)}
-					<View className="flex-row items-center gap-1 rounded-full bg-accent/10 px-4 py-2">
-						<TrendingUp size={14} color={colors.accent} />
-						<Text className="font-bold text-accent text-xs">Detayları Gör</Text>
+					<View className="flex-row items-center gap-1 rounded-full bg-primary/10 px-4 py-2">
+						<TrendingUp size={14} color={colors.primary} />
+						<Text className="font-bold text-primary text-xs">Detayları Gör</Text>
 					</View>
 				</View>
 			</View>

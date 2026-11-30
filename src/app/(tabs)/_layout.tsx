@@ -10,8 +10,8 @@ import Animated, {
 	withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ScreenShell } from '@/components/shared/fx';
-import { BRAND, useThemeColors } from '@/lib/theme';
+import { ScreenShell, SHADOW_FLOAT } from '@/components/shared/fx';
+import { useThemeColors } from '@/lib/theme';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
@@ -36,6 +36,7 @@ function TabItem({
 	onLongPress: () => void;
 }) {
 	const reduceMotion = useReducedMotion();
+	const colors = useThemeColors();
 	const progress = useSharedValue(focused ? 1 : 0);
 
 	useEffect(() => {
@@ -61,19 +62,20 @@ function TabItem({
 			className="flex-1 items-center justify-center py-1.5"
 		>
 			<View className="h-9 w-14 items-center justify-center">
-				<Animated.View
-					className="absolute inset-0 rounded-full bg-lime"
-					style={[pill, { boxShadow: `0 0 18px ${BRAND.lime}99` } as Record<string, unknown>]}
-				/>
+				<Animated.View className="absolute inset-0 rounded-full bg-primary/12" style={pill} />
 				<View style={{ zIndex: 1 }}>
-					<Icon size={20} color={focused ? BRAND.ink : 'rgba(247,249,242,0.62)'} />
+					<Icon
+						size={20}
+						color={focused ? colors.primary : colors.mutedForeground}
+						strokeWidth={focused ? 2.4 : 2}
+					/>
 				</View>
 			</View>
 			<Text
 				className={
 					focused
-						? 'mt-1 font-semibold text-[10px] text-lime'
-						: 'mt-1 font-medium text-[10px] text-bone/55'
+						? 'mt-1 font-bold text-[10px] text-primary'
+						: 'mt-1 font-medium text-[10px] text-muted-foreground'
 				}
 			>
 				{label}
@@ -82,7 +84,7 @@ function TabItem({
 	);
 }
 
-/** Floating dark capsule that sits above the home indicator, same in both themes. */
+/** Floating card capsule above the home indicator, like the web's plain card menu bar. */
 function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
 	const insets = useSafeAreaInsets();
 	return (
@@ -92,12 +94,8 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
 			style={{ paddingBottom: Math.max(insets.bottom, 12), paddingTop: 6 }}
 		>
 			<View
-				className="flex-row rounded-[28px] border border-bone/10 bg-ink/95 px-2 py-1.5"
-				style={
-					{
-						boxShadow: '0 18px 40px rgba(0,0,0,0.35), 0 0 0 1px rgba(201,246,111,0.08)',
-					} as Record<string, unknown>
-				}
+				className="flex-row rounded-[26px] border border-border bg-card px-2 py-1.5"
+				style={SHADOW_FLOAT}
 			>
 				{state.routes.map((route, index) => {
 					const { options } = descriptors[route.key];
@@ -146,8 +144,8 @@ export default function TabLayout() {
 				borderBottomWidth: 0,
 			},
 			headerTitleStyle: {
-				fontFamily: 'Unbounded_600SemiBold',
-				fontSize: 15,
+				fontFamily: 'PlusJakartaSans_800ExtraBold',
+				fontSize: 17,
 				color: colors.foreground,
 			},
 			// Every tab gets its own opaque ScreenShell (via screenLayout), so inactive tabs

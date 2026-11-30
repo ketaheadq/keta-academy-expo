@@ -89,14 +89,14 @@ export default function DenemeSinavlariScreen() {
 												className={cn(
 													'rounded-full border px-4 py-2',
 													active
-														? 'border-accent bg-accent'
-														: 'border-input bg-secondary active:bg-accent/10',
+														? 'border-primary bg-primary'
+														: 'border-input bg-secondary active:bg-primary/10',
 												)}
 											>
 												<Text
 													className={cn(
 														'font-medium text-sm',
-														active ? 'text-accent-foreground' : 'text-secondary-foreground',
+														active ? 'text-primary-foreground' : 'text-secondary-foreground',
 													)}
 												>
 													{option.label}

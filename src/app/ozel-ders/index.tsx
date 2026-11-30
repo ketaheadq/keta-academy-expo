@@ -1,9 +1,17 @@
 import { Stack, useRouter } from 'expo-router';
-import { Search } from 'lucide-react-native';
+import {
+	ArrowDown,
+	ArrowRight,
+	Award,
+	CalendarCheck,
+	Gift,
+	Search,
+	Users,
+} from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { TutorCard } from '@/components/features/tutoring/tutor-card';
-import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
+import { EmptyState, ErrorState, LoadingState, PageTitle } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import {
 	EMPTY_RATING,
@@ -17,26 +25,50 @@ import {
 import { useThemeColors } from '@/lib/theme';
 import { cn, normalizeTurkish } from '@/lib/utils';
 
+/** What private lessons include; the same four boxes as the web page. */
+const HIGHLIGHTS = [
+	{
+		icon: Users,
+		title: 'Birebir ders',
+		text: 'Ders yalnızca sizinle; takıldığınız yeri hemen sorarsınız.',
+	},
+	{
+		icon: Award,
+		title: 'Uzman öğretmenler',
+		text: 'Profillerde branş, verdiği dersler ve öğrenci yorumları.',
+	},
+	{
+		icon: CalendarCheck,
+		title: 'Kişisel program',
+		text: 'Seviyenize ve hedefinize göre size özel çalışma planı.',
+	},
+	{
+		icon: Gift,
+		title: 'Ücretsiz deneme dersi',
+		text: 'İlk ders ücretsiz; devam etmeye sonra karar verirsiniz.',
+	},
+];
+
 const SORT_OPTIONS = [
-	{ id: 'rating', label: 'Puana Göre' },
-	{ id: 'price', label: 'Fiyata Göre' },
-	{ id: 'experience', label: 'Deneyime Göre' },
+	{ id: 'rating', label: 'Puana göre' },
+	{ id: 'price', label: 'Fiyata göre' },
+	{ id: 'experience', label: 'Deneyime göre' },
 ] as const;
 
 type SortBy = (typeof SORT_OPTIONS)[number]['id'];
 
 const STEPS = [
 	{
-		title: 'Öğretmeni Seç',
+		title: 'Öğretmeni seç',
 		description:
 			'Öğretmen profillerini, verdiği dersleri ve öğrenci değerlendirmelerini inceleyin.',
 	},
 	{
-		title: "WhatsApp'tan Yaz",
+		title: "WhatsApp'tan yaz",
 		description: "Öğretmene WhatsApp'tan yazın ya da arayın; hedefinizi ve uygun saatleri konuşun.",
 	},
 	{
-		title: 'Deneme Dersiyle Başla',
+		title: 'Deneme dersiyle başla',
 		description: 'Ücretsiz deneme dersinde seviyenizi belirleyin, size özel programla devam edin.',
 	},
 ];
@@ -130,28 +162,44 @@ export default function TutoringListScreen() {
 				<ErrorState message={error} onRetry={reload} />
 			) : (
 				<ScrollView ref={scrollRef} className="flex-1" showsVerticalScrollIndicator={false}>
-					<View className="m-4 overflow-hidden rounded-[28px] border border-lime/20 bg-hero px-6 py-10">
-						<Text className="text-center font-display text-2xl text-hero-foreground leading-tight tracking-tight">
-							Uzman Öğretmenlerle <Text className="text-lime">Birebir Eğitim</Text>
-						</Text>
-						<Text className="mt-4 text-center text-base text-hero-foreground/80 leading-relaxed">
-							Alanında uzman öğretmenlerle hedeflerinize özel ders alın. Kişiselleştirilmiş bir
-							öğrenme deneyimi ile potansiyelinizi zirveye taşıyın.
-						</Text>
-						<View className="mt-8 gap-3">
+					<PageTitle
+						title="Uzman öğretmenlerle"
+						highlight="birebir özel ders"
+						description="Öğretmeninizi seçin, ücretsiz deneme dersinizi planlayın, hedefinize göre çalışın."
+					>
+						<View className="flex-row gap-3">
 							<Pressable
 								onPress={scrollToTutors}
-								className="items-center rounded-full bg-accent py-3.5 active:opacity-80"
+								className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary active:opacity-90"
 							>
-								<Text className="font-bold text-accent-foreground text-sm">Hemen Başla</Text>
+								<Text className="font-bold text-primary-foreground text-sm">Öğretmenleri gör</Text>
+								<ArrowRight size={16} color={colors.primaryForeground} />
 							</Pressable>
 							<Pressable
 								onPress={scrollToSteps}
-								className="items-center rounded-full border border-hero-foreground/30 py-3.5 active:bg-hero-foreground/10"
+								className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-border bg-card active:bg-secondary"
 							>
-								<Text className="font-bold text-hero-foreground text-sm">Nasıl Çalışır?</Text>
+								<ArrowDown size={16} color={colors.foreground} />
+								<Text className="font-bold text-foreground text-sm">Nasıl çalışır?</Text>
 							</Pressable>
 						</View>
+					</PageTitle>
+
+					<View className="gap-3 px-5">
+						{HIGHLIGHTS.map((item) => (
+							<View
+								key={item.title}
+								className="flex-row items-start gap-4 rounded-2xl border border-border bg-card p-4"
+							>
+								<View className="size-11 items-center justify-center rounded-xl bg-secondary">
+									<item.icon size={20} color={colors.primary} />
+								</View>
+								<View className="flex-1 gap-1">
+									<Text className="font-display text-foreground">{item.title}</Text>
+									<Text className="text-muted-foreground text-sm leading-relaxed">{item.text}</Text>
+								</View>
+							</View>
+						))}
 					</View>
 
 					<View
@@ -173,14 +221,14 @@ export default function TutoringListScreen() {
 										onPress={() => setSelectedSubject(subject.id)}
 										className={cn(
 											'rounded-full px-4 py-2',
-											selectedSubject === subject.id ? 'bg-accent' : 'bg-muted',
+											selectedSubject === subject.id ? 'bg-primary' : 'bg-muted',
 										)}
 									>
 										<Text
 											className={cn(
 												'font-medium text-sm',
 												selectedSubject === subject.id
-													? 'text-accent-foreground'
+													? 'text-primary-foreground'
 													: 'text-muted-foreground',
 											)}
 										>
@@ -209,13 +257,15 @@ export default function TutoringListScreen() {
 										onPress={() => setSortBy(option.id)}
 										className={cn(
 											'flex-1 items-center rounded-xl border px-2 py-2',
-											sortBy === option.id ? 'border-accent bg-accent/10' : 'border-input bg-card',
+											sortBy === option.id
+												? 'border-primary bg-primary/10'
+												: 'border-input bg-card',
 										)}
 									>
 										<Text
 											className={cn(
 												'font-medium text-xs',
-												sortBy === option.id ? 'text-accent' : 'text-muted-foreground',
+												sortBy === option.id ? 'text-primary' : 'text-muted-foreground',
 											)}
 										>
 											{option.label}
@@ -251,19 +301,19 @@ export default function TutoringListScreen() {
 						onLayout={(e) => {
 							stepsSectionY.current = e.nativeEvent.layout.y;
 						}}
-						className="bg-muted px-6 py-12"
+						className="mx-5 rounded-3xl bg-secondary px-6 py-8"
 					>
-						<Text className="text-center font-display text-foreground text-xl tracking-tight">
-							Geleceğinizi 3 Adımda Planlayın
+						<Text className="font-display-bold text-[22px] text-foreground tracking-tight">
+							Nasıl çalışır?
 						</Text>
-						<Text className="mt-2 text-center text-base text-muted-foreground">
-							Öğrenme yolculuğunuzu başlatmak hiç bu kadar kolay olmamıştı
+						<Text className="mt-2 text-base text-muted-foreground">
+							Üç adımda ilk dersinize başlayın.
 						</Text>
 						<View className="mt-8 gap-6">
 							{STEPS.map((step, index) => (
 								<View key={step.title} className="flex-row gap-4">
-									<View className="size-10 items-center justify-center rounded-full bg-accent/10">
-										<Text className="font-bold text-accent text-lg">{index + 1}</Text>
+									<View className="size-10 items-center justify-center rounded-full bg-primary/10">
+										<Text className="font-bold text-lg text-primary">{index + 1}</Text>
 									</View>
 									<View className="flex-1">
 										<Text className="font-bold text-foreground text-lg">{step.title}</Text>
@@ -276,18 +326,24 @@ export default function TutoringListScreen() {
 						</View>
 					</View>
 
-					<View className="m-4 items-center overflow-hidden rounded-[28px] border border-lime/20 bg-hero px-6 py-10">
-						<Text className="text-center font-display text-hero-foreground text-xl tracking-tight">
-							Geleceğiniz İçin İlk Adımı Bugün Atın
-						</Text>
-						<Text className="mt-3 text-center text-base text-hero-foreground/80 leading-relaxed">
-							Öğretmeninizi seçin, ücretsiz deneme dersinizi planlayın ve farkı yaşayın.
-						</Text>
+					<View className="m-5 gap-5 rounded-3xl bg-primary p-7">
+						<View className="gap-2">
+							<Text className="font-display-bold text-[22px] text-primary-foreground leading-[27px] tracking-tight">
+								İlk ders ücretsiz.
+							</Text>
+							<Text className="text-base text-primary-foreground/90 leading-relaxed">
+								Öğretmeninizi seçin, ücretsiz deneme dersinizi planlayın; devam etmeye sonra karar
+								verin.
+							</Text>
+						</View>
 						<Pressable
 							onPress={scrollToTutors}
-							className="mt-6 rounded-full bg-accent px-8 py-3.5 active:opacity-80"
+							className="h-14 flex-row items-center gap-2.5 self-start rounded-2xl bg-accent px-6 active:opacity-90"
 						>
-							<Text className="font-bold text-accent-foreground text-sm">Öğretmenleri Gör</Text>
+							<Text className="font-semibold text-accent-foreground text-base">
+								Öğretmenleri gör
+							</Text>
+							<ArrowRight size={18} color={colors.accentForeground} />
 						</Pressable>
 					</View>
 				</ScrollView>

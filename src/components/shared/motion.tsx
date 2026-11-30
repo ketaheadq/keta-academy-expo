@@ -10,7 +10,7 @@ import Animated, {
 	withRepeat,
 	withTiming,
 } from 'react-native-reanimated';
-import { BRAND, useThemeColors } from '@/lib/theme';
+import { useThemeColors } from '@/lib/theme';
 
 export function Reveal({
 	children,
@@ -96,11 +96,8 @@ export function LearningLoader({ label = 'Öğrenmeye hazırlanıyor...' }: { la
 
 	return (
 		<View className="flex-1 items-center justify-center gap-5 px-8 py-20">
-			<View
-				className="size-20 items-center justify-center rounded-[28px] bg-ink"
-				style={{ boxShadow: '0 0 40px rgba(201,246,111,0.35)' }}
-			>
-				<BookOpen size={32} color={BRAND.lime} />
+			<View className="size-20 items-center justify-center rounded-[24px] bg-violet">
+				<BookOpen size={32} color="#ffffff" />
 			</View>
 			<View className="h-3 flex-row items-center gap-2">
 				{[0, 1, 2].map((index) => (
@@ -112,9 +109,7 @@ export function LearningLoader({ label = 'Öğrenmeye hazırlanıyor...' }: { la
 					/>
 				))}
 			</View>
-			<Text className="px-4 text-center font-mono text-[11px] text-muted-foreground uppercase tracking-[2px]">
-				{label}
-			</Text>
+			<Text className="px-4 text-center font-medium text-muted-foreground text-sm">{label}</Text>
 		</View>
 	);
 }

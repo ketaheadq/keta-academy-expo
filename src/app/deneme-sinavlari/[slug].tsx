@@ -273,8 +273,8 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 										<Text className="mb-2 font-semibold text-foreground">Kapsadığı konular</Text>
 										<View className="flex-row flex-wrap gap-2">
 											{deneme.konular.map((konu) => (
-												<View key={konu.slug} className="rounded-full bg-accent/10 px-3 py-1">
-													<Text className="text-accent text-sm">{konu.ad}</Text>
+												<View key={konu.slug} className="rounded-full bg-primary/10 px-3 py-1">
+													<Text className="text-primary text-sm">{konu.ad}</Text>
 												</View>
 											))}
 										</View>
@@ -407,20 +407,20 @@ function RunningStage({
 											className={cn(
 												'flex-row items-start gap-3 rounded-xl border-2 p-3',
 												selected
-													? 'border-accent bg-accent/10'
+													? 'border-primary bg-primary/10'
 													: 'border-input bg-card active:bg-muted',
 											)}
 										>
 											<View
 												className={cn(
 													'size-7 shrink-0 items-center justify-center rounded-full',
-													selected ? 'bg-accent' : 'bg-muted',
+													selected ? 'bg-primary' : 'bg-muted',
 												)}
 											>
 												<Text
 													className={cn(
 														'font-bold text-sm',
-														selected ? 'text-accent-foreground' : 'text-foreground',
+														selected ? 'text-primary-foreground' : 'text-foreground',
 													)}
 												>
 													{secenek.harf}
@@ -538,7 +538,7 @@ function RunningStage({
 								disabled={submitting}
 								className={cn(
 									'rounded-xl border border-input px-4 py-2.5',
-									submitting ? 'bg-secondary' : 'bg-muted active:bg-accent/10',
+									submitting ? 'bg-secondary' : 'bg-muted active:bg-primary/10',
 								)}
 							>
 								<Text
@@ -595,10 +595,10 @@ function ExamClock({
 		<View
 			className={cn(
 				'flex-row items-center gap-1 rounded-full px-3 py-1',
-				urgent ? 'bg-destructive/10' : 'bg-accent/10',
+				urgent ? 'bg-destructive/10' : 'bg-primary/10',
 			)}
 		>
-			<Clock size={14} color={urgent ? colors.destructive : colors.accent} />
+			<Clock size={14} color={urgent ? colors.destructive : colors.primary} />
 			<Text
 				className={cn(
 					'font-mono font-semibold text-sm',
@@ -641,7 +641,7 @@ function ResultStage({
 				</Reveal>
 
 				<Reveal delay={120}>
-					<View className="rounded-2xl border border-accent/30 bg-accent/10 p-5">
+					<View className="rounded-2xl border border-primary/30 bg-primary/10 p-5">
 						<Text className="font-display text-foreground text-lg tracking-tight">
 							Geniş analiz raporunu ister misin?
 						</Text>

@@ -151,8 +151,8 @@ export default function CourseDetailScreen() {
 			<ScrollView ref={scrollRef} className="flex-1">
 				<View className="gap-6 p-4">
 					{!jwt ? (
-						<View className="rounded-xl border border-accent/30 bg-accent/10 p-4">
-							<Text className="text-accent text-sm">
+						<View className="rounded-xl border border-primary/30 bg-primary/10 p-4">
+							<Text className="text-primary text-sm">
 								<Text className="font-bold">Not:</Text> İlerlemenizi kaydetmek için{' '}
 								<Text className="text-primary underline" onPress={() => router.push(loginHref)}>
 									giriş yapın
@@ -183,9 +183,9 @@ export default function CourseDetailScreen() {
 
 									{exam ? (
 										<Link href={`/deneme-sinavlari/${exam.slug}`} asChild>
-											<Pressable className="flex-row items-center gap-2 rounded-xl border border-accent/30 bg-accent/10 p-3 active:bg-accent/20">
-												<Target size={16} color={colors.accent} />
-												<Text className="flex-1 font-medium text-accent text-sm">
+											<Pressable className="flex-row items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 p-3 active:bg-primary/20">
+												<Target size={16} color={colors.primary} />
+												<Text className="flex-1 font-medium text-primary text-sm">
 													Bu konunun mini denemesini çöz: {exam.baslik}
 												</Text>
 											</Pressable>
@@ -255,7 +255,7 @@ export default function CourseDetailScreen() {
 										{current.quiz?.questions?.length ? (
 											<Pressable
 												onPress={() => openQuiz(current.quiz as StrapiQuiz)}
-												className="flex-row items-center gap-2 rounded-xl border border-input bg-secondary px-5 py-2.5 active:bg-accent/10"
+												className="flex-row items-center gap-2 rounded-xl border border-input bg-secondary px-5 py-2.5 active:bg-primary/10"
 											>
 												<Target size={16} color={colors.secondaryForeground} />
 												<Text className="font-semibold text-secondary-foreground text-sm">
@@ -329,7 +329,7 @@ export default function CourseDetailScreen() {
 											className={cn(
 												'flex-row items-start gap-3 rounded-xl border-2 p-3',
 												active
-													? 'border-accent bg-accent/10'
+													? 'border-primary bg-primary/10'
 													: 'border-transparent bg-card active:bg-muted',
 											)}
 										>

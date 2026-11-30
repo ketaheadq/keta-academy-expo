@@ -26,9 +26,9 @@ const buttonVariants = cva(
 					}),
 				),
 				outline: cn(
-					'border border-border bg-background shadow-black/5 shadow-sm active:bg-accent dark:border-input dark:bg-input/30 dark:active:bg-input/50',
+					'border border-border bg-background shadow-black/5 shadow-sm active:bg-secondary dark:border-input dark:bg-input/30 dark:active:bg-input/50',
 					Platform.select({
-						web: 'hover:bg-accent dark:hover:bg-input/50',
+						web: 'hover:bg-secondary dark:hover:bg-input/50',
 					}),
 				),
 				secondary: cn(
@@ -36,8 +36,8 @@ const buttonVariants = cva(
 					Platform.select({ web: 'hover:bg-secondary/80' }),
 				),
 				ghost: cn(
-					'active:bg-accent dark:active:bg-accent/50',
-					Platform.select({ web: 'hover:bg-accent dark:hover:bg-accent/50' }),
+					'active:bg-secondary dark:active:bg-secondary/50',
+					Platform.select({ web: 'hover:bg-secondary dark:hover:bg-secondary/50' }),
 				),
 				link: '',
 			},
@@ -66,11 +66,11 @@ const buttonTextVariants = cva(
 				default: 'text-primary-foreground',
 				destructive: 'text-destructive-foreground',
 				outline: cn(
-					'group-active:text-accent-foreground',
-					Platform.select({ web: 'group-hover:text-accent-foreground' }),
+					'group-active:text-secondary-foreground',
+					Platform.select({ web: 'group-hover:text-secondary-foreground' }),
 				),
 				secondary: 'text-secondary-foreground',
-				ghost: 'group-active:text-accent-foreground',
+				ghost: 'group-active:text-secondary-foreground',
 				link: cn(
 					'text-primary group-active:underline',
 					Platform.select({ web: 'underline-offset-4 hover:underline group-hover:underline' }),

@@ -196,7 +196,7 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 						onPress={() => setShowFilters((prev) => !prev)}
 						className={cn(
 							'flex-row items-center gap-2 rounded-full border px-4 py-2.5 active:bg-muted',
-							showFilters ? 'border-accent bg-accent/10' : 'border-input bg-card',
+							showFilters ? 'border-primary bg-primary/10' : 'border-input bg-card',
 						)}
 					>
 						<Filter size={15} color={showFilters ? colors.primary : colors.foreground} />
@@ -258,13 +258,13 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 												}}
 												className={cn(
 													'border-border border-b px-3 py-2.5 active:bg-muted',
-													option === selected && 'bg-accent/10',
+													option === selected && 'bg-primary/10',
 												)}
 											>
 												<Text
 													className={cn(
 														'text-sm',
-														option === selected ? 'font-bold text-accent' : 'text-foreground',
+														option === selected ? 'font-bold text-primary' : 'text-foreground',
 													)}
 													numberOfLines={1}
 												>
@@ -297,7 +297,7 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 									key={column.key}
 									onPress={() => handleSort(column.index)}
 									style={{ width: column.index === 0 ? FIRST_COLUMN_WIDTH : COLUMN_WIDTH }}
-									className="flex-row items-center gap-1 px-3 py-3 active:bg-accent/10"
+									className="flex-row items-center gap-1 px-3 py-3 active:bg-primary/10"
 								>
 									<Text
 										className="flex-1 font-semibold text-muted-foreground text-xs"

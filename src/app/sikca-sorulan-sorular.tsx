@@ -100,9 +100,9 @@ export default function FaqScreen() {
 				</View>
 
 				<View className="mx-5 mb-10 items-center rounded-2xl bg-muted p-6">
-					<View className="mb-4 flex-row items-center gap-2 rounded-full bg-accent/10 px-4 py-1.5">
-						<MessageCircle size={14} color={colors.accent} />
-						<Text className="font-medium text-accent text-xs">Hala sorunuz mu var?</Text>
+					<View className="mb-4 flex-row items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5">
+						<MessageCircle size={14} color={colors.primary} />
+						<Text className="font-medium text-primary text-xs">Hala sorunuz mu var?</Text>
 					</View>
 					<Text className="text-center font-display text-foreground text-lg tracking-tight">
 						Size daha fazla yardımcı olabiliriz

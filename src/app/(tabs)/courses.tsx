@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BookOpen, SlidersHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -21,7 +21,8 @@ export default function CoursesScreen() {
 	const [loading, setLoading] = useState(true);
 	const [failed, setFailed] = useState(false);
 	const [progress, setProgress] = useState<Record<string, number>>({});
-	const [query, setQuery] = useState('');
+	const { q } = useLocalSearchParams<{ q?: string }>();
+	const [query, setQuery] = useState(typeof q === 'string' ? q : '');
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	const [grade, setGrade] = useState(ALL_GRADES);
 	const [subject, setSubject] = useState(ALL_SUBJECTS);
@@ -38,6 +39,11 @@ export default function CoursesScreen() {
 	}, []);
 
 	useEffect(load, [load]);
+
+	// A search from the home screen arrives as ?q=; apply it even when the tab is already open.
+	useEffect(() => {
+		if (typeof q === 'string') setQuery(q);
+	}, [q]);
 
 	useEffect(() => {
 		let active = true;
@@ -104,7 +110,7 @@ export default function CoursesScreen() {
 								<TextInput
 									value={query}
 									onChangeText={setQuery}
-									placeholder="Ara..."
+									placeholder="Ders veya konu ara…"
 									placeholderTextColor={colors.mutedForeground}
 									selectionColor={colors.primary}
 									accessibilityLabel="Ders ara"
@@ -118,7 +124,7 @@ export default function CoursesScreen() {
 								onPress={() => setFiltersOpen((open) => !open)}
 								className={cn(
 									'h-11 w-11 items-center justify-center rounded-xl border active:opacity-70',
-									filtersOpen ? 'border-accent bg-accent/10' : 'border-input bg-card',
+									filtersOpen ? 'border-primary bg-primary/10' : 'border-input bg-card',
 								)}
 							>
 								<SlidersHorizontal

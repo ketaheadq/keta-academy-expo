@@ -1,20 +1,24 @@
-import { BookOpen, CheckCircle2, Clock } from 'lucide-react-native';
+import { BookOpen, CheckCircle2, Clock, Play } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
+import { SHADOW_FLOAT } from '@/components/shared/fx';
 import { AnimatedProgress, Reveal } from '@/components/shared/motion';
-import { Image } from '@/components/ui/image';
-import { getCourseIcon } from '@/lib/icons';
-import { mediaUrl, type StrapiCourse } from '@/lib/strapi';
+import type { StrapiCourse } from '@/lib/strapi';
+import { courseGradeNumbers, schoolLevel, subjectColor } from '@/lib/subject-style';
 import { useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 /** Button label logic matches the web `CourseCard`. */
 export function courseButtonLabel(progress: number | null, hasJwt: boolean): string {
 	if (progress === 100) return 'Bitti';
-	if (progress && progress > 0) return 'Devam Et';
-	if (hasJwt && progress === null) return 'Kursu Aç';
-	return 'Kursa Başla';
+	if (progress && progress > 0) return 'Devam et';
+	if (hasJwt && progress === null) return 'Kursu aç';
+	return 'Kursa başla';
 }
 
+/**
+ * Course card with a cover drawn from the course's subject and grade (as on the web), so
+ * every card looks consistent and the subject is readable at a glance.
+ */
 export function CourseCard({
 	course,
 	progress,
@@ -29,74 +33,104 @@ export function CourseCard({
 	onPress?: () => void;
 	className?: string;
 }) {
-	const cover = mediaUrl(course.thumbnail?.url) ?? mediaUrl(course.image?.url);
-	const Icon = getCourseIcon(course.icon?.name);
-	const grades = (course.grades ?? []).map((grade) => grade.title).join(', ');
+	const colors = useThemeColors();
 	const lessonCount = course.course_lessons?.length ?? 0;
 	const done = progress === 100;
-	const colors = useThemeColors();
+	const label = courseButtonLabel(progress ?? null, !!hasJwt);
+
+	const color = subjectColor(course.subject);
+	const grades = courseGradeNumbers(course);
+	const grade = grades[0] ?? null;
+	const gradeLabel =
+		grades.length > 1 ? `${grades[0]}–${grades[grades.length - 1]}. sınıf` : grade ? 'Sınıf' : null;
+	const coverMark = String(grade ?? course.subject?.title.charAt(0) ?? course.title.charAt(0));
 
 	return (
 		<Reveal>
 			<Pressable
 				onPress={onPress}
 				accessibilityRole="button"
-				accessibilityLabel={`${course.title}. ${courseButtonLabel(progress ?? null, !!hasJwt)}`}
+				accessibilityLabel={`${course.title}. ${label}`}
 				className={cn(
-					'overflow-hidden rounded-3xl border border-border bg-card shadow-black/5 shadow-sm active:bg-muted',
+					'overflow-hidden rounded-[22px] border border-border bg-card active:opacity-90',
 					className,
 				)}
+				style={SHADOW_FLOAT}
 			>
-				{cover ? (
-					<Image
-						source={{ uri: cover }}
-						accessibilityLabel={course.thumbnail?.alternativeText ?? course.title}
-						style={{ width: '100%', height: 150 }}
-					/>
-				) : (
-					<View className="h-32 w-full items-center justify-center bg-primary/10">
-						<Icon size={40} color={colors.primary} />
-					</View>
-				)}
-
-				<View className="gap-2 p-4">
-					<View className="flex-row flex-wrap gap-1.5">
-						{grades ? <Badge label={grades} /> : null}
-						{course.subject?.title ? <Badge label={course.subject.title} tone="blue" /> : null}
-					</View>
-
+				<View
+					className="h-40 justify-between overflow-hidden p-5"
+					style={{ backgroundColor: color }}
+				>
 					<Text
-						className="font-display text-base text-foreground leading-tight tracking-tight"
+						aria-hidden
+						className="absolute -right-2 -bottom-16 font-display-bold text-[180px] text-white leading-[200px] opacity-15"
+					>
+						{coverMark}
+					</Text>
+					<View className="flex-row items-center justify-between gap-2">
+						{course.subject?.title ? (
+							<View className="rounded-full bg-white/20 px-3 py-1">
+								<Text className="font-semibold text-white text-xs">{course.subject.title}</Text>
+							</View>
+						) : (
+							<View />
+						)}
+						{course.isPopular ? (
+							<View className="rounded-full bg-accent px-3 py-1">
+								<Text className="font-semibold text-accent-foreground text-xs">Popüler</Text>
+							</View>
+						) : null}
+					</View>
+					<View className="flex-row items-baseline gap-2">
+						<Text className="font-display-bold text-[44px] text-white leading-[48px]">
+							{coverMark}
+						</Text>
+						{gradeLabel ? (
+							<Text className="font-semibold text-sm text-white">
+								{gradeLabel}
+								{grade ? ` · ${schoolLevel(grade)}` : ''}
+							</Text>
+						) : null}
+					</View>
+				</View>
+
+				<View className="gap-3 p-5">
+					<Text
+						className="font-display text-[17px] text-card-foreground leading-snug tracking-tight"
 						numberOfLines={2}
 					>
 						{course.title}
 					</Text>
-					<Text className="text-muted-foreground text-sm" numberOfLines={2}>
-						{course.description}
-					</Text>
+					{course.description ? (
+						<Text className="text-muted-foreground text-sm leading-relaxed" numberOfLines={2}>
+							{course.description}
+						</Text>
+					) : null}
 
-					<View className="mt-1 flex-row items-center gap-4">
-						<View className="flex-row items-center gap-1">
-							<Clock size={14} color={colors.mutedForeground} />
-							<Text className="text-muted-foreground text-xs">
+					<View className="flex-row items-center gap-4">
+						<View className="flex-row items-center gap-1.5">
+							<BookOpen size={15} color={colors.mutedForeground} />
+							<Text className="text-muted-foreground text-sm">{lessonCount} ders</Text>
+						</View>
+						<View className="flex-row items-center gap-1.5">
+							<Clock size={15} color={colors.mutedForeground} />
+							<Text className="text-muted-foreground text-sm">
 								{course.duration ? `${course.duration} dk` : 'Kendi hızında'}
 							</Text>
-						</View>
-						<View className="flex-row items-center gap-1">
-							<BookOpen size={14} color={colors.mutedForeground} />
-							<Text className="text-muted-foreground text-xs">{lessonCount} ders</Text>
 						</View>
 					</View>
 
 					{progress && progress > 0 ? (
-						<View className="mt-2 gap-1">
+						<View className="gap-2">
 							<View className="flex-row items-center justify-between">
-								<Text className="text-muted-foreground text-xs">İlerleme</Text>
-								<Text className="font-semibold text-foreground text-xs">{progress}%</Text>
+								<Text className="font-semibold text-foreground text-xs">
+									{done ? 'Tamamlandı' : 'Devam ediyorsun'}
+								</Text>
+								<Text className="font-semibold text-foreground text-xs">%{progress}</Text>
 							</View>
 							<AnimatedProgress
 								progress={progress}
-								tone={done ? 'success' : 'primary'}
+								tone="primary"
 								accessibilityLabel={`${course.title} ilerlemesi`}
 							/>
 						</View>
@@ -104,42 +138,26 @@ export function CourseCard({
 
 					<View
 						className={cn(
-							'mt-3 flex-row items-center justify-center rounded-full py-3',
-							done ? 'border border-success/30 bg-success/10' : 'bg-primary',
+							'mt-1 flex-row items-center justify-center gap-2 rounded-xl py-3',
+							done ? 'bg-secondary' : 'bg-primary',
 						)}
 					>
-						{done ? <CheckCircle2 size={16} color={colors.success} /> : null}
+						{done ? (
+							<CheckCircle2 size={16} color={colors.secondaryForeground} />
+						) : (
+							<Play size={15} color={colors.primaryForeground} />
+						)}
 						<Text
 							className={cn(
-								'font-bold text-sm',
-								done ? 'ml-1.5 text-success' : 'text-primary-foreground',
+								'font-semibold text-sm',
+								done ? 'text-secondary-foreground' : 'text-primary-foreground',
 							)}
 						>
-							{courseButtonLabel(progress ?? null, !!hasJwt)}
+							{label}
 						</Text>
 					</View>
 				</View>
 			</Pressable>
 		</Reveal>
-	);
-}
-
-function Badge({ label, tone = 'slate' }: { label: string; tone?: 'slate' | 'blue' }) {
-	return (
-		<View
-			className={cn(
-				'rounded-full border px-2.5 py-1',
-				tone === 'blue' ? 'border-electric/30 bg-electric/10' : 'border-border bg-muted',
-			)}
-		>
-			<Text
-				className={cn(
-					'font-mono text-[10px] uppercase tracking-[0.8px]',
-					tone === 'blue' ? 'text-electric' : 'text-muted-foreground',
-				)}
-			>
-				{label}
-			</Text>
-		</View>
 	);
 }

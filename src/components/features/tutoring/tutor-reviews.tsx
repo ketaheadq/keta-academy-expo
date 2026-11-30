@@ -143,8 +143,8 @@ export function TutorReviews({
 					)}
 				</View>
 				{summary.satisfaction !== null ? (
-					<View className="items-center rounded-full bg-accent/10 px-4 py-2">
-						<Text className="font-display text-accent text-lg tracking-tight">
+					<View className="items-center rounded-full bg-primary/10 px-4 py-2">
+						<Text className="font-display text-lg text-primary tracking-tight">
 							%{summary.satisfaction}
 						</Text>
 						<Text className="text-muted-foreground text-xs">Memnuniyet</Text>

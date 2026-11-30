@@ -19,22 +19,30 @@ type StrapiSlide = {
 	gorsel: { url: string } | null;
 };
 
-/** The current hero, used when no slide is set up in the panel yet. */
+/** The hero cards used when no slide is set up in the panel ("Anasayfa Slaytı") yet. */
 export const DEFAULT_SLIDES: Slide[] = [
 	{
 		id: 'dersler',
-		baslik: 'Ücretsiz derslerle kendi hızında öğren.',
-		altMetin: 'Ders videolarını izle, ilerlemeni takip et ve öğrendiklerini quizlerle pekiştir.',
-		butonYazisi: 'Dersleri keşfet',
+		baslik: 'Ders izle',
+		altMetin: 'Konu anlatımları ve soru çözümleri. Kaldığın yerden devam et.',
+		butonYazisi: 'Derslere git',
 		link: '/kurslar',
 		gorselUrl: null,
 	},
 	{
 		id: 'deneme',
-		baslik: 'Ücretsiz deneme çöz, eksiklerini gör.',
-		altMetin: 'Kayıt olmadan çöz, netini hemen öğren, soru soru PDF analizini al.',
-		butonYazisi: 'Ücretsiz deneme çöz',
+		baslik: 'Deneme çöz',
+		altMetin: 'LGS ve okul sınavı denemeleri. Bitirince netini hemen gör.',
+		butonYazisi: 'Denemeleri gör',
 		link: '/deneme-sinavlari',
+		gorselUrl: null,
+	},
+	{
+		id: 'rapor',
+		baslik: 'Eksiğini gör',
+		altMetin: 'Konu konu analiz raporu ve izlemen gereken dersler. Veliler için PDF.',
+		butonYazisi: 'Örnek rapora bak',
+		link: '/ornek-deneme-raporu.pdf',
 		gorselUrl: null,
 	},
 ];

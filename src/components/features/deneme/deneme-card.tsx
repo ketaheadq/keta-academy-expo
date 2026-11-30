@@ -1,5 +1,6 @@
 import { ArrowRight, Clock, FileQuestion, Users } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
+import { SHADOW_FLOAT } from '@/components/shared/fx';
 import { Reveal } from '@/components/shared/motion';
 import { type DenemeSummary, SINAV_TURU_LABEL } from '@/lib/deneme';
 import { useThemeColors } from '@/lib/theme';
@@ -13,7 +14,8 @@ export function DenemeCard({ deneme, onPress }: { deneme: DenemeSummary; onPress
 				onPress={onPress}
 				accessibilityRole="button"
 				accessibilityLabel={`${deneme.baslik}. Ücretsiz çöz`}
-				className="rounded-3xl border border-border bg-card p-5 shadow-black/5 shadow-sm active:bg-muted"
+				className="rounded-[22px] border border-border bg-card p-5 active:bg-muted"
+				style={SHADOW_FLOAT}
 			>
 				<View className="mb-3 flex-row flex-wrap gap-2">
 					<Badge label={SINAV_TURU_LABEL[deneme.sinavTuru]} tone="blue" />
@@ -21,7 +23,7 @@ export function DenemeCard({ deneme, onPress }: { deneme: DenemeSummary; onPress
 					{deneme.ders ? <Badge label={deneme.ders.title} tone="outline" /> : null}
 				</View>
 
-				<Text className="font-display text-base text-foreground leading-snug tracking-tight">
+				<Text className="font-display text-[17px] text-foreground leading-snug tracking-tight">
 					{deneme.baslik}
 				</Text>
 				{deneme.aciklama ? (
@@ -49,9 +51,12 @@ export function DenemeCard({ deneme, onPress }: { deneme: DenemeSummary; onPress
 					) : null}
 				</View>
 
-				<View className="mt-5 flex-row items-center justify-center rounded-full bg-accent py-2.5">
-					<Text className="font-bold text-accent-foreground text-sm">Ücretsiz çöz</Text>
-					<ArrowRight size={16} color={colors.accentForeground} className="ml-1.5" />
+				<View className="mt-5 flex-row items-center justify-between border-border border-t pt-4">
+					<Text className="font-semibold text-foreground text-sm">Ücretsiz çöz</Text>
+					<View className="flex-row items-center gap-1.5 rounded-full bg-primary px-3.5 py-2">
+						<Text className="font-semibold text-primary-foreground text-xs">Başla</Text>
+						<ArrowRight size={14} color={colors.primaryForeground} />
+					</View>
 				</View>
 			</Pressable>
 		</Reveal>
@@ -70,7 +75,7 @@ function Badge({ label, tone = 'slate' }: { label: string; tone?: 'slate' | 'blu
 		>
 			<Text
 				className={cn(
-					'font-mono text-[10px] uppercase tracking-[0.8px]',
+					'font-semibold text-[11px]',
 					tone === 'blue' ? 'text-electric' : 'text-muted-foreground',
 				)}
 			>

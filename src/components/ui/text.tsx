@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
 import { Platform, Text as RNText, type Role } from 'react-native';
 import * as Slot from '@/components/primitives/slot';
+import { CODE_FONT } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 const textVariants = cva(
@@ -27,9 +28,7 @@ const textVariants = cva(
 				h4: cn('font-semibold text-xl tracking-tight', Platform.select({ web: 'scroll-m-20' })),
 				p: 'mt-3 leading-7 sm:mt-6',
 				blockquote: 'mt-4 border-l-2 pl-3 italic sm:mt-6 sm:pl-6',
-				code: cn(
-					'relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono font-semibold text-sm',
-				),
+				code: cn('relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-semibold text-sm'),
 				lead: 'text-muted-foreground text-xl',
 				large: 'font-semibold text-lg',
 				small: 'font-medium text-sm leading-none',
@@ -68,6 +67,7 @@ function Text({
 	className,
 	asChild = false,
 	variant = 'default',
+	style,
 	...props
 }: React.ComponentProps<typeof RNText> &
 	TextVariantProps &
@@ -81,6 +81,7 @@ function Text({
 			className={cn(textVariants({ variant }), textClass, className)}
 			role={variant ? ROLE[variant] : undefined}
 			aria-level={variant ? ARIA_LEVEL[variant] : undefined}
+			style={variant === 'code' ? [{ fontFamily: CODE_FONT }, style] : style}
 			{...props}
 		/>
 	);

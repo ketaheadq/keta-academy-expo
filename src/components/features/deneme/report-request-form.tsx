@@ -150,14 +150,14 @@ export function ReportRequestForm({
 									className={cn(
 										'rounded-full border px-4 py-1.5',
 										selected
-											? 'border-accent bg-accent'
-											: 'border-input bg-card active:bg-accent/10',
+											? 'border-primary bg-primary'
+											: 'border-input bg-card active:bg-primary/10',
 									)}
 								>
 									<Text
 										className={cn(
 											'text-sm',
-											selected ? 'font-semibold text-accent-foreground' : 'text-foreground',
+											selected ? 'font-semibold text-primary-foreground' : 'text-foreground',
 										)}
 									>
 										{option.label}
@@ -235,10 +235,10 @@ function CheckBox({ checked }: { checked: boolean }) {
 		<View
 			className={cn(
 				'mt-0.5 size-5 shrink-0 items-center justify-center rounded border-2',
-				checked ? 'border-accent bg-accent' : 'border-input bg-card',
+				checked ? 'border-primary bg-primary' : 'border-input bg-card',
 			)}
 		>
-			{checked ? <Check size={14} color={colors.accentForeground} strokeWidth={3} /> : null}
+			{checked ? <Check size={14} color={colors.primaryForeground} strokeWidth={3} /> : null}
 		</View>
 	);
 }

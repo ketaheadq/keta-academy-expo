@@ -31,12 +31,17 @@ export function withAppReturn(path: string, returnTo?: string | null): Href {
  * expo-router route. The course listing is a tab named `courses`, so `/kurslar` needs rewriting;
  * every other web path has a native screen at the same path.
  */
+/** The public website, for files that only exist there. */
+export const SITE_ORIGIN = 'https://ketalearn.cloud';
+
 export function toAppRoute(link?: string | null): string | null {
 	if (!link) return null;
 	if (/^https?:\/\//.test(link)) return link;
 	const suffixIndex = link.search(/[?#]/);
 	const path = suffixIndex === -1 ? link : link.slice(0, suffixIndex);
 	const suffix = suffixIndex === -1 ? '' : link.slice(suffixIndex);
+	// Files the website serves (sample report PDF) have no screen in the app.
+	if (/\.pdf$/i.test(path)) return `${SITE_ORIGIN}${link}`;
 	if (path === '/kurslar') return `/courses${suffix}`;
 	if (path.startsWith('/kurslar/')) return `/courses/${path.slice('/kurslar/'.length)}${suffix}`;
 	return link;

@@ -4,7 +4,7 @@ import { Alert, Linking, Text, type TextStyle, View } from 'react-native';
 import { Image } from '@/components/ui/image';
 import { appHref, toAppRoute } from '@/lib/routes';
 import { mediaUrl, type StrapiBlock } from '@/lib/strapi';
-import { type AppTheme, useThemeColors } from '@/lib/theme';
+import { type AppTheme, CODE_FONT, useThemeColors } from '@/lib/theme';
 
 type InlineChild = {
 	type?: string;
@@ -163,8 +163,8 @@ function Block({ block, index }: { block: StrapiBlock; index: number }) {
 
 		case 'code':
 			return (
-				<View className="mb-4 rounded-2xl border border-lime/15 bg-hero p-4">
-					<Text className="font-mono text-hero-foreground text-sm">
+				<View className="mb-4 rounded-2xl border border-bone/10 bg-hero p-4">
+					<Text className="text-hero-foreground text-sm" style={{ fontFamily: CODE_FONT }}>
 						{renderInline(children, key, colors)}
 					</Text>
 				</View>

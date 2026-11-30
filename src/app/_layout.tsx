@@ -1,7 +1,10 @@
 import '@/global.css';
 
-import { IBMPlexMono_500Medium } from '@expo-google-fonts/ibm-plex-mono';
-import { Unbounded_600SemiBold, Unbounded_700Bold } from '@expo-google-fonts/unbounded';
+import {
+	PlusJakartaSans_600SemiBold,
+	PlusJakartaSans_700Bold,
+	PlusJakartaSans_800ExtraBold,
+} from '@expo-google-fonts/plus-jakarta-sans';
 
 import { ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
@@ -53,9 +56,9 @@ export default function RootLayout() {
 	const finishSplash = useCallback(() => setShowSplash(false), []);
 	// Fonts never block startup for long: on failure the system font is used instead.
 	const [fontsLoaded, fontError] = useFonts({
-		Unbounded_600SemiBold,
-		Unbounded_700Bold,
-		IBMPlexMono_500Medium,
+		PlusJakartaSans_600SemiBold,
+		PlusJakartaSans_700Bold,
+		PlusJakartaSans_800ExtraBold,
 	});
 	const ready = hasHydrated && themeHydrated && (fontsLoaded || fontError !== null);
 	const screenOptions = useMemo(
@@ -63,8 +66,8 @@ export default function RootLayout() {
 			headerStyle: { backgroundColor: colors.background },
 			headerShadowVisible: false,
 			headerTitleStyle: {
-				fontFamily: 'Unbounded_600SemiBold',
-				fontSize: 15,
+				fontFamily: 'PlusJakartaSans_800ExtraBold',
+				fontSize: 17,
 				color: colors.foreground,
 			},
 			headerTintColor: colors.electric,

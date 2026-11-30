@@ -12,6 +12,7 @@ import {
 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { PageTitle } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import { openExternalUrl } from '@/lib/routes';
 import { getContactPage } from '@/lib/strapi';
@@ -73,28 +74,25 @@ export default function ContactScreen() {
 		<View className="flex-1">
 			<Stack.Screen options={{ title: 'İletişim' }} />
 			<ScrollView className="flex-1">
-				<View className="m-4 overflow-hidden rounded-[28px] border border-lime/20 bg-hero px-6 py-10">
-					<Text className="text-center font-display text-2xl text-hero-foreground leading-tight tracking-tight">
-						Bizimle İletişime Geçin
-					</Text>
-					<Text className="mt-4 text-center text-base text-hero-foreground/85 leading-relaxed">
-						Sorularınız, önerileriniz veya destek talepleriniz için buradayız. Size en kısa sürede
-						dönüş yapacağız.
-					</Text>
-					<View className="mt-6 flex-row flex-wrap justify-center gap-3">
+				<PageTitle
+					title="Bizimle"
+					highlight="iletişime geçin."
+					description="Sorularınız, önerileriniz veya destek talepleriniz için buradayız. Size en kısa sürede dönüş yapacağız."
+				>
+					<View className="flex-row flex-wrap gap-2">
 						{HERO_CHIPS.map((chip) => (
 							<View
 								key={chip.label}
-								className="flex-row items-center gap-2 rounded-full bg-hero-foreground/15 px-3 py-1.5"
+								className="flex-row items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5"
 							>
-								<chip.icon size={14} color={colors.heroForeground} />
-								<Text className="text-hero-foreground text-sm">{chip.label}</Text>
+								<chip.icon size={14} color={colors.primary} />
+								<Text className="font-medium text-foreground text-sm">{chip.label}</Text>
 							</View>
 						))}
 					</View>
-				</View>
+				</PageTitle>
 
-				<View className="p-5">
+				<View className="px-5 pb-5">
 					<View className="rounded-3xl border border-border bg-card p-5">
 						<View className="mb-1 flex-row items-center gap-2">
 							<MessageCircle size={22} color={colors.primary} />
@@ -108,8 +106,8 @@ export default function ContactScreen() {
 
 						<View className="gap-3">
 							<View className="flex-row items-start gap-4 rounded-xl bg-secondary p-4">
-								<View className="rounded-lg bg-accent p-2">
-									<Phone size={18} color={colors.accentForeground} />
+								<View className="rounded-lg bg-primary p-2">
+									<Phone size={18} color={colors.primaryForeground} />
 								</View>
 								<View className="flex-1">
 									<Text className="font-semibold text-foreground">Telefon</Text>
@@ -126,8 +124,8 @@ export default function ContactScreen() {
 							</View>
 
 							<View className="flex-row items-start gap-4 rounded-xl bg-secondary p-4">
-								<View className="rounded-lg bg-accent p-2">
-									<Mail size={18} color={colors.accentForeground} />
+								<View className="rounded-lg bg-primary p-2">
+									<Mail size={18} color={colors.primaryForeground} />
 								</View>
 								<View className="flex-1">
 									<Text className="font-semibold text-foreground">E-posta</Text>
@@ -144,8 +142,8 @@ export default function ContactScreen() {
 							</View>
 
 							<View className="flex-row items-start gap-4 rounded-xl bg-secondary p-4">
-								<View className="rounded-lg bg-accent p-2">
-									<MapPin size={18} color={colors.accentForeground} />
+								<View className="rounded-lg bg-primary p-2">
+									<MapPin size={18} color={colors.primaryForeground} />
 								</View>
 								<View className="flex-1">
 									<Text className="font-semibold text-foreground">Adres</Text>

@@ -21,7 +21,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { BrandMark } from '@/components/shared/brand-mark';
 import { Console } from '@/components/shared/fx';
 import { Reveal } from '@/components/shared/motion';
-import { BRAND, useThemeColors } from '@/lib/theme';
+import { useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth-store';
 import { type ThemePreference, useThemeStore } from '@/stores/theme-store';
@@ -66,13 +66,10 @@ export default function ProfileScreen() {
 		<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 40 }}>
 			<Reveal>
 				<Console className="mx-4 mt-4" contentClassName="items-center px-6 py-8">
-					<View
-						className="mb-4 size-24 items-center justify-center rounded-[32px] bg-lime"
-						style={{ boxShadow: '0 0 48px rgba(201,246,111,0.45)' }}
-					>
-						<User size={44} color={BRAND.ink} />
+					<View className="mb-4 size-24 items-center justify-center rounded-[28px] bg-violet">
+						<User size={44} color="#ffffff" />
 					</View>
-					<Text className="text-center font-display text-bone text-lg tracking-tight">
+					<Text className="text-center font-display-bold text-bone text-xl tracking-tight">
 						{user?.name ?? 'Hoş Geldiniz'}
 					</Text>
 					{user?.email ? (
@@ -97,27 +94,26 @@ export default function ProfileScreen() {
 							<Pressable
 								onPress={() => void signInWithGoogle()}
 								disabled={isLoading}
-								className="w-full items-center rounded-full bg-lime px-8 py-3.5 active:opacity-90"
-								style={{ boxShadow: '0 10px 30px rgba(201,246,111,0.45)' }}
+								className="w-full items-center rounded-xl bg-violet px-8 py-3.5 active:opacity-90"
 							>
 								{isLoading ? (
-									<ActivityIndicator size="small" color={BRAND.ink} />
+									<ActivityIndicator size="small" color="#ffffff" />
 								) : (
-									<Text className="font-bold text-ink">Google ile Giriş Yap</Text>
+									<Text className="font-bold text-white">Google ile giriş yap</Text>
 								)}
 							</Pressable>
 							<View className="flex-row gap-3">
 								<Pressable
 									onPress={() => router.push('/giris')}
-									className="rounded-full border border-bone/15 bg-bone/5 px-5 py-2.5 active:bg-bone/10"
+									className="rounded-xl border border-bone/15 bg-bone/5 px-5 py-2.5 active:bg-bone/10"
 								>
-									<Text className="font-bold text-bone text-sm">Giriş Yap</Text>
+									<Text className="font-bold text-bone text-sm">Giriş yap</Text>
 								</Pressable>
 								<Pressable
 									onPress={() => router.push('/kayit-ol')}
-									className="rounded-full border border-bone/15 bg-bone/5 px-5 py-2.5 active:bg-bone/10"
+									className="rounded-xl border border-bone/15 bg-bone/5 px-5 py-2.5 active:bg-bone/10"
 								>
-									<Text className="font-bold text-bone text-sm">Üye Ol</Text>
+									<Text className="font-bold text-bone text-sm">Üye ol</Text>
 								</Pressable>
 							</View>
 						</View>
@@ -150,7 +146,7 @@ export default function ProfileScreen() {
 									className={cn(
 										'flex-1 items-center gap-1.5 rounded-xl border px-2 py-3',
 										selected
-											? 'border-accent bg-accent/10'
+											? 'border-primary bg-primary/10'
 											: 'border-input bg-background active:bg-muted',
 									)}
 								>
