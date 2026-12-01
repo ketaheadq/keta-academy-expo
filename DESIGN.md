@@ -1,7 +1,7 @@
 # Design — Keta Akademi mobil
 
 The mobile app shares its visual language, palette **"Gece Mavisi"** (night blue), with the
-Next.js web frontend (`../frontend`). A screen here should look like the matching web page,
+Next.js web frontend (`../frontend`, see its `DESIGN.md` and `SPEC.md`). A screen here should look like the matching web page,
 adapted to a phone. When the two disagree, the web is the reference: change the web first,
 then port the change here.
 
@@ -84,7 +84,7 @@ From `subjectColor()`; every color carries white text at 4.5:1 or better. Same t
 | Matematik, Geometri | `#364FC7` |
 | Fen | `#0B7285` |
 | Kimya | `#C2410C` |
-| Biyoloji | `#2B8A3E` |
+| Biyoloji | `#2B8A3E` (the web has `#2B7A3B`; align them on the next design pass) |
 | Fizik | `#5F3DC4` |
 | İngilizce / yabancı dil | `#A61E4D` |
 | Türkçe, Edebiyat | `#9C36B5` |

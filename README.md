@@ -3,6 +3,7 @@
 The [KetaLearn](https://ketalearn.cloud) web app ported to React Native with [Expo](https://expo.dev/) and [Expo Router](https://expo.dev/router). Every user-facing page of the Next.js frontend (`../frontend`) has a native screen here, backed by the same Strapi API.
 
 Styled with [Tailwind CSS](https://tailwindcss.com/) via [Uniwind](https://uniwind.dev/); UI primitives from [React Native Reusables](https://reactnativereusables.com).
+The design system is described in [DESIGN.md](DESIGN.md); what each screen must do follows the web spec, `../frontend/SPEC.md`.
 
 ## Getting Started
 
