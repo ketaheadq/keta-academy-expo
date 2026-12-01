@@ -7,7 +7,7 @@ const SUBJECT_COLORS: { match: RegExp; color: string }[] = [
 	{ match: /matemati|geometri/i, color: '#364FC7' },
 	{ match: /fen/i, color: '#0B7285' },
 	{ match: /kimya/i, color: '#C2410C' },
-	{ match: /biyoloji/i, color: '#2B8A3E' },
+	{ match: /biyoloji/i, color: '#2B7A3B' },
 	{ match: /fizik/i, color: '#5F3DC4' },
 	{ match: /ingilizce|english|yabanc/i, color: '#A61E4D' },
 	{ match: /türkçe|turkce|edebiyat/i, color: '#9C36B5' },
@@ -16,7 +16,7 @@ const SUBJECT_COLORS: { match: RegExp; color: string }[] = [
 ];
 
 /** Used, in turn, for subjects the list above does not know yet. */
-const FALLBACK_COLORS = ['#364FC7', '#0B7285', '#C2410C', '#2B8A3E', '#5F3DC4', '#A61E4D'];
+const FALLBACK_COLORS = ['#364FC7', '#0B7285', '#C2410C', '#2B7A3B', '#5F3DC4', '#A61E4D'];
 
 export function subjectColor(subject: { title: string; slug?: string } | null | undefined): string {
 	if (!subject) return '#0F172A';

@@ -84,7 +84,7 @@ From `subjectColor()`; every color carries white text at 4.5:1 or better. Same t
 | Matematik, Geometri | `#364FC7` |
 | Fen | `#0B7285` |
 | Kimya | `#C2410C` |
-| Biyoloji | `#2B8A3E` (the web has `#2B7A3B`; align them on the next design pass) |
+| Biyoloji | `#2B7A3B` |
 | Fizik | `#5F3DC4` |
 | İngilizce / yabancı dil | `#A61E4D` |
 | Türkçe, Edebiyat | `#9C36B5` |
