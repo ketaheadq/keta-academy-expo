@@ -1,7 +1,9 @@
 import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, GraduationCap, HelpCircle, Sparkles, Trophy, Users } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { AccountConsentFields, useAccountConsent } from '@/components/shared/account-consent';
 import { BrandMark } from '@/components/shared/brand-mark';
+import { HESAP_METNI_SURUMU } from '@/lib/account-consent';
 import { appHref, safeAppReturnPath, withAppReturn } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import { useAuthError, useAuthLoading, useAuthStore } from '@/stores/auth-store';
@@ -43,9 +45,12 @@ export default function SignUpScreen() {
 	const error = useAuthError();
 	const signInWithGoogle = useAuthStore((state) => state.signInWithGoogle);
 	const colors = useThemeColors();
+	// A new account always asks, even on a device that agreed before.
+	const consent = useAccountConsent();
 
 	const handleGoogleSignIn = async () => {
-		if (await signInWithGoogle(returnTo)) {
+		if (!(await consent.require())) return;
+		if (await signInWithGoogle(returnTo, HESAP_METNI_SURUMU)) {
 			router.replace(appHref(useAuthStore.getState().returnTo ?? returnTo ?? '/'));
 		}
 	};
@@ -104,6 +109,8 @@ export default function SignUpScreen() {
 						</View>
 					) : null}
 
+					<AccountConsentFields consent={consent} />
+
 					<Pressable
 						onPress={handleGoogleSignIn}
 						disabled={isLoading}
@@ -144,18 +151,6 @@ export default function SignUpScreen() {
 						</Text>
 					</View>
 				</View>
-
-				<Text className="mt-6 text-center text-muted-foreground text-xs">
-					Hesap oluşturarak{' '}
-					<Link href="/hizmet-sartlari">
-						<Text className="text-primary">Hizmet Şartlarımızı</Text>
-					</Link>{' '}
-					ve{' '}
-					<Link href="/gizlilik-politikasi">
-						<Text className="text-primary">Gizlilik Politikamızı</Text>
-					</Link>{' '}
-					kabul etmiş olursunuz
-				</Text>
 			</ScrollView>
 		</View>
 	);

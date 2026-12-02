@@ -198,7 +198,8 @@ Four tabs (`Ana Sayfa`, `Dersler`, `Blog`, `Profil`) plus a stack screen per web
 | `/sikca-sorulan-sorular` | `/sikca-sorulan-sorular` |
 | `/iletisim` | `/iletisim` |
 | `/gizlilik-politikasi`, `/hizmet-sartlari` | same |
-| `/giris`, `/kayit-ol` | `/giris`, `/kayit-ol` |
+| `/cihazda-saklananlar` | the cookie preferences list (what the app keeps on the device; no consent needed, the app has no analytics) |
+| `/giris`, `/kayit-ol` | `/giris`, `/kayit-ol` (Google only; both ask the account texts first, `src/components/shared/account-consent.tsx`) |
 
 Not ported, because they are web-only: `sitemap.ts`, `robots.ts`, `/api/*` route handlers and `/auth/callback` (native Google sign-in uses the deep-link handler in `src/app/_layout.tsx` instead). GA4 tracking and JSON-LD structured data are omitted; there is no analytics in the mobile app.
 

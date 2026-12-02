@@ -13,6 +13,7 @@ import {
 	Moon,
 	NotebookPen,
 	ShieldCheck,
+	Smartphone,
 	Sun,
 	User,
 	Users,
@@ -21,6 +22,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { BrandMark } from '@/components/shared/brand-mark';
 import { Console } from '@/components/shared/fx';
 import { Reveal } from '@/components/shared/motion';
+import { HESAP_METNI_SURUMU, hasAccountConsent } from '@/lib/account-consent';
 import { useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth-store';
@@ -43,6 +45,7 @@ const SUPPORT: MenuEntry[] = [
 const LEGAL: MenuEntry[] = [
 	{ icon: ShieldCheck, label: 'Gizlilik Politikası', href: '/gizlilik-politikasi' },
 	{ icon: FileText, label: 'Hizmet Şartları', href: '/hizmet-sartlari' },
+	{ icon: Smartphone, label: 'Cihazda Saklananlar', href: '/cihazda-saklananlar' },
 ];
 
 const THEME_OPTIONS: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
@@ -92,7 +95,15 @@ export default function ProfileScreen() {
 								</Text>
 							) : null}
 							<Pressable
-								onPress={() => void signInWithGoogle()}
+								onPress={async () => {
+									// The account texts are asked on the sign-in screen; a device that
+									// already agreed goes straight to Google.
+									if (await hasAccountConsent()) {
+										void signInWithGoogle(undefined, HESAP_METNI_SURUMU);
+									} else {
+										router.push('/giris');
+									}
+								}}
 								disabled={isLoading}
 								className="w-full items-center rounded-xl bg-violet px-8 py-3.5 active:opacity-90"
 							>

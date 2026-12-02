@@ -30,7 +30,7 @@ interface AuthState {
 }
 
 interface AuthActions {
-	signInWithGoogle: (returnTo?: string | null) => Promise<boolean>;
+	signInWithGoogle: (returnTo?: string | null, onay?: string) => Promise<boolean>;
 	signOut: () => Promise<void>;
 	clearError: () => void;
 	setLoading: (loading: boolean) => void;
@@ -63,10 +63,10 @@ export const useAuthStore = create<AuthStore>()(
 			error: null,
 			returnTo: null,
 
-			signInWithGoogle: async (returnTo?: string | null) => {
+			signInWithGoogle: async (returnTo?: string | null, onay?: string) => {
 				try {
 					set({ isLoading: true, error: null });
-					const result = await googleSignIn(returnTo);
+					const result = await googleSignIn(returnTo, onay);
 
 					if (result.type !== 'success' || !result.url) {
 						await clearPendingGoogleAuth();

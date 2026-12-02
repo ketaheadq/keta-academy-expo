@@ -54,7 +54,11 @@ export async function clearPendingGoogleAuth(): Promise<void> {
 	await secureStorage.removeItem(PENDING_GOOGLE_AUTH_KEY);
 }
 
-export async function signInWithGoogle(returnTo?: string | null) {
+/**
+ * `onay`: the account-text version the student agreed to (`HESAP_METNI_SURUMU`). Strapi stores
+ * it on the account with its own timestamp.
+ */
+export async function signInWithGoogle(returnTo?: string | null, onay?: string) {
 	const state = createOAuthState();
 	const redirectUri = Linking.createURL(`/auth-callback/${state}`, {
 		scheme: GOOGLE_AUTH_SCHEME,
@@ -69,7 +73,9 @@ export async function signInWithGoogle(returnTo?: string | null) {
 		} satisfies PendingGoogleAuth),
 	);
 
-	const authUrl = `${STRAPI_URL}/api/auth/google?mobile=true&redirect=${encodeURIComponent(redirectUri)}`;
+	const authUrl = `${STRAPI_URL}/api/auth/google?mobile=true&redirect=${encodeURIComponent(redirectUri)}${
+		onay ? `&onay=${encodeURIComponent(onay)}` : ''
+	}`;
 	try {
 		return await WebBrowser.openAuthSessionAsync(authUrl, redirectUri);
 	} catch (error) {

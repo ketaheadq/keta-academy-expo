@@ -1,0 +1,155 @@
+import { Stack, useRouter } from 'expo-router';
+import type { LucideIcon } from 'lucide-react-native';
+import { PlayCircle, Smartphone } from 'lucide-react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Reveal } from '@/components/shared/motion';
+import { HESAP_METNI_SURUMU } from '@/lib/account-consent';
+import { openExternalUrl } from '@/lib/routes';
+import { useThemeColors } from '@/lib/theme';
+
+type Kayit = { ad: string; amac: string; sure: string; saglayici: string };
+
+/**
+ * What the app keeps on the device, the app's counterpart of the web's cookie list
+ * (frontend cookie-consent.tsx). The app has no analytics or ad SDK, so nothing here needs
+ * consent; this is the information half. Update it whenever a stored key is added or removed.
+ */
+const CIHAZDA: Kayit[] = [
+	{
+		ad: 'auth-storage',
+		amac: 'Giriş yaptığında oturumunu açık tutar.',
+		sure: 'Çıkış yapana kadar',
+		saglayici: 'KetaLearn',
+	},
+	{
+		ad: 'theme-storage',
+		amac: 'Açık, koyu ya da sistem teması seçimini hatırlar.',
+		sure: 'Sen değiştirene kadar',
+		saglayici: 'KetaLearn',
+	},
+	{
+		ad: 'keta-hesap-onayi',
+		amac: `Hizmet Şartları'nı kabul ettiğini ve aydınlatma metnini okuduğunu bu cihazda hatırlar (sürüm ${HESAP_METNI_SURUMU}).`,
+		sure: '12 ay',
+		saglayici: 'KetaLearn',
+	},
+	{
+		ad: 'keta-google-auth-state',
+		amac: 'Google ile girişi güvenle tamamlamak için tek kullanımlık doğrulama bilgisi.',
+		sure: 'Giriş bitince silinir',
+		saglayici: 'KetaLearn',
+	},
+	{
+		ad: 'deneme-draft-*',
+		amac: 'Yarım kalan deneme sınavını kaldığın yerden sürdürmeni sağlar.',
+		sure: 'Deneme bitince silinir',
+		saglayici: 'KetaLearn',
+	},
+];
+
+const VIDEO: Kayit[] = [
+	{
+		ad: 'YouTube çerezleri (ör. YSC, VISITOR_INFO1_LIVE)',
+		amac: 'Ders videosunu oynatır, oynatıcı ayarlarını ve güvenliğini sağlar.',
+		sure: 'Oturum – 6 ay',
+		saglayici: 'Google LLC (ABD)',
+	},
+];
+
+export default function StoredOnDeviceScreen() {
+	const router = useRouter();
+
+	return (
+		<View className="flex-1">
+			<Stack.Screen options={{ title: 'Cihazda Saklananlar' }} />
+			<ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
+				<Reveal>
+					<Text className="font-display text-2xl text-foreground tracking-tight">
+						Cihazında neler saklanıyor?
+					</Text>
+					<Text className="mt-2 text-base text-muted-foreground leading-6">
+						Uygulama reklam ya da analitik aracı kullanmaz. Aşağıdakiler yalnızca uygulamanın
+						çalışması için cihazının şifreli deposunda tutulur; her birinin ne kadar kaldığı altında
+						yazıyor.
+					</Text>
+				</Reveal>
+
+				<Reveal delay={80}>
+					<Bolum
+						icon={Smartphone}
+						baslik="Uygulamanın çalışması için"
+						aciklama="Yalnızca KetaLearn kullanır, kimseyle paylaşılmaz."
+						kayitlar={CIHAZDA}
+					/>
+				</Reveal>
+
+				<Reveal delay={160}>
+					<Bolum
+						icon={PlayCircle}
+						baslik="Ders videoları"
+						aciklama="Bir ders videosu açıldığında YouTube oynatıcısı yüklenir ve YouTube (Google) kendi çerezlerini kullanır. Bu çerezler Google'ın gizlilik politikasına tabidir; veriler yurt dışındaki sunuculara gider."
+						kayitlar={VIDEO}
+					/>
+				</Reveal>
+
+				<Reveal delay={240}>
+					<Text className="mt-6 text-center text-muted-foreground text-sm leading-6">
+						Kişisel verilerin nasıl işlendiği{' '}
+						<Text
+							className="text-primary underline"
+							onPress={() => router.push('/gizlilik-politikasi')}
+						>
+							Gizlilik Politikası
+						</Text>
+						'nda; YouTube'un kullandıkları{' '}
+						<Text
+							className="text-primary underline"
+							onPress={() => openExternalUrl('https://policies.google.com/privacy?hl=tr')}
+						>
+							Google Gizlilik Politikası
+						</Text>
+						'nda anlatılır.
+					</Text>
+				</Reveal>
+			</ScrollView>
+		</View>
+	);
+}
+
+function Bolum({
+	icon: Icon,
+	baslik,
+	aciklama,
+	kayitlar,
+}: {
+	icon: LucideIcon;
+	baslik: string;
+	aciklama: string;
+	kayitlar: Kayit[];
+}) {
+	const colors = useThemeColors();
+
+	return (
+		<View className="mt-6 rounded-3xl border border-border bg-card p-5">
+			<View className="flex-row items-center gap-2">
+				<Icon size={18} color={colors.primary} />
+				<Text className="font-display text-base text-card-foreground tracking-tight">{baslik}</Text>
+			</View>
+			<Text className="mt-2 text-muted-foreground text-sm leading-5">{aciklama}</Text>
+			<View className="mt-4 gap-2.5">
+				{kayitlar.map((kayit) => (
+					<View key={kayit.ad} className="rounded-2xl border border-border bg-background px-4 py-3">
+						<Text className="font-mono text-card-foreground text-xs" selectable>
+							{kayit.ad}
+						</Text>
+						<Text className="mt-1 text-muted-foreground text-sm leading-5">{kayit.amac}</Text>
+						<View className="mt-2 flex-row flex-wrap gap-x-4 gap-y-1">
+							<Text className="text-muted-foreground text-xs">Süre: {kayit.sure}</Text>
+							<Text className="text-muted-foreground text-xs">Sağlayıcı: {kayit.saglayici}</Text>
+						</View>
+					</View>
+				))}
+			</View>
+		</View>
+	);
+}

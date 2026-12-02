@@ -2,7 +2,9 @@ import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { BookOpen, Shield, Users } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { AccountConsentFields, useAccountConsent } from '@/components/shared/account-consent';
 import { BrandMark } from '@/components/shared/brand-mark';
+import { HESAP_METNI_SURUMU } from '@/lib/account-consent';
 import { appHref, safeAppReturnPath, withAppReturn } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import {
@@ -25,13 +27,16 @@ export default function SignInScreen() {
 	const signOut = useAuthStore((state) => state.signOut);
 	const clearError = useAuthStore((state) => state.clearError);
 	const colors = useThemeColors();
+	// Google creates the account on a first sign-in; a device that already agreed isn't asked again.
+	const consent = useAccountConsent({ remember: true });
 
 	useEffect(() => {
 		clearError();
 	}, [clearError]);
 
 	const handleGoogleSignIn = async () => {
-		if (await signInWithGoogle(returnTo)) {
+		if (!(await consent.require())) return;
+		if (await signInWithGoogle(returnTo, HESAP_METNI_SURUMU)) {
 			router.replace(appHref(useAuthStore.getState().returnTo ?? returnTo ?? '/'));
 		}
 	};
@@ -83,6 +88,11 @@ export default function SignInScreen() {
 									<Text className="text-destructive text-sm">{error}</Text>
 								</View>
 							) : null}
+
+							<AccountConsentFields
+								consent={consent}
+								note="Google ile ilk girişinde hesabın oluşturulur. Devam etmeden önce:"
+							/>
 
 							<Pressable
 								onPress={handleGoogleSignIn}
@@ -139,18 +149,6 @@ export default function SignInScreen() {
 								</Text>
 							</View>
 						</View>
-
-						<Text className="mt-6 text-center text-muted-foreground text-xs">
-							Giriş yaparak{' '}
-							<Link href="/hizmet-sartlari">
-								<Text className="text-primary">Hizmet Şartlarımızı</Text>
-							</Link>{' '}
-							ve{' '}
-							<Link href="/gizlilik-politikasi">
-								<Text className="text-primary">Gizlilik Politikamızı</Text>
-							</Link>{' '}
-							kabul etmiş olursunuz
-						</Text>
 					</>
 				)}
 			</ScrollView>
