@@ -64,3 +64,8 @@ Desktop.ini
 # AI coding tools
 .qodo/
 .antigravity/
+
+# Firebase config files: local copies only; EAS builds get them as file environment variables
+# (GOOGLE_SERVICES_JSON, GOOGLE_SERVICE_INFO_PLIST). See firebase.config.js.
+google-services.json
+GoogleService-Info.plist

@@ -9,14 +9,17 @@ import {
 import { ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import * as Linking from 'expo-linking';
-import { SplashScreen, Stack, useRouter } from 'expo-router';
+import { SplashScreen, Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Uniwind, useUniwind } from 'uniwind';
 import { PortalHost } from '@/components/primitives/portal';
+import { AnalyticsConsentPrompt } from '@/components/shared/analytics-consent';
 import { AnimatedSplash } from '@/components/shared/animated-splash';
 import { ScreenShell } from '@/components/shared/fx';
+import { trackScreen } from '@/lib/analytics';
+import { useAnalyticsConsent } from '@/lib/analytics-consent';
 import { completeGoogleSignIn } from '@/lib/auth';
 import { appHref } from '@/lib/routes';
 import { NAV_THEME, useThemeColors } from '@/lib/theme';
@@ -61,6 +64,13 @@ export default function RootLayout() {
 		PlusJakartaSans_800ExtraBold,
 	});
 	const ready = hasHydrated && themeHydrated && (fontsLoaded || fontError !== null);
+	const pathname = usePathname();
+	const analyticsChoice = useAnalyticsConsent((state) => state.choice);
+
+	// One screen_view per route; also right after consent, for the screen being shown.
+	useEffect(() => {
+		if (analyticsChoice) trackScreen(pathname);
+	}, [analyticsChoice, pathname]);
 	const screenOptions = useMemo(
 		() => ({
 			headerStyle: { backgroundColor: colors.background },
@@ -97,6 +107,8 @@ export default function RootLayout() {
 		};
 
 		const initialize = async () => {
+			// Analytics stays off until this has read the student's saved choice.
+			void useAnalyticsConsent.getState().load();
 			try {
 				await useThemeStore.persist.rehydrate();
 			} catch (error) {
@@ -156,6 +168,7 @@ export default function RootLayout() {
 				</View>
 			) : null}
 			<PortalHost />
+			{ready && !showSplash ? <AnalyticsConsentPrompt /> : null}
 			{showSplash ? <AnimatedSplash ready={ready} onFinish={finishSplash} /> : null}
 		</ThemeProvider>
 	);

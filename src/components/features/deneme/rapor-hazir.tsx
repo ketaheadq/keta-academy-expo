@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { FileText, MessageCircle, Users } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { trackDeneme } from '@/lib/analytics-events';
 import { getRaporOzeti, raporPdfUrl } from '@/lib/deneme';
 import { openExternalUrl } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
@@ -65,14 +66,20 @@ export function RaporHazir({ raporKey, denemeBaslik }: { raporKey: string; denem
 				</Text>
 			) : null}
 			<Pressable
-				onPress={() => openExternalUrl(pdfUrl)}
+				onPress={() => {
+					trackDeneme('rapor_ac_tiklama', denemeBaslik);
+					openExternalUrl(pdfUrl);
+				}}
 				className="flex-row items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 active:bg-primary/90"
 			>
 				<FileText size={18} color={colors.primaryForeground} />
 				<Text className="font-bold text-primary-foreground text-sm">PDF raporunu aç</Text>
 			</Pressable>
 			<Pressable
-				onPress={() => openExternalUrl(`https://wa.me/?text=${encodeURIComponent(shareText)}`)}
+				onPress={() => {
+					trackDeneme('rapor_paylas', denemeBaslik);
+					openExternalUrl(`https://wa.me/?text=${encodeURIComponent(shareText)}`);
+				}}
 				className="flex-row items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3.5 active:opacity-80"
 			>
 				<MessageCircle size={18} color="#171a15" />

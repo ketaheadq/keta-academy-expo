@@ -3,6 +3,7 @@ import { Check, CheckCircle2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { RaporHazir } from '@/components/features/deneme/rapor-hazir';
+import { trackDeneme } from '@/lib/analytics-events';
 import { DenemeApiError, requestReport, type Yakinlik } from '@/lib/deneme';
 import { useThemeColors } from '@/lib/theme';
 import { cn, toInternationalDigits } from '@/lib/utils';
@@ -66,6 +67,10 @@ export function ReportRequestForm({
 				kaynak,
 			});
 			setRaporKey(response.raporAnahtari);
+			trackDeneme('rapor_talebi', denemeBaslik, {
+				yakinlik: yakinlik ?? '',
+				arama_izni: aramaIzni,
+			});
 		} catch (cause) {
 			setError(
 				cause instanceof DenemeApiError

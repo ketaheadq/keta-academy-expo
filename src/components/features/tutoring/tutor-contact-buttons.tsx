@@ -1,5 +1,6 @@
 import { MessageCircle, Phone } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
+import { trackTutorLead } from '@/lib/analytics-events';
 import { openExternalUrl } from '@/lib/routes';
 import type { StrapiTutoringProfile } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
@@ -27,6 +28,7 @@ export function TutorContactButtons({
 				<Pressable
 					onPress={(event) => {
 						event.stopPropagation();
+						trackTutorLead('whatsapp', tutor.name);
 						openExternalUrl(whatsapp);
 					}}
 					className={cn(
@@ -42,6 +44,7 @@ export function TutorContactButtons({
 				<Pressable
 					onPress={(event) => {
 						event.stopPropagation();
+						trackTutorLead('phone', tutor.name);
 						openExternalUrl(tel);
 					}}
 					className={cn(

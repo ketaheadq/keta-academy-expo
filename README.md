@@ -198,10 +198,10 @@ Four tabs (`Ana Sayfa`, `Dersler`, `Blog`, `Profil`) plus a stack screen per web
 | `/sikca-sorulan-sorular` | `/sikca-sorulan-sorular` |
 | `/iletisim` | `/iletisim` |
 | `/gizlilik-politikasi`, `/hizmet-sartlari` | same |
-| `/cihazda-saklananlar` | the cookie preferences list (what the app keeps on the device; no consent needed, the app has no analytics) |
+| `/cihazda-saklananlar` | the cookie preferences list: what the app keeps on the device, and the switch for usage statistics (shown only when Firebase is set up) |
 | `/giris`, `/kayit-ol` | `/giris`, `/kayit-ol` (Google only; both ask the account texts first, `src/components/shared/account-consent.tsx`) |
 
-Not ported, because they are web-only: `sitemap.ts`, `robots.ts`, `/api/*` route handlers and `/auth/callback` (native Google sign-in uses the deep-link handler in `src/app/_layout.tsx` instead). GA4 tracking and JSON-LD structured data are omitted; there is no analytics in the mobile app.
+Not ported, because they are web-only: `sitemap.ts`, `robots.ts`, `/api/*` route handlers and `/auth/callback` (native Google sign-in uses the deep-link handler in `src/app/_layout.tsx` instead). JSON-LD structured data is omitted. Analytics uses Firebase instead of the web's GA4 tag; see [Analytics](#analytics-firebase--ga4).
 
 ## Layout
 
@@ -262,6 +262,23 @@ npx react-native-reusables/cli@latest add [...components]
 > e.g. `npx react-native-reusables/cli@latest add input textarea`
 
 Without component names you are prompted to select interactively; `--all` installs everything.
+
+## Analytics (Firebase → GA4)
+
+Usage statistics go to the website's GA4 property through Firebase Analytics (`@react-native-firebase` v26, the line for Expo 54 / React Native 0.81). Event names and parameters match the web (`src/lib/analytics-events.ts`): the exam funnel (`deneme_sayfasi_goruntuleme` … `rapor_paylas`, with `kaynak: mobil-uygulama`), `generate_lead` for tutor contacts, and `screen_view` for every route. Every event also carries `platform: app`.
+
+**Nothing is sent without permission.** `firebase.json` turns collection, every consent signal, the advertising ID, SSAID, IDFV and automatic screen reporting off. After the splash screen, the app asks once (`src/components/shared/analytics-consent.tsx`); "İzin verme" and "İzin ver" have the same weight. The choice is kept for 12 months (`ANALITIK_METNI_SURUMU` in `src/lib/analytics-consent.ts`; bump it when the texts change). Profil → Cihazda Saklananlar has the switch; turning it off also deletes this device's analytics id. Only analytics storage is ever granted, never ad signals. iOS is built without the IDFA (`withoutAdIdSupport`), so no App Tracking Transparency prompt is needed; on Android the advertising-ID permissions that Google's measurement library adds are removed (`blockedPermissions` in `app.config.ts`), so Play's "does your app use an advertising ID?" answer is no.
+
+**It is off until Firebase is set up.** `firebase.config.js` looks for `google-services.json` and `GoogleService-Info.plist`. Without both, `app.config.ts` leaves the Firebase plugins out, `react-native.config.js` keeps Firebase out of native linking, and every analytics call does nothing. Expo Go and the web build never send anything.
+
+Setting it up:
+
+1. Give the app its real identifiers first in `app.json`: `android.package` is still Expo's placeholder (`com.anonymous.ketaakademi`) and there is no `ios.bundleIdentifier`. Firebase apps are tied to them.
+2. In the [Firebase console](https://console.firebase.google.com), create a project and link it to the website's existing Google Analytics property (Project settings → Integrations → Google Analytics), so app and web share one property.
+3. Add an Android app and an iOS app with those identifiers; download `google-services.json` and `GoogleService-Info.plist`.
+4. Local builds: put both files in this folder (they are git-ignored). EAS: upload them as file environment variables named `GOOGLE_SERVICES_JSON` and `GOOGLE_SERVICE_INFO_PLIST` (`eas env:create --type file …`).
+5. Build a development build (`eas build --profile development`); Firebase needs native code, so Expo Go cannot test it. Check events with GA4 DebugView: on Android `adb shell setprop debug.firebase.analytics.app <package>`, on iOS the `-FIRDebugEnabled` launch argument.
+6. Declare analytics in the App Store privacy labels and the Google Play data safety form (usage data and an app-instance identifier, for analytics, not linked to the user's identity, not used for tracking).
 
 ## Deploy with EAS
 

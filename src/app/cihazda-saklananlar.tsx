@@ -1,9 +1,12 @@
 import { Stack, useRouter } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
-import { PlayCircle, Smartphone } from 'lucide-react-native';
-import { ScrollView, Text, View } from 'react-native';
+import { ChartColumn, PlayCircle, Smartphone } from 'lucide-react-native';
+import type { ReactNode } from 'react';
+import { ScrollView, Switch, Text, View } from 'react-native';
 import { Reveal } from '@/components/shared/motion';
 import { HESAP_METNI_SURUMU } from '@/lib/account-consent';
+import { isAnalyticsAvailable } from '@/lib/analytics';
+import { ANALITIK_METNI_SURUMU, useAnalyticsConsent } from '@/lib/analytics-consent';
 import { openExternalUrl } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 
@@ -11,8 +14,8 @@ type Kayit = { ad: string; amac: string; sure: string; saglayici: string };
 
 /**
  * What the app keeps on the device, the app's counterpart of the web's cookie list
- * (frontend cookie-consent.tsx). The app has no analytics or ad SDK, so nothing here needs
- * consent; this is the information half. Update it whenever a stored key is added or removed.
+ * (frontend cookie-consent.tsx), with the switch for usage statistics (Firebase Analytics,
+ * shown only in builds where it is set up). Update it whenever a stored key is added or removed.
  */
 const CIHAZDA: Kayit[] = [
 	{
@@ -47,6 +50,22 @@ const CIHAZDA: Kayit[] = [
 	},
 ];
 
+/** Firebase Analytics, only with the student's permission (src/lib/analytics-consent.ts). */
+const ANALITIK: Kayit[] = [
+	{
+		ad: 'Firebase uygulama kimliği (app instance ID)',
+		amac: 'Kullanımı cihaz bazında sayar: hangi ekranlar açıldı, hangi deneme başladı ya da bitti.',
+		sure: 'İzni geri alana ya da uygulamayı silene kadar',
+		saglayici: 'Google LLC (ABD)',
+	},
+	{
+		ad: 'keta-analitik-tercihi',
+		amac: `Kullanım istatistiğine izin verip vermediğini hatırlar (sürüm ${ANALITIK_METNI_SURUMU}).`,
+		sure: '12 ay',
+		saglayici: 'KetaLearn',
+	},
+];
+
 const VIDEO: Kayit[] = [
 	{
 		ad: 'YouTube çerezleri (ör. YSC, VISITOR_INFO1_LIVE)',
@@ -58,6 +77,10 @@ const VIDEO: Kayit[] = [
 
 export default function StoredOnDeviceScreen() {
 	const router = useRouter();
+	const colors = useThemeColors();
+	const analyticsAvailable = isAnalyticsAvailable();
+	const analitik = useAnalyticsConsent((state) => state.choice === true);
+	const choose = useAnalyticsConsent((state) => state.choose);
 
 	return (
 		<View className="flex-1">
@@ -68,9 +91,9 @@ export default function StoredOnDeviceScreen() {
 						Cihazında neler saklanıyor?
 					</Text>
 					<Text className="mt-2 text-base text-muted-foreground leading-6">
-						Uygulama reklam ya da analitik aracı kullanmaz. Aşağıdakiler yalnızca uygulamanın
-						çalışması için cihazının şifreli deposunda tutulur; her birinin ne kadar kaldığı altında
-						yazıyor.
+						{analyticsAvailable
+							? 'Uygulama reklam aracı kullanmaz; kullanım istatistiğini yalnızca izin verirsen ölçer. Uygulamanın çalışması için gerekenler cihazının şifreli deposunda tutulur; her birinin ne kadar kaldığı altında yazıyor.'
+							: 'Uygulama reklam ya da analitik aracı kullanmaz. Aşağıdakiler yalnızca uygulamanın çalışması için cihazının şifreli deposunda tutulur; her birinin ne kadar kaldığı altında yazıyor.'}
 					</Text>
 				</Reveal>
 
@@ -82,6 +105,26 @@ export default function StoredOnDeviceScreen() {
 						kayitlar={CIHAZDA}
 					/>
 				</Reveal>
+
+				{analyticsAvailable ? (
+					<Reveal delay={120}>
+						<Bolum
+							icon={ChartColumn}
+							baslik="Kullanım istatistiği"
+							aciklama="Hangi ekranların ve denemelerin kullanıldığını Google Analytics (Firebase) ile sayar. İsteğe bağlıdır; veriler Google'ın yurt dışındaki sunucularına gider ve reklam için kullanılmaz. Kapatınca bu cihazın analitik kimliği silinir."
+							kayitlar={ANALITIK}
+							kontrol={
+								<Switch
+									value={analitik}
+									onValueChange={(value) => void choose(value)}
+									accessibilityLabel="Kullanım istatistiği"
+									trackColor={{ true: colors.primary, false: colors.border }}
+									thumbColor="#ffffff"
+								/>
+							}
+						/>
+					</Reveal>
+				) : null}
 
 				<Reveal delay={160}>
 					<Bolum
@@ -121,11 +164,13 @@ function Bolum({
 	baslik,
 	aciklama,
 	kayitlar,
+	kontrol,
 }: {
 	icon: LucideIcon;
 	baslik: string;
 	aciklama: string;
 	kayitlar: Kayit[];
+	kontrol?: ReactNode;
 }) {
 	const colors = useThemeColors();
 
@@ -133,7 +178,10 @@ function Bolum({
 		<View className="mt-6 rounded-3xl border border-border bg-card p-5">
 			<View className="flex-row items-center gap-2">
 				<Icon size={18} color={colors.primary} />
-				<Text className="font-display text-base text-card-foreground tracking-tight">{baslik}</Text>
+				<Text className="flex-1 font-display text-base text-card-foreground tracking-tight">
+					{baslik}
+				</Text>
+				{kontrol}
 			</View>
 			<Text className="mt-2 text-muted-foreground text-sm leading-5">{aciklama}</Text>
 			<View className="mt-4 gap-2.5">

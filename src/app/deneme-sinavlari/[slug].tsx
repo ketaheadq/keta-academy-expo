@@ -17,6 +17,7 @@ import { RichText } from '@/components/shared/rich-text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
 import { Image } from '@/components/ui/image';
 import { useAsync } from '@/hooks/use-async';
+import { trackDeneme } from '@/lib/analytics-events';
 import {
 	ANALIZ_MADDELERI,
 	DenemeApiError,
@@ -128,6 +129,10 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 	const limitSeconds = deneme.sureDakika * 60;
 
 	useEffect(() => {
+		trackDeneme('deneme_sayfasi_goruntuleme', deneme.baslik);
+	}, [deneme.baslik]);
+
+	useEffect(() => {
 		let active = true;
 		const key = examDraftKey(deneme.slug);
 		setDraftReady(false);
@@ -186,6 +191,7 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 			}
 			setResult(response);
 			setStage('result');
+			trackDeneme('deneme_bitir', deneme.baslik, { net: response.net });
 		} catch (error) {
 			submittedRef.current = false;
 			setSubmitError(
@@ -194,7 +200,7 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 		} finally {
 			setSubmitting(false);
 		}
-	}, [answers, deneme.slug, limitSeconds, oturumId, startedAt]);
+	}, [answers, deneme.baslik, deneme.slug, limitSeconds, oturumId, startedAt]);
 
 	// Auto-submit when time runs out. A single timeout instead of a 1s tick keeps the
 	// whole exam screen from re-rendering every second; only <ExamClock> ticks.
@@ -217,6 +223,7 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 		setSubmitError(null);
 		setStartedAt(Date.now());
 		setStage('running');
+		trackDeneme('deneme_baslat', deneme.baslik);
 	};
 
 	if (!draftReady) {
@@ -623,6 +630,10 @@ function ResultStage({
 	const router = useRouter();
 	const [choice, setChoice] = useState<'ask' | 'yes' | 'no'>('ask');
 	const colors = useThemeColors();
+	const answer = (value: 'yes' | 'no') => {
+		setChoice(value);
+		trackDeneme('analiz_sorusu', deneme.baslik, { cevap: value === 'yes' ? 'evet' : 'hayir' });
+	};
 
 	return (
 		<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
@@ -663,7 +674,7 @@ function ResultStage({
 						{choice === 'ask' ? (
 							<View className="mt-5 gap-3">
 								<Pressable
-									onPress={() => setChoice('yes')}
+									onPress={() => answer('yes')}
 									className="items-center rounded-full bg-primary px-6 py-3.5 active:bg-primary/90"
 								>
 									<Text className="font-bold text-primary-foreground text-sm">
@@ -671,7 +682,7 @@ function ResultStage({
 									</Text>
 								</Pressable>
 								<Pressable
-									onPress={() => setChoice('no')}
+									onPress={() => answer('no')}
 									className="items-center rounded-xl border border-input bg-card px-6 py-3.5 active:bg-muted"
 								>
 									<Text className="font-bold text-foreground text-sm">Hayır, teşekkürler</Text>
@@ -695,7 +706,7 @@ function ResultStage({
 										Başka bir deneme çöz
 									</Text>
 								</Pressable>
-								<Pressable onPress={() => setChoice('yes')} className="active:opacity-70">
+								<Pressable onPress={() => answer('yes')} className="active:opacity-70">
 									<Text className="text-primary text-sm underline">
 										Fikrimi değiştirdim, raporu istiyorum
 									</Text>
@@ -713,7 +724,7 @@ function ResultStage({
 					/>
 				) : null}
 
-				<SampleReport />
+				<SampleReport onOpen={() => trackDeneme('ornek_rapor_tiklama', deneme.baslik)} />
 			</View>
 		</ScrollView>
 	);

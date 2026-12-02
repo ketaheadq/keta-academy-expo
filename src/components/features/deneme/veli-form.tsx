@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
+import { trackDeneme } from '@/lib/analytics-events';
 import { addParentNumber, DenemeApiError } from '@/lib/deneme';
 import { useThemeColors } from '@/lib/theme';
 import { cn, toInternationalDigits } from '@/lib/utils';
@@ -14,10 +15,12 @@ const INPUT_CLASS = 'rounded-lg border border-input bg-card px-3 py-2.5 text-bas
  */
 export function VeliForm({
 	raporAnahtari,
+	denemeBaslik,
 	kaynak,
 	onSuccess,
 }: {
 	raporAnahtari: string;
+	denemeBaslik: string;
 	kaynak: string;
 	onSuccess?: () => void;
 }) {
@@ -54,6 +57,11 @@ export function VeliForm({
 				raporIzni,
 				aramaIzni,
 				kaynak,
+			});
+			trackDeneme('rapor_talebi', denemeBaslik, {
+				yakinlik: 'Veli',
+				arama_izni: aramaIzni,
+				rapordan: true,
 			});
 			setSent(true);
 			onSuccess?.();

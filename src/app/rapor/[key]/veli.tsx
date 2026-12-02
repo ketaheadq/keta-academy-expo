@@ -76,7 +76,12 @@ export default function VeliPage() {
 						<RaporHazir raporKey={key} denemeBaslik={rapor.denemeBaslik} />
 					</View>
 				) : (
-					<VeliForm raporAnahtari={key} kaynak="mobil-uygulama" onSuccess={() => setSent(true)} />
+					<VeliForm
+						raporAnahtari={key}
+						denemeBaslik={rapor.denemeBaslik}
+						kaynak="mobil-uygulama"
+						onSuccess={() => setSent(true)}
+					/>
 				)}
 
 				{rapor.hazir ? (

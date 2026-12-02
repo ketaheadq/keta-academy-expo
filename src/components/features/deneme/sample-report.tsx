@@ -9,9 +9,12 @@ const WEB_ORIGIN = 'https://ketalearn.cloud';
 const SAMPLE_PAGES = [1, 2];
 const SAMPLE_PAGE_RATIO = 744 / 1052;
 
-export function SampleReport() {
+export function SampleReport({ onOpen }: { onOpen?: () => void } = {}) {
 	const colors = useThemeColors();
-	const openSamplePdf = () => openExternalUrl(`${WEB_ORIGIN}/ornek-deneme-raporu.pdf`);
+	const openSamplePdf = () => {
+		onOpen?.();
+		openExternalUrl(`${WEB_ORIGIN}/ornek-deneme-raporu.pdf`);
+	};
 
 	return (
 		<View className="rounded-3xl border border-border bg-card p-5 shadow-sm">
