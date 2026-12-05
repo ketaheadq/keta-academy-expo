@@ -1,5 +1,5 @@
-import { useScrollToTop } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
+import { useScrollToTop } from 'expo-router/react-navigation';
 import { BookText } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, RefreshControl, Text, View } from 'react-native';

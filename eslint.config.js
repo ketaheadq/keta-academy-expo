@@ -18,6 +18,11 @@ module.exports = defineConfig([
 			// that Biome has no rules for (Metro require semantics, env var inlining, hook rules).
 			'react-hooks/exhaustive-deps': 'warn',
 
+			// Screens load their data in an effect and set `loading`/`error` state as it starts.
+			// The rule (new in the SDK 56 config) flags every one of them; it stays off until data
+			// loading moves out of effects, e.g. to a query library.
+			'react-hooks/set-state-in-effect': 'off',
+
 			// HTML entity escaping does not exist in React Native: `&apos;` would render literally
 			// inside a <Text>. Turkish copy is full of apostrophes, so this rule is pure noise here.
 			'react/no-unescaped-entities': 'off',

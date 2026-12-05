@@ -1,5 +1,5 @@
-import { useScrollToTop } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
+import { useScrollToTop } from 'expo-router/react-navigation';
 import {
 	ArrowRight,
 	BarChart3,
@@ -12,7 +12,7 @@ import {
 	RotateCw,
 	Sparkles,
 } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
 	FlatList,
 	Pressable,
@@ -110,7 +110,6 @@ function SlideCard({
 	const colors = useThemeColors();
 	const toneIndex = index % TONES.length;
 	const tone = TONES[toneIndex];
-	const Icon = iconFor(slide.link);
 	const iconColor = [colors.primary, colors.primaryForeground, BRAND.ink][toneIndex];
 	const linkColor = [colors.primary, colors.primaryForeground, '#e2e8f0'][toneIndex];
 
@@ -133,7 +132,7 @@ function SlideCard({
 				</View>
 			) : (
 				<View className={cn('mb-5 size-13 items-center justify-center rounded-2xl', tone.icon)}>
-					<Icon size={24} color={iconColor} />
+					{createElement(iconFor(slide.link), { size: 24, color: iconColor })}
 				</View>
 			)}
 			<Text

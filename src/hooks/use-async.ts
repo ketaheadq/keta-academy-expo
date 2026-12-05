@@ -18,7 +18,11 @@ export function useAsync<T>(loader: () => Promise<T>, deps: unknown[] = []): Asy
 	const [error, setError] = useState<string | null>(null);
 	const [nonce, setNonce] = useState(0);
 	const loaderRef = useRef(loader);
-	loaderRef.current = loader;
+	// Keep the latest loader without writing a ref during render; this effect is declared
+	// before the loading effect, so it has run by the time that one reads the ref.
+	useEffect(() => {
+		loaderRef.current = loader;
+	});
 
 	// Callers pass a fresh array literal each render, so serialise it to a stable dependency.
 	const depsKey = JSON.stringify(deps);

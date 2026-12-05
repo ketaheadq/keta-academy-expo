@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { createElement, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { CourseCard } from '@/components/shared/course-card';
 import { Reveal } from '@/components/shared/motion';
@@ -84,7 +84,6 @@ export default function SubjectScreen() {
 	}
 
 	const { subject, courses, progress } = data;
-	const Icon = getCourseIcon(subject.icon?.name);
 	const normalizedQuery = normalizeTurkish(query.trim());
 	const filtered = courses.filter(
 		(course) =>
@@ -107,7 +106,10 @@ export default function SubjectScreen() {
 					<Reveal delay={20}>
 						<View className="items-center pt-4">
 							<View className="mb-3 rounded-full bg-primary/10 p-3">
-								<Icon size={24} color={colors.primary} />
+								{createElement(getCourseIcon(subject.icon?.name), {
+									size: 24,
+									color: colors.primary,
+								})}
 							</View>
 							<Text className="text-center font-display text-2xl tracking-tight text-foreground">
 								{subject.title} Öğren

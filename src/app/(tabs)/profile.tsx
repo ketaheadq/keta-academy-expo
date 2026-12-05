@@ -1,6 +1,6 @@
-import { useScrollToTop } from '@react-navigation/native';
 import Constants from 'expo-constants';
 import { type Href, useRouter } from 'expo-router';
+import { useScrollToTop } from 'expo-router/react-navigation';
 import type { LucideIcon } from 'lucide-react-native';
 import {
 	BookOpen,
