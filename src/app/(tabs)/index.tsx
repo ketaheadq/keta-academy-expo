@@ -12,7 +12,15 @@ import {
 	RotateCw,
 	Sparkles,
 } from 'lucide-react-native';
-import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+	type ComponentRef,
+	createElement,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react';
 import {
 	FlatList,
 	Pressable,
@@ -229,7 +237,7 @@ export default function HomeScreen() {
 	const [loaded, setLoaded] = useState(false);
 	const [refreshing, setRefreshing] = useState(false);
 	const mounted = useRef(true);
-	const scrollRef = useRef<ScrollView>(null);
+	const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 	// Tapping the active tab again scrolls back to the top.
 	useScrollToTop(scrollRef);
 

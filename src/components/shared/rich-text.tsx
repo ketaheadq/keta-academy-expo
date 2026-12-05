@@ -19,21 +19,18 @@ type InlineChild = {
 };
 
 function inlineStyle(child: InlineChild, colors: AppTheme): TextStyle {
-	const style: TextStyle = {};
-	if (child.bold) style.fontWeight = '700';
-	if (child.italic) style.fontStyle = 'italic';
-
 	const decoration: string[] = [];
 	if (child.underline) decoration.push('underline');
 	if (child.strikethrough) decoration.push('line-through');
-	if (decoration.length)
-		style.textDecorationLine = decoration.join(' ') as TextStyle['textDecorationLine'];
 
-	if (child.code) {
-		style.fontFamily = 'monospace';
-		style.backgroundColor = colors.muted;
-	}
-	return style;
+	return {
+		...(child.bold ? { fontWeight: '700' } : null),
+		...(child.italic ? { fontStyle: 'italic' } : null),
+		...(decoration.length
+			? { textDecorationLine: decoration.join(' ') as TextStyle['textDecorationLine'] }
+			: null),
+		...(child.code ? { fontFamily: 'monospace', backgroundColor: colors.muted } : null),
+	};
 }
 
 function openLink(url: string) {

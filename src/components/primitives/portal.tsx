@@ -108,7 +108,7 @@ const ROOT = { flex: 1 } as const;
  * root is from the top of the screen so popovers can offset their position.
  */
 export function useModalPortalRoot() {
-	const ref = React.useRef<View>(null);
+	const ref = React.useRef<React.ComponentRef<typeof View>>(null);
 	const [sideOffset, setSideOffset] = React.useState(0);
 
 	const onLayout = React.useCallback(() => {

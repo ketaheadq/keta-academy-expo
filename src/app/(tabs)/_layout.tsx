@@ -89,7 +89,7 @@ function TabItem({
 }
 
 /** Floating card capsule above the home indicator, like the web's plain card menu bar. */
-function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
+function FloatingTabBar({ state, descriptors, emitter, navigateToTab }: TabBarProps) {
 	const insets = useSafeAreaInsets();
 	return (
 		<View
@@ -113,17 +113,17 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
 							Icon={TAB_ICONS[route.name] ?? Home}
 							focused={focused}
 							onPress={() => {
-								const event = navigation.emit({
+								const event = emitter.emit({
 									type: 'tabPress',
 									target: route.key,
 									canPreventDefault: true,
 								});
 								if (!focused && !event.defaultPrevented) {
 									selectionFeedback();
-									navigation.navigate(route.name);
+									navigateToTab(route.key);
 								}
 							}}
-							onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
+							onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
 						/>
 					);
 				})}

@@ -9,7 +9,7 @@ import {
 	Paperclip,
 	Target,
 } from 'lucide-react-native';
-import { useMemo, useRef, useState } from 'react';
+import { type ComponentRef, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import QuizModal from '@/components/features/quiz/quiz-modal';
 import { Reveal } from '@/components/shared/motion';
@@ -37,7 +37,7 @@ export default function CourseDetailScreen() {
 	const router = useRouter();
 	const { slug, ders_ismi } = useLocalSearchParams<{ slug: string; ders_ismi?: string }>();
 	const jwt = useJWT();
-	const scrollRef = useRef<ScrollView>(null);
+	const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 	const [extraCompleted, setExtraCompleted] = useState<string[]>([]);
 	const [activeQuiz, setActiveQuiz] = useState<StrapiQuiz | null>(null);
 	const [completingId, setCompletingId] = useState<string | null>(null);

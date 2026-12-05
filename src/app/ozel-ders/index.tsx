@@ -8,7 +8,7 @@ import {
 	Search,
 	Users,
 } from 'lucide-react-native';
-import { useMemo, useRef, useState } from 'react';
+import { type ComponentRef, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { TutorCard } from '@/components/features/tutoring/tutor-card';
 import { EmptyState, ErrorState, LoadingState, PageTitle } from '@/components/shared/states';
@@ -79,7 +79,7 @@ const NO_TUTORS: StrapiTutoringProfile[] = [];
 export default function TutoringListScreen() {
 	const router = useRouter();
 	const colors = useThemeColors();
-	const scrollRef = useRef<ScrollView>(null);
+	const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 	const tutorSectionY = useRef(0);
 	const stepsSectionY = useRef(0);
 

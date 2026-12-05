@@ -20,7 +20,7 @@ import {
 	User,
 	Users,
 } from 'lucide-react-native';
-import { useRef } from 'react';
+import { type ComponentRef, useRef } from 'react';
 import {
 	ActivityIndicator,
 	Alert,
@@ -78,7 +78,7 @@ export default function ProfileScreen() {
 	const error = useAuthStore((state) => state.error);
 	const preference = useThemeStore((state) => state.preference);
 	const setPreference = useThemeStore((state) => state.setPreference);
-	const scrollRef = useRef<ScrollView>(null);
+	const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 	// Tapping the active tab again scrolls back to the top.
 	useScrollToTop(scrollRef);
 
