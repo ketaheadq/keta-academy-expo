@@ -6,6 +6,7 @@ import { Reveal } from '@/components/shared/motion';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import { type DenemeSummary, getDenemeler, SINAV_TURU_LABEL } from '@/lib/deneme';
+import { selectionFeedback } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 
 type Filter =
@@ -79,13 +80,23 @@ export default function DenemeSinavlariScreen() {
 					) : (
 						<>
 							{options.length > 2 ? (
-								<View className="flex-row flex-wrap gap-2">
+								<View
+									accessibilityRole="radiogroup"
+									accessibilityLabel="Sınav türü"
+									className="flex-row flex-wrap gap-2"
+								>
 									{options.map((option) => {
 										const active = isActive(option.filter);
 										return (
 											<Pressable
 												key={option.label}
-												onPress={() => setFilter(option.filter)}
+												onPress={() => {
+													if (!active) selectionFeedback();
+													setFilter(option.filter);
+												}}
+												accessibilityRole="radio"
+												accessibilityState={{ checked: active }}
+												aria-checked={active}
 												className={cn(
 													'rounded-full border px-4 py-2',
 													active

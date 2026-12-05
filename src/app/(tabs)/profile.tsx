@@ -1,3 +1,5 @@
+import { useScrollToTop } from '@react-navigation/native';
+import Constants from 'expo-constants';
 import { type Href, useRouter } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
 import {
@@ -18,11 +20,21 @@ import {
 	User,
 	Users,
 } from 'lucide-react-native';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { useRef } from 'react';
+import {
+	ActivityIndicator,
+	Alert,
+	Platform,
+	Pressable,
+	ScrollView,
+	Text,
+	View,
+} from 'react-native';
 import { BrandMark } from '@/components/shared/brand-mark';
 import { Console } from '@/components/shared/fx';
 import { Reveal } from '@/components/shared/motion';
 import { HESAP_METNI_SURUMU, hasAccountConsent } from '@/lib/account-consent';
+import { selectionFeedback } from '@/lib/haptics';
 import { useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth-store';
@@ -48,6 +60,8 @@ const LEGAL: MenuEntry[] = [
 	{ icon: Smartphone, label: 'Cihazda Saklananlar', href: '/cihazda-saklananlar' },
 ];
 
+const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
+
 const THEME_OPTIONS: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
 	{ value: 'system', label: 'Sistem', icon: Monitor },
 	{ value: 'light', label: 'Açık', icon: Sun },
@@ -64,9 +78,29 @@ export default function ProfileScreen() {
 	const error = useAuthStore((state) => state.error);
 	const preference = useThemeStore((state) => state.preference);
 	const setPreference = useThemeStore((state) => state.setPreference);
+	const scrollRef = useRef<ScrollView>(null);
+	// Tapping the active tab again scrolls back to the top.
+	useScrollToTop(scrollRef);
+
+	/** Signing out is asked once more; web has no native alert, so it signs out directly. */
+	const confirmSignOut = () => {
+		if (Platform.OS === 'web') {
+			void signOut();
+			return;
+		}
+		Alert.alert('Çıkış yapılsın mı?', 'İlerlemen hesabında saklanır; tekrar giriş yapabilirsin.', [
+			{ text: 'Vazgeç', style: 'cancel' },
+			{ text: 'Çıkış yap', style: 'destructive', onPress: () => void signOut() },
+		]);
+	};
 
 	return (
-		<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 40 }}>
+		<ScrollView
+			ref={scrollRef}
+			testID="profile-scroll"
+			className="flex-1"
+			contentContainerStyle={{ paddingBottom: 40 }}
+		>
 			<Reveal>
 				<Console className="mx-4 mt-4" contentClassName="items-center px-6 py-8">
 					<View className="mb-4 size-24 items-center justify-center rounded-[28px] bg-violet">
@@ -76,12 +110,17 @@ export default function ProfileScreen() {
 						{user?.name ?? 'Hoş Geldiniz'}
 					</Text>
 					{user?.email ? (
-						<Text className="mt-1 text-center text-sm text-bone/55">{user.email}</Text>
-					) : null}
+						<Text className="mt-1 text-center text-sm text-bone/65">{user.email}</Text>
+					) : user ? null : (
+						<Text className="mt-2 text-center text-sm leading-relaxed text-bone/65">
+							Giriş yap; ilerlemen kaydedilsin, kaldığın yerden devam et.
+						</Text>
+					)}
 
 					{user ? (
 						<Pressable
-							onPress={() => void signOut()}
+							onPress={confirmSignOut}
+							accessibilityRole="button"
 							className="mt-6 flex-row items-center gap-2 rounded-full bg-destructive/10 px-8 py-3 active:bg-destructive/20"
 						>
 							<LogOut size={18} color={colors.destructive} />
@@ -105,7 +144,9 @@ export default function ProfileScreen() {
 									}
 								}}
 								disabled={isLoading}
-								className="w-full items-center rounded-xl bg-violet px-8 py-3.5 active:opacity-90"
+								accessibilityRole="button"
+								accessibilityState={{ busy: isLoading, disabled: isLoading }}
+								className="h-13 w-full items-center justify-center rounded-xl bg-violet px-8 active:opacity-90"
 							>
 								{isLoading ? (
 									<ActivityIndicator size="small" color="#ffffff" />
@@ -116,12 +157,14 @@ export default function ProfileScreen() {
 							<View className="flex-row gap-3">
 								<Pressable
 									onPress={() => router.push('/giris')}
+									accessibilityRole="button"
 									className="rounded-xl border border-bone/15 bg-bone/5 px-5 py-2.5 active:bg-bone/10"
 								>
 									<Text className="text-sm font-bold text-bone">Giriş yap</Text>
 								</Pressable>
 								<Pressable
 									onPress={() => router.push('/kayit-ol')}
+									accessibilityRole="button"
 									className="rounded-xl border border-bone/15 bg-bone/5 px-5 py-2.5 active:bg-bone/10"
 								>
 									<Text className="text-sm font-bold text-bone">Üye ol</Text>
@@ -153,7 +196,11 @@ export default function ProfileScreen() {
 									accessibilityRole="radio"
 									accessibilityState={{ checked: selected }}
 									aria-checked={selected}
-									onPress={() => setPreference(value)}
+									onPress={() => {
+										if (!selected) selectionFeedback();
+										setPreference(value);
+									}}
+									accessibilityLabel={label}
 									className={cn(
 										'flex-1 items-center gap-1.5 rounded-xl border px-2 py-3',
 										selected
@@ -184,7 +231,7 @@ export default function ProfileScreen() {
 
 			<View className="mt-8 mb-4 flex-row items-center justify-center gap-2">
 				<BrandMark size={28} />
-				<Text className="text-xs text-muted-foreground">Keta Akademi v1.0.0</Text>
+				<Text className="text-xs text-muted-foreground">Keta Akademi v{APP_VERSION}</Text>
 			</View>
 		</ScrollView>
 	);
@@ -232,7 +279,12 @@ function ProfileItem({
 	return (
 		<Pressable
 			onPress={onPress}
-			className={cn('flex-row items-center p-4 active:bg-muted', !last && 'border-b border-border')}
+			accessibilityRole="button"
+			accessibilityLabel={label}
+			className={cn(
+				'min-h-14 flex-row items-center px-4 py-3.5 active:bg-muted',
+				!last && 'border-b border-border',
+			)}
 		>
 			<View className="mr-3">{icon}</View>
 			<Text className="flex-1 font-medium text-foreground">{label}</Text>

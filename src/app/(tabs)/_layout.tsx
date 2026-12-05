@@ -11,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenShell, SHADOW_FLOAT } from '@/components/shared/fx';
+import { selectionFeedback } from '@/lib/haptics';
 import { useThemeColors } from '@/lib/theme';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -23,12 +24,14 @@ const TAB_ICONS: Record<string, LucideIcon> = {
 };
 
 function TabItem({
+	name,
 	label,
 	Icon,
 	focused,
 	onPress,
 	onLongPress,
 }: {
+	name: string;
 	label: string;
 	Icon: LucideIcon;
 	focused: boolean;
@@ -57,6 +60,7 @@ function TabItem({
 			accessibilityRole="tab"
 			accessibilityState={{ selected: focused }}
 			accessibilityLabel={label}
+			testID={`tab-${name}`}
 			onPress={onPress}
 			onLongPress={onLongPress}
 			className="flex-1 items-center justify-center py-1.5"
@@ -104,6 +108,7 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
 					return (
 						<TabItem
 							key={route.key}
+							name={route.name}
 							label={label}
 							Icon={TAB_ICONS[route.name] ?? Home}
 							focused={focused}
@@ -113,7 +118,10 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
 									target: route.key,
 									canPreventDefault: true,
 								});
-								if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
+								if (!focused && !event.defaultPrevented) {
+									selectionFeedback();
+									navigation.navigate(route.name);
+								}
 							}}
 							onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
 						/>

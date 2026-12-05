@@ -1,9 +1,13 @@
+import { useScrollToTop } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { BookText } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, RefreshControl, Text, View } from 'react-native';
 import { BlogCard } from '@/components/shared/cards/blog-card';
-import { EmptyState, LoadingState } from '@/components/shared/states';
+import { SearchField } from '@/components/shared/search-field';
+import { CardSkeletonList } from '@/components/shared/skeleton';
+import { EmptyState } from '@/components/shared/states';
+import { invalidateRequestCache } from '@/lib/request-cache';
 import { getBlogs, type StrapiBlog } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
 import { normalizeTurkish } from '@/lib/utils';
@@ -13,22 +17,40 @@ export default function BlogScreen() {
 	const colors = useThemeColors();
 	const [blogs, setBlogs] = useState<StrapiBlog[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [refreshing, setRefreshing] = useState(false);
 	const [failed, setFailed] = useState(false);
 	const [query, setQuery] = useState('');
+	const listRef = useRef<FlatList<StrapiBlog>>(null);
+	// Tapping the active tab again scrolls back to the top.
+	useScrollToTop(listRef);
 
-	const load = useCallback(() => {
-		setLoading(true);
+	const load = useCallback(async () => {
 		setFailed(false);
-		getBlogs()
-			.then((result) => {
-				setBlogs(result);
-				setFailed(false);
-			})
-			.catch(() => setFailed(true))
-			.finally(() => setLoading(false));
+		try {
+			setBlogs(await getBlogs());
+		} catch {
+			setFailed(true);
+		} finally {
+			setLoading(false);
+		}
 	}, []);
 
-	useEffect(load, [load]);
+	useEffect(() => {
+		void load();
+	}, [load]);
+
+	const retry = useCallback(() => {
+		setLoading(true);
+		void load();
+	}, [load]);
+
+	/** Pull to refresh: drop the cached answers so the list really reloads. */
+	const refresh = useCallback(async () => {
+		setRefreshing(true);
+		invalidateRequestCache();
+		await load();
+		setRefreshing(false);
+	}, [load]);
 
 	const filtered = useMemo(() => {
 		const needle = normalizeTurkish(query.trim());
@@ -38,43 +60,67 @@ export default function BlogScreen() {
 		);
 	}, [blogs, query]);
 
-	if (loading) return <LoadingState label="Blog yazıları yükleniyor..." />;
+	const searching = query.trim().length > 0;
 
 	return (
 		<FlatList
+			ref={listRef}
+			testID="blog-list"
 			className="flex-1"
-			data={filtered}
+			data={loading ? [] : filtered}
 			keyExtractor={(blog) => blog.documentId}
-			contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}
+			contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+			keyboardShouldPersistTaps="handled"
+			keyboardDismissMode="on-drag"
+			refreshControl={
+				<RefreshControl
+					refreshing={refreshing}
+					onRefresh={refresh}
+					tintColor={colors.primary}
+					colors={[colors.primary]}
+					progressBackgroundColor={colors.card}
+				/>
+			}
 			ListHeaderComponent={
-				<View className="mb-2 gap-3">
-					<Text className="font-display text-xl tracking-tight text-foreground">Blog</Text>
-					<View className="flex-row items-center rounded-xl border border-input bg-card px-3">
-						<TextInput
-							accessibilityLabel="Blog yazılarında ara"
-							value={query}
-							onChangeText={setQuery}
-							placeholder="Ara..."
-							placeholderTextColor={colors.mutedForeground}
-							className="h-11 flex-1 text-sm text-foreground"
-						/>
-					</View>
+				<View className="mb-4 gap-3">
+					<SearchField
+						testID="blog-search"
+						value={query}
+						onChangeText={setQuery}
+						placeholder="Yazılarda ara…"
+						accessibilityLabel="Blog yazılarında ara"
+					/>
+					{loading || failed ? null : (
+						<Text testID="blog-count" className="text-sm text-muted-foreground">
+							{searching ? `${filtered.length} / ${blogs.length} yazı` : `${blogs.length} yazı`}
+						</Text>
+					)}
 				</View>
 			}
 			ListEmptyComponent={
-				failed ? (
+				loading ? (
+					<CardSkeletonList cover label="Blog yazıları yükleniyor" />
+				) : failed ? (
 					<EmptyState
 						icon={BookText}
 						title="Blog yazıları yüklenemedi"
 						description="Lütfen bağlantını kontrol edip tekrar dene."
 						actionLabel="Tekrar Dene"
-						onAction={load}
+						onAction={retry}
+					/>
+				) : searching ? (
+					<EmptyState
+						icon={BookText}
+						title="Blog yazısı bulunamadı"
+						description="Aramana uyan yazı yok."
+						actionLabel="Aramayı temizle"
+						onAction={() => setQuery('')}
 					/>
 				) : (
 					<EmptyState
 						icon={BookText}
-						title="Blog yazısı bulunamadı"
-						description="Aradığınız kriterlere uygun blog yazısı bulunamadı."
+						title="Henüz yazı yok"
+						description="Yeni yazılar eklendiğinde burada görünecek."
 					/>
 				)
 			}

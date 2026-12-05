@@ -1,3 +1,4 @@
+import { useScrollToTop } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import {
 	ArrowRight,
@@ -8,16 +9,16 @@ import {
 	type LucideIcon,
 	MessageCircle,
 	Play,
-	Search,
+	RotateCw,
 	Sparkles,
 } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
 	FlatList,
 	Pressable,
+	RefreshControl,
 	ScrollView,
 	Text,
-	TextInput,
 	useWindowDimensions,
 	View,
 } from 'react-native';
@@ -25,10 +26,13 @@ import { DenemeCard } from '@/components/features/deneme/deneme-card';
 import { CourseCard } from '@/components/shared/course-card';
 import { Console, SHADOW_FLOAT, SignalDot } from '@/components/shared/fx';
 import { AnimatedProgress, Reveal } from '@/components/shared/motion';
+import { SearchField } from '@/components/shared/search-field';
+import { CardSkeletonList } from '@/components/shared/skeleton';
 import { SectionHeading } from '@/components/shared/states';
 import { Image } from '@/components/ui/image';
 import { type DenemeSummary, getDenemeler } from '@/lib/deneme';
 import { DEFAULT_SLIDES, getHomeSlides, type Slide } from '@/lib/home';
+import { invalidateRequestCache } from '@/lib/request-cache';
 import { openExternalUrl, SITE_ORIGIN, toAppRoute } from '@/lib/routes';
 import {
 	getCourseProgress,
@@ -158,7 +162,6 @@ function SlideCard({
  */
 function HomeHero({ slides }: { slides: Slide[] }) {
 	const router = useRouter();
-	const colors = useThemeColors();
 	const { width: windowWidth } = useWindowDimensions();
 	const [query, setQuery] = useState('');
 	const cardWidth = Math.min(Math.round(windowWidth * 0.82), 360);
@@ -184,23 +187,16 @@ function HomeHero({ slides }: { slides: Slide[] }) {
 				<Text className="mt-3 text-center text-base leading-relaxed text-muted-foreground">
 					5–12. sınıf için ücretsiz dersler ve denemeler. Kayıt gerekmez.
 				</Text>
-				<View
-					className="mt-5 h-14 w-full flex-row items-center gap-3 rounded-2xl border border-input bg-card px-4"
-					style={SHADOW_FLOAT}
-				>
-					<Search size={20} color={colors.mutedForeground} />
-					<TextInput
-						value={query}
-						onChangeText={setQuery}
-						onSubmitEditing={search}
-						returnKeyType="search"
-						placeholder="Bir konu ara: üslü ifadeler, fotosentez…"
-						placeholderTextColor={colors.mutedForeground}
-						selectionColor={colors.primary}
-						accessibilityLabel="Ders veya konu ara"
-						className="h-full flex-1 text-base text-foreground"
-					/>
-				</View>
+				<SearchField
+					size="lg"
+					testID="home-search"
+					value={query}
+					onChangeText={setQuery}
+					onSubmit={search}
+					placeholder="Bir konu ara: üslü ifadeler, fotosentez…"
+					accessibilityLabel="Ders veya konu ara"
+					className="mt-5 w-full"
+				/>
 			</View>
 
 			<FlatList
@@ -231,35 +227,55 @@ export default function HomeScreen() {
 	const [subjects, setSubjects] = useState<StrapiSubject[]>([]);
 	const [coursesFailed, setCoursesFailed] = useState(false);
 	const [progress, setProgress] = useState<Record<string, number>>({});
+	const [loaded, setLoaded] = useState(false);
+	const [refreshing, setRefreshing] = useState(false);
+	const mounted = useRef(true);
+	const scrollRef = useRef<ScrollView>(null);
+	// Tapping the active tab again scrolls back to the top.
+	useScrollToTop(scrollRef);
+
+	const load = useCallback(async () => {
+		setCoursesFailed(false);
+		await Promise.all([
+			getHomeSlides().then((result) => {
+				if (mounted.current) setSlides(result);
+			}),
+			getDenemeler()
+				.then((result) => {
+					if (mounted.current) setDenemeler(result);
+				})
+				.catch(() => {}),
+			getSubjects()
+				.then((result) => {
+					if (mounted.current) setSubjects(result);
+				})
+				.catch(() => {}),
+			getPublishedCourses(3)
+				.then((result) => {
+					if (mounted.current) setCourses(result);
+				})
+				.catch(() => {
+					if (mounted.current) setCoursesFailed(true);
+				}),
+		]);
+		if (mounted.current) setLoaded(true);
+	}, []);
 
 	useEffect(() => {
-		let active = true;
-		void getHomeSlides().then((result) => {
-			if (active) setSlides(result);
-		});
-		void getDenemeler()
-			.then((result) => {
-				if (active) setDenemeler(result);
-			})
-			.catch(() => {});
-		getSubjects()
-			.then((result) => {
-				if (active) setSubjects(result);
-			})
-			.catch(() => {});
-		getPublishedCourses(3)
-			.then((result) => {
-				if (!active) return;
-				setCourses(result);
-				setCoursesFailed(false);
-			})
-			.catch(() => {
-				if (active) setCoursesFailed(true);
-			});
+		mounted.current = true;
+		void load();
 		return () => {
-			active = false;
+			mounted.current = false;
 		};
-	}, []);
+	}, [load]);
+
+	/** Pull to refresh: drop the cached answers so the lists really reload. */
+	const refresh = useCallback(async () => {
+		setRefreshing(true);
+		invalidateRequestCache();
+		await load();
+		if (mounted.current) setRefreshing(false);
+	}, [load]);
 
 	useEffect(() => {
 		let active = true;
@@ -292,13 +308,29 @@ export default function HomeScreen() {
 	const exams = useMemo(() => denemeler.slice(0, 4), [denemeler]);
 
 	return (
-		<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 40 }}>
+		<ScrollView
+			ref={scrollRef}
+			testID="home-scroll"
+			className="flex-1"
+			contentContainerStyle={{ paddingBottom: 40 }}
+			keyboardShouldPersistTaps="handled"
+			keyboardDismissMode="on-drag"
+			refreshControl={
+				<RefreshControl
+					refreshing={refreshing}
+					onRefresh={refresh}
+					tintColor={colors.primary}
+					colors={[colors.primary]}
+					progressBackgroundColor={colors.card}
+				/>
+			}
+		>
 			<View className="pt-6 pb-10">
 				<Reveal>
 					<HomeHero slides={slides} />
 				</Reveal>
 
-				{exams.length ? (
+				{exams.length || !loaded ? (
 					<View className="mb-8 px-5">
 						<SectionHeading
 							eyebrow="01 · Deneme laboratuvarı"
@@ -307,15 +339,19 @@ export default function HomeScreen() {
 							actionLabel="Tüm denemeler"
 							onAction={() => router.push('/deneme-sinavlari')}
 						/>
-						<View className="gap-3">
-							{exams.map((deneme) => (
-								<DenemeCard
-									key={deneme.documentId}
-									deneme={deneme}
-									onPress={() => router.push(`/deneme-sinavlari/${deneme.slug}`)}
-								/>
-							))}
-						</View>
+						{exams.length ? (
+							<View className="gap-3">
+								{exams.map((deneme) => (
+									<DenemeCard
+										key={deneme.documentId}
+										deneme={deneme}
+										onPress={() => router.push(`/deneme-sinavlari/${deneme.slug}`)}
+									/>
+								))}
+							</View>
+						) : (
+							<CardSkeletonList count={2} label="Denemeler yükleniyor" />
+						)}
 					</View>
 				) : null}
 
@@ -328,9 +364,21 @@ export default function HomeScreen() {
 						onAction={() => router.push('/courses')}
 					/>
 					{coursesFailed ? (
-						<Text className="text-sm text-destructive">
-							Dersler şu anda yüklenemiyor. Lütfen biraz sonra tekrar dene.
-						</Text>
+						<View className="items-start gap-3 rounded-2xl border border-border bg-card p-5">
+							<Text className="text-sm leading-relaxed text-muted-foreground">
+								Dersler şu anda yüklenemiyor. Bağlantını kontrol edip tekrar dene.
+							</Text>
+							<Pressable
+								onPress={() => void load()}
+								accessibilityRole="button"
+								className="flex-row items-center gap-2 rounded-full bg-primary px-4 py-2.5 active:bg-primary/90"
+							>
+								<RotateCw size={14} color={colors.primaryForeground} />
+								<Text className="text-sm font-semibold text-primary-foreground">Tekrar dene</Text>
+							</Pressable>
+						</View>
+					) : !loaded && !courses.length ? (
+						<CardSkeletonList count={2} cover label="Dersler yükleniyor" />
 					) : courses.length ? (
 						<View className="gap-3">
 							{courses.map((course) => (
@@ -360,7 +408,9 @@ export default function HomeScreen() {
 								<Pressable
 									key={subject.documentId}
 									onPress={() => router.push(`/konular/${subject.slug}`)}
-									className="flex-row items-center gap-2 rounded-full border border-border bg-card px-4 py-2 active:bg-muted"
+									accessibilityRole="link"
+									accessibilityLabel={`${subject.title} dersleri`}
+									className="flex-row items-center gap-2 rounded-full border border-border bg-card px-4 py-2.5 active:bg-muted"
 								>
 									<View
 										className="size-2.5 rounded-full"
@@ -393,6 +443,7 @@ export default function HomeScreen() {
 						</Text>
 						<Pressable
 							onPress={() => router.push('/ozel-ders')}
+							accessibilityRole="button"
 							className="self-start rounded-xl bg-primary px-5 py-3 active:opacity-90"
 						>
 							<Text className="text-sm font-bold text-primary-foreground">Özel ders bilgisi</Text>
@@ -455,12 +506,14 @@ export default function HomeScreen() {
 							<View className="gap-3">
 								<Pressable
 									onPress={() => router.push('/deneme-sinavlari')}
+									accessibilityRole="button"
 									className="flex-row items-center justify-center rounded-xl bg-violet py-3.5 active:opacity-90"
 								>
 									<Text className="text-sm font-bold text-white">Ücretsiz deneme çöz</Text>
 								</Pressable>
 								<Pressable
 									onPress={() => router.push('/ozel-ders')}
+									accessibilityRole="button"
 									className="flex-row items-center justify-center gap-2 rounded-xl border border-bone/15 bg-bone/5 py-3.5 active:bg-bone/10"
 								>
 									<MessageCircle size={16} color={BRAND.bone} />
@@ -468,6 +521,7 @@ export default function HomeScreen() {
 								</Pressable>
 								<Pressable
 									onPress={() => openExternalUrl(`${SITE_ORIGIN}/ornek-deneme-raporu.pdf`)}
+									accessibilityRole="link"
 									className="flex-row items-center justify-center gap-2 py-1 active:opacity-70"
 								>
 									<FileText size={15} color={BRAND.lilac} />
@@ -492,6 +546,7 @@ export default function HomeScreen() {
 						</View>
 						<Pressable
 							onPress={() => router.push('/deneme-sinavlari')}
+							accessibilityRole="button"
 							className="h-14 flex-row items-center gap-2.5 self-start rounded-2xl bg-accent px-6 active:opacity-90"
 						>
 							<Text className="text-base font-semibold text-accent-foreground">Denemeye başla</Text>

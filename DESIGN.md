@@ -158,6 +158,8 @@ Reuse these before writing new UI.
 | `PageTitle` | `shared/states.tsx` | Top of an inner screen; optional blue `highlight` word |
 | `SectionHeading` | `shared/states.tsx` | Section title, optional eyebrow, description and pill action |
 | `LoadingState`, `ErrorState`, `EmptyState` | `shared/states.tsx` | Standard async states, Turkish copy |
+| `Skeleton`, `CardSkeleton`, `CardSkeletonList` | `shared/skeleton.tsx` | Placeholder cards while a list loads; `cover` for course and blog cards |
+| `SearchField` | `shared/search-field.tsx` | The one search box: icon, field, clear button; `lg` on the home hero |
 | `Reveal` | `shared/motion.tsx` | Fade-and-rise entrance |
 | `AnimatedProgress` | `shared/motion.tsx` | Progress bar, `primary` or `success` tone |
 | `LearningLoader`, `Celebration` | `shared/motion.tsx` | Branded loader, success moment |
@@ -183,6 +185,17 @@ components go in `src/components/features/<feature>/`.
   `ArrowRight` in primary, `active:bg-muted`.
 - **Course cover without a photo.** Subject color fill, a huge faint grade number
   (`text-[180px] opacity-15`) bleeding off the corner, the grade at `text-[44px]`.
+- **Lists.** A list keeps its search box on screen while it loads and shows `CardSkeletonList`
+  in place of the cards; a full-screen `LoadingState` is for detail screens only. Under the
+  search box a muted line counts the results (`24 ders`, `4 / 24 ders` when narrowed) with a
+  `Temizle` action. Every tab list has pull-to-refresh, which also drops the request cache, and
+  tapping the active tab scrolls it back to the top (`useScrollToTop`).
+- **Empty results.** Say why the list is empty and offer the way out (`Filtreleri temizle`,
+  `Tekrar Dene`), never a bare "not found".
+- **Screen titles.** The navigation header names the screen; do not repeat it as the first
+  line of the content.
+- **Haptics.** `selectionFeedback()` from `src/lib/haptics.ts` on a selection change only
+  (tab switch, filter chip, theme choice), never on plain navigation taps.
 - **Press feedback.** `active:` classes on `Pressable` (`active:bg-muted`,
   `active:bg-primary/90`). `hover:` only behind `Platform.select({ web })`.
 - **Icons.** `lucide-react-native` only. Subject and course icons come from `src/lib/icons.ts`.

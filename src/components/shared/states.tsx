@@ -19,11 +19,14 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 				<View className="size-16 items-center justify-center rounded-3xl border border-destructive/30 bg-destructive/10">
 					<AlertTriangle size={30} color={colors.destructive} />
 				</View>
-				<Text className="text-center text-lg font-semibold text-foreground">Bir hata oluştu</Text>
-				<Text className="text-center text-sm text-muted-foreground">{message}</Text>
+				<Text className="text-center font-display text-lg tracking-tight text-foreground">
+					Bir hata oluştu
+				</Text>
+				<Text className="text-center text-sm leading-relaxed text-muted-foreground">{message}</Text>
 				{onRetry ? (
 					<Pressable
 						onPress={onRetry}
+						accessibilityRole="button"
 						className="mt-2 rounded-full bg-primary px-6 py-3 active:bg-primary/90"
 					>
 						<Text className="text-sm font-bold text-primary-foreground">Tekrar Dene</Text>
@@ -56,13 +59,18 @@ export function EmptyState({
 						<Icon size={28} color={colors.primary} />
 					</View>
 				) : null}
-				<Text className="text-center text-lg font-bold text-foreground">{title}</Text>
+				<Text className="text-center font-display text-lg tracking-tight text-foreground">
+					{title}
+				</Text>
 				{description ? (
-					<Text className="text-center text-sm text-muted-foreground">{description}</Text>
+					<Text className="text-center text-sm leading-relaxed text-muted-foreground">
+						{description}
+					</Text>
 				) : null}
 				{actionLabel && onAction ? (
 					<Pressable
 						onPress={onAction}
+						accessibilityRole="button"
 						className="mt-2 rounded-full bg-primary px-6 py-3 active:bg-primary/90"
 					>
 						<Text className="text-sm font-bold text-primary-foreground">{actionLabel}</Text>
@@ -99,6 +107,8 @@ export function SectionHeading({
 				{actionLabel && onAction ? (
 					<Pressable
 						onPress={onAction}
+						accessibilityRole="button"
+						hitSlop={6}
 						className="flex-row items-center gap-1 rounded-full border border-border bg-card px-3.5 py-2 active:bg-muted"
 					>
 						<Text className="text-xs font-semibold text-foreground">{actionLabel}</Text>

@@ -12,6 +12,8 @@ export function VideoCard({ video, onPress }: { video: StrapiVideo; onPress: () 
 	return (
 		<Pressable
 			onPress={onPress}
+			accessibilityRole="button"
+			accessibilityLabel={`${video.title}. Videoyu izle`}
 			className="mb-4 overflow-hidden rounded-3xl border border-border bg-card active:bg-muted"
 		>
 			{videoId ? (
@@ -40,7 +42,10 @@ export function VideoCard({ video, onPress }: { video: StrapiVideo; onPress: () 
 				</View>
 			)}
 			<View className="p-4">
-				<Text className="text-base font-bold text-card-foreground" numberOfLines={2}>
+				<Text
+					className="font-display text-[17px] leading-snug tracking-tight text-card-foreground"
+					numberOfLines={2}
+				>
 					{video.title}
 				</Text>
 				{video.page ? (
@@ -50,7 +55,7 @@ export function VideoCard({ video, onPress }: { video: StrapiVideo; onPress: () 
 				) : null}
 				<View className="mt-3 flex-row items-center justify-center gap-2 rounded-full bg-primary py-3">
 					<Play size={16} color={colors.primaryForeground} />
-					<Text className="text-sm font-bold text-primary-foreground">Videoyu İzle</Text>
+					<Text className="text-sm font-bold text-primary-foreground">Videoyu izle</Text>
 				</View>
 			</View>
 		</Pressable>

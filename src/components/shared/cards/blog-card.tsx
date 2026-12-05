@@ -1,4 +1,4 @@
-import { Calendar, ExternalLink, FileText } from 'lucide-react-native';
+import { ArrowRight, Calendar, FileText } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { Image } from '@/components/ui/image';
 import { mediaUrl, type StrapiBlog } from '@/lib/strapi';
@@ -17,6 +17,8 @@ export function BlogCard({ blog, onPress }: { blog: StrapiBlog; onPress: () => v
 	return (
 		<Pressable
 			onPress={onPress}
+			accessibilityRole="button"
+			accessibilityLabel={`${blog.title}. Yazıyı oku`}
 			className="mb-4 overflow-hidden rounded-3xl border border-border bg-card active:bg-muted"
 		>
 			{imageUri ? (
@@ -42,15 +44,18 @@ export function BlogCard({ blog, onPress }: { blog: StrapiBlog; onPress: () => v
 				</View>
 			)}
 			<View className="p-4">
-				<Text className="text-base font-bold text-card-foreground" numberOfLines={2}>
+				<Text
+					className="font-display text-[17px] leading-snug tracking-tight text-card-foreground"
+					numberOfLines={2}
+				>
 					{blog.title}
 				</Text>
-				<Text className="mt-1 text-sm text-muted-foreground" numberOfLines={3}>
+				<Text className="mt-1.5 text-sm leading-relaxed text-muted-foreground" numberOfLines={3}>
 					{preview}
 				</Text>
 				<View className="mt-3 flex-row items-center justify-center gap-2 rounded-full bg-primary py-3">
-					<ExternalLink size={16} color={colors.primaryForeground} />
-					<Text className="text-sm font-bold text-primary-foreground">Yazıyı Oku</Text>
+					<Text className="text-sm font-bold text-primary-foreground">Yazıyı oku</Text>
+					<ArrowRight size={16} color={colors.primaryForeground} />
 				</View>
 			</View>
 		</Pressable>

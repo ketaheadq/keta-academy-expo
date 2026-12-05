@@ -1,10 +1,15 @@
+import { useScrollToTop } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BookOpen, SlidersHorizontal } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { CourseCard } from '@/components/shared/course-card';
 import { Reveal } from '@/components/shared/motion';
-import { EmptyState, LoadingState } from '@/components/shared/states';
+import { SearchField } from '@/components/shared/search-field';
+import { CardSkeletonList } from '@/components/shared/skeleton';
+import { EmptyState } from '@/components/shared/states';
+import { selectionFeedback } from '@/lib/haptics';
+import { invalidateRequestCache } from '@/lib/request-cache';
 import { getCourseProgress, getPublishedCourses, type StrapiCourse } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
 import { cn, normalizeTurkish } from '@/lib/utils';
@@ -13,12 +18,18 @@ import { useJWT } from '@/stores/auth-store';
 const ALL_GRADES = 'Tüm Sınıflar';
 const ALL_SUBJECTS = 'Tüm Konular';
 
+/** "10. Sınıf" sorts after "9. Sınıf": by the number the title starts with. */
+function byGradeNumber(a: string, b: string) {
+	return (Number.parseInt(a, 10) || 0) - (Number.parseInt(b, 10) || 0);
+}
+
 export default function CoursesScreen() {
 	const router = useRouter();
 	const colors = useThemeColors();
 	const jwt = useJWT();
 	const [courses, setCourses] = useState<StrapiCourse[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [refreshing, setRefreshing] = useState(false);
 	const [failed, setFailed] = useState(false);
 	const [progress, setProgress] = useState<Record<string, number>>({});
 	const { q } = useLocalSearchParams<{ q?: string }>();
@@ -26,19 +37,37 @@ export default function CoursesScreen() {
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	const [grade, setGrade] = useState(ALL_GRADES);
 	const [subject, setSubject] = useState(ALL_SUBJECTS);
+	const listRef = useRef<FlatList<StrapiCourse>>(null);
+	// Tapping the active tab again scrolls back to the top.
+	useScrollToTop(listRef);
 
-	const load = useCallback(() => {
-		setLoading(true);
+	const load = useCallback(async () => {
 		setFailed(false);
-		getPublishedCourses()
-			.then((result) => {
-				setCourses(result);
-			})
-			.catch(() => setFailed(true))
-			.finally(() => setLoading(false));
+		try {
+			setCourses(await getPublishedCourses());
+		} catch {
+			setFailed(true);
+		} finally {
+			setLoading(false);
+		}
 	}, []);
 
-	useEffect(load, [load]);
+	useEffect(() => {
+		void load();
+	}, [load]);
+
+	const retry = useCallback(() => {
+		setLoading(true);
+		void load();
+	}, [load]);
+
+	/** Pull to refresh: drop the cached answers so the list really reloads. */
+	const refresh = useCallback(async () => {
+		setRefreshing(true);
+		invalidateRequestCache();
+		await load();
+		setRefreshing(false);
+	}, [load]);
 
 	// A search from the home screen arrives as ?q=; apply it even when the tab is already open.
 	useEffect(() => {
@@ -73,7 +102,10 @@ export default function CoursesScreen() {
 	}, [jwt, courses]);
 
 	const grades = useMemo(
-		() => [...new Set(courses.flatMap((course) => (course.grades ?? []).map((g) => g.title)))],
+		() =>
+			[...new Set(courses.flatMap((course) => (course.grades ?? []).map((g) => g.title)))].sort(
+				byGradeNumber,
+			),
 		[courses],
 	);
 	const subjects = useMemo(
@@ -93,82 +125,137 @@ export default function CoursesScreen() {
 		});
 	}, [courses, query, grade, subject]);
 
-	if (loading) return <LoadingState label="Dersler yükleniyor..." />;
+	const activeFilters = (grade !== ALL_GRADES ? 1 : 0) + (subject !== ALL_SUBJECTS ? 1 : 0);
+	const narrowed = activeFilters > 0 || query.trim().length > 0;
+	const clearAll = () => {
+		setQuery('');
+		setGrade(ALL_GRADES);
+		setSubject(ALL_SUBJECTS);
+	};
 
 	return (
 		<FlatList
+			ref={listRef}
+			testID="courses-list"
 			className="flex-1"
-			data={filtered}
+			data={loading ? [] : filtered}
 			keyExtractor={(course) => course.documentId}
 			contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}
+			keyboardShouldPersistTaps="handled"
+			keyboardDismissMode="on-drag"
+			refreshControl={
+				<RefreshControl
+					refreshing={refreshing}
+					onRefresh={refresh}
+					tintColor={colors.primary}
+					colors={[colors.primary]}
+					progressBackgroundColor={colors.card}
+				/>
+			}
 			ListHeaderComponent={
-				<Reveal>
-					<View className="mb-2 gap-3">
-						<Text className="font-display text-xl tracking-tight text-foreground">Dersler</Text>
-						<View className="flex-row items-center gap-2">
-							<View className="flex-1 flex-row items-center rounded-xl border border-input bg-card px-3">
-								<TextInput
-									value={query}
-									onChangeText={setQuery}
-									placeholder="Ders veya konu ara…"
-									placeholderTextColor={colors.mutedForeground}
-									selectionColor={colors.primary}
-									accessibilityLabel="Ders ara"
-									className="h-11 flex-1 text-sm text-foreground"
+				<View className="mb-1 gap-3">
+					<View className="flex-row items-center gap-2">
+						<SearchField
+							testID="courses-search"
+							value={query}
+							onChangeText={setQuery}
+							placeholder="Ders veya konu ara…"
+							accessibilityLabel="Ders ara"
+							className="flex-1"
+						/>
+						<Pressable
+							testID="courses-filter-toggle"
+							accessibilityRole="button"
+							accessibilityLabel={
+								activeFilters ? `Filtreler, ${activeFilters} seçili` : 'Filtreler'
+							}
+							accessibilityState={{ expanded: filtersOpen }}
+							onPress={() => setFiltersOpen((open) => !open)}
+							className={cn(
+								'size-12 items-center justify-center rounded-xl border active:opacity-70',
+								filtersOpen || activeFilters
+									? 'border-primary bg-primary/10'
+									: 'border-input bg-card',
+							)}
+						>
+							<SlidersHorizontal
+								size={18}
+								color={filtersOpen || activeFilters ? colors.primary : colors.mutedForeground}
+							/>
+							{activeFilters ? (
+								<View className="absolute -top-1.5 -right-1.5 size-5 items-center justify-center rounded-full bg-primary">
+									<Text className="text-[11px] font-bold text-primary-foreground">
+										{activeFilters}
+									</Text>
+								</View>
+							) : null}
+						</Pressable>
+					</View>
+
+					{filtersOpen ? (
+						<Reveal>
+							<View className="gap-3 rounded-2xl border border-border bg-card p-4">
+								<FilterRow
+									label="Sınıf"
+									options={[ALL_GRADES, ...grades]}
+									value={grade}
+									onChange={setGrade}
+								/>
+								<FilterRow
+									label="Konu"
+									options={[ALL_SUBJECTS, ...subjects]}
+									value={subject}
+									onChange={setSubject}
 								/>
 							</View>
-							<Pressable
-								accessibilityRole="button"
-								accessibilityLabel="Filtreler"
-								accessibilityState={{ expanded: filtersOpen }}
-								onPress={() => setFiltersOpen((open) => !open)}
-								className={cn(
-									'h-11 w-11 items-center justify-center rounded-xl border active:opacity-70',
-									filtersOpen ? 'border-primary bg-primary/10' : 'border-input bg-card',
-								)}
-							>
-								<SlidersHorizontal
-									size={18}
-									color={filtersOpen ? colors.primary : colors.mutedForeground}
-								/>
-							</Pressable>
-						</View>
+						</Reveal>
+					) : null}
 
-						{filtersOpen ? (
-							<Reveal>
-								<View className="gap-3 rounded-xl border border-border bg-card p-3">
-									<FilterRow
-										label="Sınıf"
-										options={[ALL_GRADES, ...grades]}
-										value={grade}
-										onChange={setGrade}
-									/>
-									<FilterRow
-										label="Konu"
-										options={[ALL_SUBJECTS, ...subjects]}
-										value={subject}
-										onChange={setSubject}
-									/>
-								</View>
-							</Reveal>
-						) : null}
-					</View>
-				</Reveal>
+					{loading || failed ? null : (
+						<View className="min-h-8 flex-row items-center justify-between">
+							<Text testID="courses-count" className="text-sm text-muted-foreground">
+								{narrowed
+									? `${filtered.length} / ${courses.length} ders`
+									: `${courses.length} ders`}
+							</Text>
+							{narrowed ? (
+								<Pressable
+									onPress={clearAll}
+									accessibilityRole="button"
+									hitSlop={8}
+									className="rounded-full px-3 py-1.5 active:bg-muted"
+								>
+									<Text className="text-sm font-semibold text-primary">Temizle</Text>
+								</Pressable>
+							) : null}
+						</View>
+					)}
+				</View>
 			}
 			ListEmptyComponent={
-				failed ? (
+				loading ? (
+					<CardSkeletonList cover label="Dersler yükleniyor" />
+				) : failed ? (
 					<EmptyState
 						icon={BookOpen}
 						title="Dersler yüklenemedi"
 						description="Lütfen bağlantını kontrol edip tekrar dene."
 						actionLabel="Tekrar Dene"
-						onAction={load}
+						onAction={retry}
+					/>
+				) : narrowed ? (
+					<EmptyState
+						icon={BookOpen}
+						title="Ders bulunamadı"
+						description="Aramana veya filtrelerine uyan ders yok."
+						actionLabel="Filtreleri temizle"
+						onAction={clearAll}
 					/>
 				) : (
 					<EmptyState
 						icon={BookOpen}
-						title="Ders bulunamadı"
-						description="Filtreleri değiştirerek dersleri bulabilirsiniz."
+						title="Henüz ders yok"
+						description="Yeni dersler eklendiğinde burada görünecek."
 					/>
 				)
 			}
@@ -205,23 +292,27 @@ function FilterRow({
 				accessibilityRole="radiogroup"
 				accessibilityLabel={label}
 				showsHorizontalScrollIndicator={false}
+				keyboardShouldPersistTaps="handled"
 				contentContainerStyle={{ gap: 8 }}
 			>
 				{options.map((option) => (
 					<Pressable
 						key={option}
-						onPress={() => onChange(option)}
+						onPress={() => {
+							if (option !== value) selectionFeedback();
+							onChange(option);
+						}}
 						accessibilityRole="radio"
 						accessibilityState={{ checked: option === value }}
 						aria-checked={option === value}
 						className={cn(
-							'rounded-full border px-3 py-1.5 active:opacity-70',
+							'rounded-full border px-3.5 py-2 active:opacity-70',
 							option === value ? 'border-primary bg-primary' : 'border-input bg-card',
 						)}
 					>
 						<Text
 							className={cn(
-								'text-xs font-medium',
+								'text-[13px] font-semibold',
 								option === value ? 'text-primary-foreground' : 'text-foreground',
 							)}
 						>
