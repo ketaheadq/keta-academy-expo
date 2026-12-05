@@ -227,7 +227,7 @@ Turkish dates and numbers are formatted by hand in `src/lib/utils.ts` — Hermes
 
 Two linters, deliberately split so neither duplicates the other:
 
-- **Biome** — formatter plus fast lint, and Tailwind class sorting (`useSortedClasses`). Owns all formatting. Config in `biome.json`.
+- **Biome** — formatter plus fast lint, and Tailwind class sorting (`useTailwindSortedClasses`, which reads the theme from `src/global.css`). Owns all formatting. Config in `biome.json`.
 - **ESLint** with `eslint-config-expo` — Expo/React Native correctness that Biome has no rules for: Metro `require` semantics, env-var inlining, and the React hooks rules. Config in `eslint.config.js`. Formatting is left to Biome, and `react/no-unescaped-entities` is off because HTML entity escaping does not exist in React Native — `&apos;` would render literally inside a `<Text>`, and Turkish copy is full of apostrophes.
 
 `src/uniwind-types.d.ts` is ignored by both: Uniwind's Metro plugin regenerates it on every build with formatting that contradicts the Biome config, so linting it only creates churn.

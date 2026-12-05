@@ -48,7 +48,7 @@ export default function BlogScreen() {
 			contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}
 			ListHeaderComponent={
 				<View className="mb-2 gap-3">
-					<Text className="font-display text-foreground text-xl tracking-tight">Blog</Text>
+					<Text className="font-display text-xl tracking-tight text-foreground">Blog</Text>
 					<View className="flex-row items-center rounded-xl border border-input bg-card px-3">
 						<TextInput
 							accessibilityLabel="Blog yazılarında ara"
@@ -56,7 +56,7 @@ export default function BlogScreen() {
 							onChangeText={setQuery}
 							placeholder="Ara..."
 							placeholderTextColor={colors.mutedForeground}
-							className="h-11 flex-1 text-foreground text-sm"
+							className="h-11 flex-1 text-sm text-foreground"
 						/>
 					</View>
 				</View>

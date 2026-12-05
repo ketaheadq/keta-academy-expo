@@ -103,7 +103,7 @@ export default function CourseDetailScreen() {
 
 	const { course, links, exams } = data;
 	const matchedIndex = links.findIndex((link) => link.lesson.slug === ders_ismi);
-	const currentIndex = matchedIndex >= 0 ? matchedIndex : 0;
+	const currentIndex = Math.max(matchedIndex, 0);
 	const current = links[currentIndex]?.lesson;
 	const totalLessons = links.length;
 	const completedLessons = links.filter((link) => completedIds.has(link.lesson.documentId)).length;
@@ -152,7 +152,7 @@ export default function CourseDetailScreen() {
 				<View className="gap-6 p-4">
 					{!jwt ? (
 						<View className="rounded-xl border border-primary/30 bg-primary/10 p-4">
-							<Text className="text-primary text-sm">
+							<Text className="text-sm text-primary">
 								<Text className="font-bold">Not:</Text> İlerlemenizi kaydetmek için{' '}
 								<Text className="text-primary underline" onPress={() => router.push(loginHref)}>
 									giriş yapın
@@ -164,7 +164,7 @@ export default function CourseDetailScreen() {
 
 					{current ? (
 						<Reveal key={current.documentId} delay={40}>
-							<View className="overflow-hidden rounded-3xl border border-border bg-card shadow-black/5 shadow-sm">
+							<View className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-black/5">
 								<YouTubePlayer
 									key={current.documentId}
 									videoURL={current.videoURL}
@@ -173,7 +173,7 @@ export default function CourseDetailScreen() {
 								/>
 								<View className="gap-4 p-4">
 									<View>
-										<Text className="font-display text-foreground text-lg tracking-tight">
+										<Text className="font-display text-lg tracking-tight text-foreground">
 											{current.title}
 										</Text>
 										<Text className="mt-1 text-muted-foreground">{current.description}</Text>
@@ -185,7 +185,7 @@ export default function CourseDetailScreen() {
 										<Link href={`/deneme-sinavlari/${exam.slug}`} asChild>
 											<Pressable className="flex-row items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 p-3 active:bg-primary/20">
 												<Target size={16} color={colors.primary} />
-												<Text className="flex-1 font-medium text-primary text-sm">
+												<Text className="flex-1 text-sm font-medium text-primary">
 													Bu konunun mini denemesini çöz: {exam.baslik}
 												</Text>
 											</Pressable>
@@ -199,7 +199,7 @@ export default function CourseDetailScreen() {
 											className="flex-row items-center gap-2 py-1 active:opacity-70"
 										>
 											<Paperclip size={16} color={colors.primary} />
-											<Text className="flex-1 text-primary text-sm underline">
+											<Text className="flex-1 text-sm text-primary underline">
 												{attachment.name}
 											</Text>
 										</Pressable>
@@ -214,7 +214,7 @@ export default function CourseDetailScreen() {
 												currentIndex === 0 && 'opacity-40',
 											)}
 										>
-											<Text className="font-semibold text-foreground text-sm">Önceki</Text>
+											<Text className="text-sm font-semibold text-foreground">Önceki</Text>
 										</Pressable>
 										<Pressable
 											disabled={currentIndex >= totalLessons - 1}
@@ -224,7 +224,7 @@ export default function CourseDetailScreen() {
 												currentIndex >= totalLessons - 1 && 'opacity-40',
 											)}
 										>
-											<Text className="font-semibold text-foreground text-sm">Sonraki</Text>
+											<Text className="text-sm font-semibold text-foreground">Sonraki</Text>
 										</Pressable>
 
 										{!jwt ? (
@@ -232,12 +232,12 @@ export default function CourseDetailScreen() {
 												onPress={() => router.push(loginHref)}
 												className="rounded-xl border border-input bg-card px-5 py-2.5 active:bg-muted"
 											>
-												<Text className="font-semibold text-foreground text-sm">Giriş Yap</Text>
+												<Text className="text-sm font-semibold text-foreground">Giriş Yap</Text>
 											</Pressable>
 										) : isCurrentComplete ? (
 											<View className="flex-row items-center gap-2 rounded-xl bg-success/10 px-5 py-2.5">
 												<CheckCircle size={16} color={colors.success} />
-												<Text className="font-semibold text-sm text-success">Tamamlandı</Text>
+												<Text className="text-sm font-semibold text-success">Tamamlandı</Text>
 											</View>
 										) : (
 											<Pressable
@@ -246,7 +246,7 @@ export default function CourseDetailScreen() {
 												className="flex-row items-center gap-2 rounded-full bg-primary px-5 py-2.5 active:bg-primary/90 disabled:opacity-50"
 											>
 												<Circle size={16} color={colors.primaryForeground} />
-												<Text className="font-semibold text-primary-foreground text-sm">
+												<Text className="text-sm font-semibold text-primary-foreground">
 													{completingId ? 'Kaydediliyor...' : 'Tamamlandı İşaretle'}
 												</Text>
 											</Pressable>
@@ -258,7 +258,7 @@ export default function CourseDetailScreen() {
 												className="flex-row items-center gap-2 rounded-xl border border-input bg-secondary px-5 py-2.5 active:bg-primary/10"
 											>
 												<Target size={16} color={colors.secondaryForeground} />
-												<Text className="font-semibold text-secondary-foreground text-sm">
+												<Text className="text-sm font-semibold text-secondary-foreground">
 													Quiz Çöz
 												</Text>
 											</Pressable>
@@ -271,17 +271,17 @@ export default function CourseDetailScreen() {
 
 					{progressError ? (
 						<View className="rounded-xl bg-destructive/10 p-3">
-							<Text className="text-destructive text-sm">
+							<Text className="text-sm text-destructive">
 								İlerleme kaydedilemedi. Bağlantını kontrol edip tekrar dene.
 							</Text>
 						</View>
 					) : null}
 
 					<Reveal delay={100}>
-						<View className="rounded-3xl border border-border bg-card p-4 shadow-black/5 shadow-sm">
+						<View className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5">
 							<View className="mb-3 flex-row items-center gap-2">
 								<BookOpen size={20} color={colors.foreground} />
-								<Text className="font-bold text-foreground text-lg">Bu Kurs Hakkında</Text>
+								<Text className="text-lg font-bold text-foreground">Bu Kurs Hakkında</Text>
 							</View>
 							<Text className="mb-2 font-semibold text-foreground">Kurs Açıklaması</Text>
 							<Text className="mb-4 text-muted-foreground">{course.description}</Text>
@@ -305,16 +305,16 @@ export default function CourseDetailScreen() {
 					</Reveal>
 
 					<Reveal delay={160}>
-						<View className="rounded-3xl border border-border bg-card p-4 shadow-black/5 shadow-sm">
+						<View className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5">
 							<View className="flex-row items-center justify-between">
-								<Text className="font-bold text-foreground text-lg">Kurs Dersleri</Text>
+								<Text className="text-lg font-bold text-foreground">Kurs Dersleri</Text>
 								<View className="rounded-full bg-muted px-2.5 py-1">
-									<Text className="font-semibold text-muted-foreground text-xs">
+									<Text className="text-xs font-semibold text-muted-foreground">
 										{completedLessons}/{totalLessons}
 									</Text>
 								</View>
 							</View>
-							<Text className="mt-1 mb-3 text-muted-foreground text-sm">
+							<Text className="mt-1 mb-3 text-sm text-muted-foreground">
 								Kurstaki ilerlemenizi takip edin
 							</Text>
 							<View className="gap-2">
@@ -343,18 +343,18 @@ export default function CourseDetailScreen() {
 											<View className="flex-1">
 												<View className="flex-row items-center gap-2">
 													<Text
-														className="flex-1 font-medium text-foreground text-sm"
+														className="flex-1 text-sm font-medium text-foreground"
 														numberOfLines={1}
 													>
 														{index + 1}. {lesson.title}
 													</Text>
 													{lesson.quiz ? (
 														<View className="rounded-full border border-input px-2 py-0.5">
-															<Text className="text-muted-foreground text-xs">Quiz</Text>
+															<Text className="text-xs text-muted-foreground">Quiz</Text>
 														</View>
 													) : null}
 												</View>
-												<Text className="mt-1 text-muted-foreground text-xs" numberOfLines={2}>
+												<Text className="mt-1 text-xs text-muted-foreground" numberOfLines={2}>
 													{lesson.description}
 												</Text>
 											</View>
@@ -384,7 +384,7 @@ function InfoRow({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
 	return (
 		<View className="flex-row items-center gap-2">
 			<Icon size={16} color={colors.mutedForeground} />
-			<Text className="flex-1 text-muted-foreground text-sm">{text}</Text>
+			<Text className="flex-1 text-sm text-muted-foreground">{text}</Text>
 		</View>
 	);
 }

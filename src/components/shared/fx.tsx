@@ -83,7 +83,7 @@ export function Eyebrow({
 			<View className="h-px w-4 bg-linear-to-r from-electric to-accent" />
 			<Text
 				className={cn(
-					'font-mono text-[11px] uppercase tracking-[0.9px]',
+					'font-mono text-[11px] tracking-[0.9px] uppercase',
 					tone === 'lime' && 'text-lime',
 					tone === 'console' && 'text-lilac',
 					tone === 'muted' && 'text-muted-foreground',

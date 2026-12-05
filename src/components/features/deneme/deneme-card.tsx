@@ -23,11 +23,11 @@ export function DenemeCard({ deneme, onPress }: { deneme: DenemeSummary; onPress
 					{deneme.ders ? <Badge label={deneme.ders.title} tone="outline" /> : null}
 				</View>
 
-				<Text className="font-display text-[17px] text-foreground leading-snug tracking-tight">
+				<Text className="font-display text-[17px] leading-snug tracking-tight text-foreground">
 					{deneme.baslik}
 				</Text>
 				{deneme.aciklama ? (
-					<Text className="mt-2 text-muted-foreground text-sm" numberOfLines={2}>
+					<Text className="mt-2 text-sm text-muted-foreground" numberOfLines={2}>
 						{deneme.aciklama}
 					</Text>
 				) : null}
@@ -35,26 +35,26 @@ export function DenemeCard({ deneme, onPress }: { deneme: DenemeSummary; onPress
 				<View className="mt-4 flex-row flex-wrap items-center gap-3">
 					<View className="flex-row items-center gap-1">
 						<FileQuestion size={14} color={colors.mutedForeground} />
-						<Text className="text-muted-foreground text-xs">{deneme.soruSayisi} soru</Text>
+						<Text className="text-xs text-muted-foreground">{deneme.soruSayisi} soru</Text>
 					</View>
 					<View className="flex-row items-center gap-1">
 						<Clock size={14} color={colors.mutedForeground} />
-						<Text className="text-muted-foreground text-xs">{deneme.sureDakika} dk</Text>
+						<Text className="text-xs text-muted-foreground">{deneme.sureDakika} dk</Text>
 					</View>
 					{deneme.cozenSayisi !== null ? (
 						<View className="flex-row items-center gap-1">
 							<Users size={14} color={colors.mutedForeground} />
-							<Text className="text-muted-foreground text-xs">
+							<Text className="text-xs text-muted-foreground">
 								{formatNumberTR(deneme.cozenSayisi)} öğrenci çözdü
 							</Text>
 						</View>
 					) : null}
 				</View>
 
-				<View className="mt-5 flex-row items-center justify-between border-border border-t pt-4">
-					<Text className="font-semibold text-foreground text-sm">Ücretsiz çöz</Text>
+				<View className="mt-5 flex-row items-center justify-between border-t border-border pt-4">
+					<Text className="text-sm font-semibold text-foreground">Ücretsiz çöz</Text>
 					<View className="flex-row items-center gap-1.5 rounded-full bg-primary px-3.5 py-2">
-						<Text className="font-semibold text-primary-foreground text-xs">Başla</Text>
+						<Text className="text-xs font-semibold text-primary-foreground">Başla</Text>
 						<ArrowRight size={14} color={colors.primaryForeground} />
 					</View>
 				</View>
@@ -75,7 +75,7 @@ function Badge({ label, tone = 'slate' }: { label: string; tone?: 'slate' | 'blu
 		>
 			<Text
 				className={cn(
-					'font-semibold text-[11px]',
+					'text-[11px] font-semibold',
 					tone === 'blue' ? 'text-electric' : 'text-muted-foreground',
 				)}
 			>

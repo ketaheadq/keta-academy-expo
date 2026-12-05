@@ -104,7 +104,7 @@ export default function CoursesScreen() {
 			ListHeaderComponent={
 				<Reveal>
 					<View className="mb-2 gap-3">
-						<Text className="font-display text-foreground text-xl tracking-tight">Dersler</Text>
+						<Text className="font-display text-xl tracking-tight text-foreground">Dersler</Text>
 						<View className="flex-row items-center gap-2">
 							<View className="flex-1 flex-row items-center rounded-xl border border-input bg-card px-3">
 								<TextInput
@@ -114,7 +114,7 @@ export default function CoursesScreen() {
 									placeholderTextColor={colors.mutedForeground}
 									selectionColor={colors.primary}
 									accessibilityLabel="Ders ara"
-									className="h-11 flex-1 text-foreground text-sm"
+									className="h-11 flex-1 text-sm text-foreground"
 								/>
 							</View>
 							<Pressable
@@ -197,7 +197,7 @@ function FilterRow({
 }) {
 	return (
 		<View className="gap-2">
-			<Text className="font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+			<Text className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
 				{label}
 			</Text>
 			<ScrollView
@@ -221,7 +221,7 @@ function FilterRow({
 					>
 						<Text
 							className={cn(
-								'font-medium text-xs',
+								'text-xs font-medium',
 								option === value ? 'text-primary-foreground' : 'text-foreground',
 							)}
 						>

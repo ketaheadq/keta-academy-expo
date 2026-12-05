@@ -23,14 +23,14 @@ export function VideoCard({ video, onPress }: { video: StrapiVideo; onPress: () 
 					/>
 					<View className="absolute top-2 left-2 flex-row items-center gap-1 rounded-full bg-black/60 px-2.5 py-1">
 						<Calendar size={11} color="#ffffff" />
-						<Text className="font-medium text-white text-xs">
+						<Text className="text-xs font-medium text-white">
 							{formatDateTR(video.publishedAt)}
 						</Text>
 					</View>
 					{video.isPopular ? (
 						<View className="absolute top-2 right-2 flex-row items-center gap-1 rounded-full bg-primary px-2.5 py-1">
 							<Star size={11} color={colors.primaryForeground} />
-							<Text className="font-medium text-primary-foreground text-xs">Popüler</Text>
+							<Text className="text-xs font-medium text-primary-foreground">Popüler</Text>
 						</View>
 					) : null}
 				</View>
@@ -40,17 +40,17 @@ export function VideoCard({ video, onPress }: { video: StrapiVideo; onPress: () 
 				</View>
 			)}
 			<View className="p-4">
-				<Text className="font-bold text-base text-card-foreground" numberOfLines={2}>
+				<Text className="text-base font-bold text-card-foreground" numberOfLines={2}>
 					{video.title}
 				</Text>
 				{video.page ? (
-					<Text className="mt-1 text-muted-foreground text-xs">
+					<Text className="mt-1 text-xs text-muted-foreground">
 						<Text className="font-semibold">Sayfa:</Text> {video.page.title}
 					</Text>
 				) : null}
 				<View className="mt-3 flex-row items-center justify-center gap-2 rounded-full bg-primary py-3">
 					<Play size={16} color={colors.primaryForeground} />
-					<Text className="font-bold text-primary-foreground text-sm">Videoyu İzle</Text>
+					<Text className="text-sm font-bold text-primary-foreground">Videoyu İzle</Text>
 				</View>
 			</View>
 		</Pressable>

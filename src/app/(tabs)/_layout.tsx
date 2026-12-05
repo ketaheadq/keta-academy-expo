@@ -74,8 +74,8 @@ function TabItem({
 			<Text
 				className={
 					focused
-						? 'mt-1 font-bold text-[10px] text-primary'
-						: 'mt-1 font-medium text-[10px] text-muted-foreground'
+						? 'mt-1 text-[10px] font-bold text-primary'
+						: 'mt-1 text-[10px] font-medium text-muted-foreground'
 				}
 			>
 				{label}

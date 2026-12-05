@@ -24,17 +24,17 @@ export default function TermsOfServiceScreen() {
 	} else if (error && !data) {
 		body = (
 			<View className="flex-1 items-center gap-3 px-8 py-20">
-				<Text className="text-center font-display text-foreground text-lg tracking-tight">
+				<Text className="text-center font-display text-lg tracking-tight text-foreground">
 					Yükleme Hatası
 				</Text>
-				<Text className="text-center text-muted-foreground text-sm">
+				<Text className="text-center text-sm text-muted-foreground">
 					Hizmet şartları yüklenirken bir hata oluştu.
 				</Text>
 				<Pressable
 					onPress={reload}
 					className="mt-2 rounded-full bg-primary px-6 py-3 active:bg-primary/90"
 				>
-					<Text className="font-bold text-primary-foreground text-sm">Tekrar Dene</Text>
+					<Text className="text-sm font-bold text-primary-foreground">Tekrar Dene</Text>
 				</Pressable>
 			</View>
 		);
@@ -44,30 +44,30 @@ export default function TermsOfServiceScreen() {
 				<View className="rounded-3xl border border-border bg-card p-5">
 					<View className="mb-3 flex-row items-center gap-2">
 						<FileText size={20} color={colors.primary} />
-						<Text className="font-display text-card-foreground text-lg tracking-tight">
+						<Text className="font-display text-lg tracking-tight text-card-foreground">
 							Hizmet Şartları
 						</Text>
 					</View>
-					<Text className="mb-4 text-muted-foreground text-xs">
+					<Text className="mb-4 text-xs text-muted-foreground">
 						Son güncelleme: {formatDateTR(data?.updatedAt)}
 					</Text>
 					{paragraphs.length > 0 ? (
 						paragraphs.map((paragraph, index) => (
 							<Text
 								key={`paragraph-${index}`}
-								className="mb-3 text-base text-card-foreground leading-6"
+								className="mb-3 text-base leading-6 text-card-foreground"
 							>
 								{paragraph}
 							</Text>
 						))
 					) : (
-						<Text className="text-muted-foreground text-sm">
+						<Text className="text-sm text-muted-foreground">
 							Hizmet şartları içeriği bulunamadı.
 						</Text>
 					)}
 				</View>
 
-				<Text className="mt-6 text-center text-muted-foreground text-sm">
+				<Text className="mt-6 text-center text-sm text-muted-foreground">
 					Sorularınız için{' '}
 					<Text
 						className="text-primary underline"
@@ -79,7 +79,7 @@ export default function TermsOfServiceScreen() {
 				</Text>
 
 				<Link href="/kayit-ol" className="mt-6 items-center active:opacity-70">
-					<Text className="font-bold text-primary text-sm">Kayıt Sayfasına Dön</Text>
+					<Text className="text-sm font-bold text-primary">Kayıt Sayfasına Dön</Text>
 				</Link>
 			</ScrollView>
 		);

@@ -87,10 +87,10 @@ export default function StoredOnDeviceScreen() {
 			<Stack.Screen options={{ title: 'Cihazda Saklananlar' }} />
 			<ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
 				<Reveal>
-					<Text className="font-display text-2xl text-foreground tracking-tight">
+					<Text className="font-display text-2xl tracking-tight text-foreground">
 						Cihazında neler saklanıyor?
 					</Text>
-					<Text className="mt-2 text-base text-muted-foreground leading-6">
+					<Text className="mt-2 text-base leading-6 text-muted-foreground">
 						{analyticsAvailable
 							? 'Uygulama reklam aracı kullanmaz; kullanım istatistiğini yalnızca izin verirsen ölçer. Uygulamanın çalışması için gerekenler cihazının şifreli deposunda tutulur; her birinin ne kadar kaldığı altında yazıyor.'
 							: 'Uygulama reklam ya da analitik aracı kullanmaz. Aşağıdakiler yalnızca uygulamanın çalışması için cihazının şifreli deposunda tutulur; her birinin ne kadar kaldığı altında yazıyor.'}
@@ -136,7 +136,7 @@ export default function StoredOnDeviceScreen() {
 				</Reveal>
 
 				<Reveal delay={240}>
-					<Text className="mt-6 text-center text-muted-foreground text-sm leading-6">
+					<Text className="mt-6 text-center text-sm leading-6 text-muted-foreground">
 						Kişisel verilerin nasıl işlendiği{' '}
 						<Text
 							className="text-primary underline"
@@ -178,22 +178,22 @@ function Bolum({
 		<View className="mt-6 rounded-3xl border border-border bg-card p-5">
 			<View className="flex-row items-center gap-2">
 				<Icon size={18} color={colors.primary} />
-				<Text className="flex-1 font-display text-base text-card-foreground tracking-tight">
+				<Text className="flex-1 font-display text-base tracking-tight text-card-foreground">
 					{baslik}
 				</Text>
 				{kontrol}
 			</View>
-			<Text className="mt-2 text-muted-foreground text-sm leading-5">{aciklama}</Text>
+			<Text className="mt-2 text-sm leading-5 text-muted-foreground">{aciklama}</Text>
 			<View className="mt-4 gap-2.5">
 				{kayitlar.map((kayit) => (
 					<View key={kayit.ad} className="rounded-2xl border border-border bg-background px-4 py-3">
-						<Text className="font-mono text-card-foreground text-xs" selectable>
+						<Text className="font-mono text-xs text-card-foreground" selectable>
 							{kayit.ad}
 						</Text>
-						<Text className="mt-1 text-muted-foreground text-sm leading-5">{kayit.amac}</Text>
+						<Text className="mt-1 text-sm leading-5 text-muted-foreground">{kayit.amac}</Text>
 						<View className="mt-2 flex-row flex-wrap gap-x-4 gap-y-1">
-							<Text className="text-muted-foreground text-xs">Süre: {kayit.sure}</Text>
-							<Text className="text-muted-foreground text-xs">Sağlayıcı: {kayit.saglayici}</Text>
+							<Text className="text-xs text-muted-foreground">Süre: {kayit.sure}</Text>
+							<Text className="text-xs text-muted-foreground">Sağlayıcı: {kayit.saglayici}</Text>
 						</View>
 					</View>
 				))}

@@ -48,17 +48,17 @@ export default function SignInScreen() {
 				{isAuthenticated ? (
 					<View className="flex-1 items-center gap-4 py-16">
 						<BrandMark size={64} />
-						<Text className="text-center font-display text-foreground text-xl tracking-tight">
+						<Text className="text-center font-display text-xl tracking-tight text-foreground">
 							{user?.name ?? 'KetaLearn'}
 						</Text>
 						{user?.email ? (
-							<Text className="text-center text-muted-foreground text-sm">{user.email}</Text>
+							<Text className="text-center text-sm text-muted-foreground">{user.email}</Text>
 						) : null}
 						<Pressable
 							onPress={() => void signOut()}
 							className="mt-4 rounded-full border border-input bg-card px-8 py-3 active:bg-muted"
 						>
-							<Text className="font-bold text-secondary-foreground text-sm">Çıkış Yap</Text>
+							<Text className="text-sm font-bold text-secondary-foreground">Çıkış Yap</Text>
 						</Pressable>
 					</View>
 				) : (
@@ -67,7 +67,7 @@ export default function SignInScreen() {
 							<View className="mb-5">
 								<BrandMark size={72} />
 							</View>
-							<Text className="font-display text-2xl text-foreground tracking-tight">
+							<Text className="font-display text-2xl tracking-tight text-foreground">
 								Tekrar Hoşgeldiniz!
 							</Text>
 							<Text className="mt-2 text-center text-muted-foreground">
@@ -76,16 +76,16 @@ export default function SignInScreen() {
 						</View>
 
 						<View className="rounded-3xl border border-border bg-card p-5">
-							<Text className="text-center font-display text-foreground text-lg tracking-tight">
+							<Text className="text-center font-display text-lg tracking-tight text-foreground">
 								KetaLearn'e Giriş
 							</Text>
-							<Text className="mt-1 mb-5 text-center text-muted-foreground text-sm">
+							<Text className="mt-1 mb-5 text-center text-sm text-muted-foreground">
 								Kurslarınıza erişin, ilerlemenizi takip edin ve öğrenmeye devam edin
 							</Text>
 
 							{error ? (
 								<View className="mb-4 rounded-xl border border-destructive/30 bg-destructive/10 p-3">
-									<Text className="text-destructive text-sm">{error}</Text>
+									<Text className="text-sm text-destructive">{error}</Text>
 								</View>
 							) : null}
 
@@ -102,12 +102,12 @@ export default function SignInScreen() {
 								{isLoading ? (
 									<>
 										<ActivityIndicator size="small" color={colors.primaryForeground} />
-										<Text className="font-bold text-primary-foreground text-sm">
+										<Text className="text-sm font-bold text-primary-foreground">
 											Giriş yapılıyor...
 										</Text>
 									</>
 								) : (
-									<Text className="font-bold text-primary-foreground text-sm">
+									<Text className="text-sm font-bold text-primary-foreground">
 										Google ile Devam Et
 									</Text>
 								)}
@@ -115,33 +115,33 @@ export default function SignInScreen() {
 
 							<View className="my-5 flex-row items-center gap-2">
 								<View className="h-px flex-1 bg-border" />
-								<Text className="text-muted-foreground text-sm">Neden Google Girişi?</Text>
+								<Text className="text-sm text-muted-foreground">Neden Google Girişi?</Text>
 								<View className="h-px flex-1 bg-border" />
 							</View>
 
 							<View className="gap-3">
 								<View className="flex-row items-center gap-3">
 									<Shield size={16} color={colors.primary} />
-									<Text className="flex-1 text-muted-foreground text-sm">
+									<Text className="flex-1 text-sm text-muted-foreground">
 										Güvenli ve şifrelenmiş kimlik doğrulama
 									</Text>
 								</View>
 								<View className="flex-row items-center gap-3">
 									<Users size={16} color={colors.primary} />
-									<Text className="flex-1 text-muted-foreground text-sm">
+									<Text className="flex-1 text-sm text-muted-foreground">
 										Şifre hatırlamadan hızlı erişim
 									</Text>
 								</View>
 								<View className="flex-row items-center gap-3">
 									<BookOpen size={16} color={colors.primary} />
-									<Text className="flex-1 text-muted-foreground text-sm">
+									<Text className="flex-1 text-sm text-muted-foreground">
 										İlerlemenizi tüm cihazlarda senkronize edin
 									</Text>
 								</View>
 							</View>
 
-							<View className="mt-5 border-border border-t pt-4">
-								<Text className="text-center text-muted-foreground text-sm">
+							<View className="mt-5 border-t border-border pt-4">
+								<Text className="text-center text-sm text-muted-foreground">
 									Hesabınız yok mu?{' '}
 									<Link href={withAppReturn('/kayit-ol', returnTo)}>
 										<Text className="font-medium text-primary">Buradan kayıt olun</Text>

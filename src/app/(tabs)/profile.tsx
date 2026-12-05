@@ -72,11 +72,11 @@ export default function ProfileScreen() {
 					<View className="mb-4 size-24 items-center justify-center rounded-[28px] bg-violet">
 						<User size={44} color="#ffffff" />
 					</View>
-					<Text className="text-center font-display-bold text-bone text-xl tracking-tight">
+					<Text className="text-center font-display-bold text-xl tracking-tight text-bone">
 						{user?.name ?? 'Hoş Geldiniz'}
 					</Text>
 					{user?.email ? (
-						<Text className="mt-1 text-center text-bone/55 text-sm">{user.email}</Text>
+						<Text className="mt-1 text-center text-sm text-bone/55">{user.email}</Text>
 					) : null}
 
 					{user ? (
@@ -90,7 +90,7 @@ export default function ProfileScreen() {
 					) : (
 						<View className="mt-6 w-full items-center gap-3">
 							{error ? (
-								<Text accessibilityRole="alert" className="text-center text-destructive text-sm">
+								<Text accessibilityRole="alert" className="text-center text-sm text-destructive">
 									{error}
 								</Text>
 							) : null}
@@ -118,13 +118,13 @@ export default function ProfileScreen() {
 									onPress={() => router.push('/giris')}
 									className="rounded-xl border border-bone/15 bg-bone/5 px-5 py-2.5 active:bg-bone/10"
 								>
-									<Text className="font-bold text-bone text-sm">Giriş yap</Text>
+									<Text className="text-sm font-bold text-bone">Giriş yap</Text>
 								</Pressable>
 								<Pressable
 									onPress={() => router.push('/kayit-ol')}
 									className="rounded-xl border border-bone/15 bg-bone/5 px-5 py-2.5 active:bg-bone/10"
 								>
-									<Text className="font-bold text-bone text-sm">Üye ol</Text>
+									<Text className="text-sm font-bold text-bone">Üye ol</Text>
 								</Pressable>
 							</View>
 						</View>
@@ -135,8 +135,8 @@ export default function ProfileScreen() {
 			<Reveal delay={80}>
 				<View className="mx-4 mt-6 gap-3 rounded-3xl border border-border bg-card p-4">
 					<View>
-						<Text className="font-display text-base text-foreground tracking-tight">Görünüm</Text>
-						<Text className="mt-1 text-muted-foreground text-sm">
+						<Text className="font-display text-base tracking-tight text-foreground">Görünüm</Text>
+						<Text className="mt-1 text-sm text-muted-foreground">
 							Gözünüze en rahat gelen temayı seçin.
 						</Text>
 					</View>
@@ -164,7 +164,7 @@ export default function ProfileScreen() {
 									<Icon size={19} color={selected ? colors.primary : colors.mutedForeground} />
 									<Text
 										className={cn(
-											'font-semibold text-xs',
+											'text-xs font-semibold',
 											selected ? 'text-primary' : 'text-muted-foreground',
 										)}
 									>
@@ -184,7 +184,7 @@ export default function ProfileScreen() {
 
 			<View className="mt-8 mb-4 flex-row items-center justify-center gap-2">
 				<BrandMark size={28} />
-				<Text className="text-muted-foreground text-xs">Keta Akademi v1.0.0</Text>
+				<Text className="text-xs text-muted-foreground">Keta Akademi v1.0.0</Text>
 			</View>
 		</ScrollView>
 	);
@@ -232,7 +232,7 @@ function ProfileItem({
 	return (
 		<Pressable
 			onPress={onPress}
-			className={cn('flex-row items-center p-4 active:bg-muted', !last && 'border-border border-b')}
+			className={cn('flex-row items-center p-4 active:bg-muted', !last && 'border-b border-border')}
 		>
 			<View className="mr-3">{icon}</View>
 			<Text className="flex-1 font-medium text-foreground">{label}</Text>

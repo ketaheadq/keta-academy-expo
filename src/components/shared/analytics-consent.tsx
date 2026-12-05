@@ -41,18 +41,18 @@ export function AnalyticsConsentPrompt() {
 					<ChartColumn size={20} color={colors.primary} />
 				</View>
 				<View className="flex-1">
-					<Text className="font-semibold text-[11px] text-primary uppercase tracking-widest">
+					<Text className="text-[11px] font-semibold tracking-widest text-primary uppercase">
 						Kullanım istatistiği
 					</Text>
 					<Text
 						accessibilityRole="header"
-						className="font-display text-base text-card-foreground tracking-tight"
+						className="font-display text-base tracking-tight text-card-foreground"
 					>
 						Uygulamayı geliştirmemize yardım eder misin?
 					</Text>
 				</View>
 			</View>
-			<Text className="mt-3 text-muted-foreground text-sm leading-5">
+			<Text className="mt-3 text-sm leading-5 text-muted-foreground">
 				Hangi ekranların ve denemelerin kullanıldığını Google Analytics (Firebase) ile saymak
 				istiyoruz. Veriler Google'ın yurt dışındaki sunucularına gider, reklam için kullanılmaz.
 				İzin vermesen de uygulama aynı çalışır.{' '}
@@ -68,13 +68,13 @@ export function AnalyticsConsentPrompt() {
 					onPress={() => void choose(false)}
 					className="flex-1 items-center rounded-full border border-input bg-background py-3 active:bg-muted"
 				>
-					<Text className="font-bold text-foreground text-sm">İzin verme</Text>
+					<Text className="text-sm font-bold text-foreground">İzin verme</Text>
 				</Pressable>
 				<Pressable
 					onPress={() => void choose(true)}
 					className="flex-1 items-center rounded-full border border-input bg-background py-3 active:bg-muted"
 				>
-					<Text className="font-bold text-foreground text-sm">İzin ver</Text>
+					<Text className="text-sm font-bold text-foreground">İzin ver</Text>
 				</Pressable>
 			</View>
 		</Animated.View>

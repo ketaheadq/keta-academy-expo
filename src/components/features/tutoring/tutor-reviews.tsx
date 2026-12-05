@@ -47,7 +47,7 @@ function StarInput({ value, onChange }: { value: number; onChange: (value: numbe
 					</Pressable>
 				))}
 			</View>
-			<Text className="text-muted-foreground text-sm">{RATING_LABELS[value]}</Text>
+			<Text className="text-sm text-muted-foreground">{RATING_LABELS[value]}</Text>
 		</View>
 	);
 }
@@ -127,27 +127,27 @@ export function TutorReviews({
 		<View className="rounded-3xl border border-border bg-card p-5">
 			<View className="mb-5 flex-row flex-wrap items-end justify-between gap-3">
 				<View>
-					<Text className="font-display text-foreground text-lg tracking-tight">
+					<Text className="font-display text-lg tracking-tight text-foreground">
 						Öğrenci Değerlendirmeleri
 					</Text>
 					{summary.count > 0 ? (
 						<View className="mt-2 flex-row flex-wrap items-center gap-2">
-							<Text className="font-display text-foreground text-xl tracking-tight">
+							<Text className="font-display text-xl tracking-tight text-foreground">
 								{formatNumberTR(summary.average)}
 							</Text>
 							<RatingStars rating={summary.average} size={20} />
-							<Text className="text-muted-foreground text-sm">({summary.count} değerlendirme)</Text>
+							<Text className="text-sm text-muted-foreground">({summary.count} değerlendirme)</Text>
 						</View>
 					) : (
-						<Text className="mt-1 text-muted-foreground text-sm">Henüz değerlendirme yok.</Text>
+						<Text className="mt-1 text-sm text-muted-foreground">Henüz değerlendirme yok.</Text>
 					)}
 				</View>
 				{summary.satisfaction !== null ? (
 					<View className="items-center rounded-full bg-primary/10 px-4 py-2">
-						<Text className="font-display text-lg text-primary tracking-tight">
+						<Text className="font-display text-lg tracking-tight text-primary">
 							%{summary.satisfaction}
 						</Text>
-						<Text className="text-muted-foreground text-xs">Memnuniyet</Text>
+						<Text className="text-xs text-muted-foreground">Memnuniyet</Text>
 					</View>
 				) : null}
 			</View>
@@ -157,16 +157,16 @@ export function TutorReviews({
 					<ActivityIndicator size="small" color={colors.primary} />
 				) : myReview.error ? (
 					<View className="mb-6 gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4">
-						<Text className="text-destructive text-sm">
+						<Text className="text-sm text-destructive">
 							Değerlendirmeniz yüklenemedi. Mevcut değerlendirmenizi silmemek için formu kapattık.
 						</Text>
 						<Pressable onPress={myReview.reload} className="self-start active:opacity-70">
-							<Text className="font-semibold text-destructive text-sm">Tekrar dene</Text>
+							<Text className="text-sm font-semibold text-destructive">Tekrar dene</Text>
 						</Pressable>
 					</View>
 				) : (
 					<View className="mb-6 rounded-xl border border-border bg-muted p-4">
-						<Text className="mb-3 font-semibold text-foreground text-sm">
+						<Text className="mb-3 text-sm font-semibold text-foreground">
 							{hasReview
 								? 'Değerlendirmenizi güncelleyin'
 								: `${tutor.name} hakkında ne düşünüyorsunuz?`}
@@ -189,7 +189,7 @@ export function TutorReviews({
 							multiline
 							placeholder="Deneyiminizi diğer öğrenci ve velilerle paylaşın (isteğe bağlı)"
 							placeholderTextColor={colors.mutedForeground}
-							className="mt-3 rounded-lg border border-input bg-card p-3 text-foreground text-sm"
+							className="mt-3 rounded-lg border border-input bg-card p-3 text-sm text-foreground"
 							style={{ minHeight: 80, textAlignVertical: 'top' }}
 						/>
 						<View className="mt-3 flex-row flex-wrap items-center gap-3">
@@ -204,7 +204,7 @@ export function TutorReviews({
 										'opacity-50',
 								)}
 							>
-								<Text className="font-bold text-primary-foreground text-sm">
+								<Text className="text-sm font-bold text-primary-foreground">
 									{status === 'saving' ? 'Kaydediliyor...' : hasReview ? 'Güncelle' : 'Gönder'}
 								</Text>
 							</Pressable>
@@ -214,7 +214,7 @@ export function TutorReviews({
 									disabled={status === 'saving'}
 									className="rounded-xl px-4 py-3 active:bg-muted"
 								>
-									<Text className="font-medium text-muted-foreground text-sm">
+									<Text className="text-sm font-medium text-muted-foreground">
 										Değerlendirmemi sil
 									</Text>
 								</Pressable>
@@ -226,7 +226,7 @@ export function TutorReviews({
 							</Text>
 						) : null}
 						{status === 'error' ? (
-							<Text className="mt-3 text-destructive text-sm">
+							<Text className="mt-3 text-sm text-destructive">
 								Bir sorun oluştu, lütfen tekrar deneyin.
 							</Text>
 						) : null}
@@ -234,7 +234,7 @@ export function TutorReviews({
 				)
 			) : (
 				<View className="mb-6 rounded-xl border border-border bg-muted p-4">
-					<Text className="text-muted-foreground text-sm">
+					<Text className="text-sm text-muted-foreground">
 						Değerlendirme yapmak için{' '}
 						<Link href={withAppReturn('/giris', returnPath)}>
 							<Text className="font-medium text-primary underline">giriş yapın</Text>
@@ -253,10 +253,10 @@ export function TutorReviews({
 			) : null}
 
 			{publicReviews.error ? (
-				<View className="gap-2 border-border border-t py-4">
-					<Text className="text-destructive text-sm">Değerlendirmeler yüklenemedi.</Text>
+				<View className="gap-2 border-t border-border py-4">
+					<Text className="text-sm text-destructive">Değerlendirmeler yüklenemedi.</Text>
 					<Pressable onPress={publicReviews.reload} className="self-start active:opacity-70">
-						<Text className="font-semibold text-primary text-sm">Tekrar dene</Text>
+						<Text className="text-sm font-semibold text-primary">Tekrar dene</Text>
 					</Pressable>
 				</View>
 			) : null}
@@ -264,15 +264,15 @@ export function TutorReviews({
 			{reviews.map((review, index) => (
 				<View
 					key={`${review.author}-${review.updatedAt}-${index}`}
-					className="border-border border-t py-4"
+					className="border-t border-border py-4"
 				>
 					<View className="mb-1 flex-row flex-wrap items-center gap-2">
 						<RatingStars rating={review.rating} />
-						<Text className="font-medium text-foreground text-sm">{review.author}</Text>
-						<Text className="text-muted-foreground text-xs">{formatDateTR(review.updatedAt)}</Text>
+						<Text className="text-sm font-medium text-foreground">{review.author}</Text>
+						<Text className="text-xs text-muted-foreground">{formatDateTR(review.updatedAt)}</Text>
 					</View>
 					{review.comment ? (
-						<Text className="text-muted-foreground text-sm">{review.comment}</Text>
+						<Text className="text-sm text-muted-foreground">{review.comment}</Text>
 					) : null}
 				</View>
 			))}

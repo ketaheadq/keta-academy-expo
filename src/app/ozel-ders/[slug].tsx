@@ -22,8 +22,8 @@ import { formatNumberTR } from '@/lib/utils';
 function StatTile({ value, label }: { value: string; label: string }) {
 	return (
 		<View className="flex-1 items-center rounded-full bg-primary/10 px-1 py-3">
-			<Text className="font-bold text-lg text-primary">{value}</Text>
-			<Text className="text-center text-muted-foreground text-xs">{label}</Text>
+			<Text className="text-lg font-bold text-primary">{value}</Text>
+			<Text className="text-center text-xs text-muted-foreground">{label}</Text>
 		</View>
 	);
 }
@@ -79,7 +79,7 @@ export default function TutorProfileScreen() {
 							</View>
 						)}
 						<View className="min-w-0 flex-1">
-							<Text className="font-display text-foreground text-xl tracking-tight">
+							<Text className="font-display text-xl tracking-tight text-foreground">
 								{tutor.name}
 							</Text>
 							<Text className="mt-1 font-medium text-primary">{tutor.title}</Text>
@@ -90,13 +90,13 @@ export default function TutorProfileScreen() {
 						{summary.count > 0 ? (
 							<>
 								<RatingStars rating={summary.average} size={18} />
-								<Text className="font-semibold text-foreground text-sm">
+								<Text className="text-sm font-semibold text-foreground">
 									{formatNumberTR(summary.average)}
 								</Text>
-								<Text className="text-muted-foreground text-sm">{summary.count} değerlendirme</Text>
+								<Text className="text-sm text-muted-foreground">{summary.count} değerlendirme</Text>
 							</>
 						) : (
-							<Text className="text-muted-foreground text-sm">Henüz değerlendirme yok</Text>
+							<Text className="text-sm text-muted-foreground">Henüz değerlendirme yok</Text>
 						)}
 					</View>
 
@@ -104,7 +104,7 @@ export default function TutorProfileScreen() {
 						<View className="mt-3 flex-row flex-wrap gap-2">
 							{tutor.subjects.map((subject) => (
 								<View key={subject.slug} className="rounded-full bg-primary/10 px-3 py-1">
-									<Text className="font-medium text-primary text-sm">{subject.title}</Text>
+									<Text className="text-sm font-medium text-primary">{subject.title}</Text>
 								</View>
 							))}
 						</View>
@@ -123,13 +123,13 @@ export default function TutorProfileScreen() {
 				<View className="rounded-3xl border border-border bg-card p-5">
 					<View className="mb-4 flex-row items-center gap-2">
 						<BookOpen size={20} color={colors.foreground} />
-						<Text className="font-display text-foreground text-lg tracking-tight">Hakkında</Text>
+						<Text className="font-display text-lg tracking-tight text-foreground">Hakkında</Text>
 					</View>
 					{expertise.length > 0 ? (
 						<View className="mb-4 flex-row flex-wrap gap-2">
 							{expertise.map((item) => (
 								<View key={item} className="rounded-full border border-border bg-card px-3 py-1">
-									<Text className="text-muted-foreground text-sm">{item}</Text>
+									<Text className="text-sm text-muted-foreground">{item}</Text>
 								</View>
 							))}
 						</View>
@@ -140,18 +140,18 @@ export default function TutorProfileScreen() {
 				<TutorReviews tutor={tutor} returnPath={`/ozel-ders/${encodeURIComponent(slug)}`} />
 
 				<View className="rounded-3xl border border-border bg-card p-5">
-					<Text className="font-display text-2xl text-foreground tracking-tight">
+					<Text className="font-display text-2xl tracking-tight text-foreground">
 						₺{tutor.price}
-						<Text className="font-normal text-base text-muted-foreground">/saat</Text>
+						<Text className="text-base font-normal text-muted-foreground">/saat</Text>
 					</Text>
-					<Text className="mt-2 text-muted-foreground text-sm leading-relaxed">
+					<Text className="mt-2 text-sm leading-relaxed text-muted-foreground">
 						Ücretsiz deneme dersi ve seviye tespiti için {tutor.name} ile doğrudan iletişime geçin.
 					</Text>
 					<View className="mt-4">
 						{tutor.phone || contactPhone ? (
 							<TutorContactButtons tutor={tutor} fallbackPhone={contactPhone} />
 						) : (
-							<Text className="text-muted-foreground text-sm">
+							<Text className="text-sm text-muted-foreground">
 								İletişim bilgisi yakında eklenecek.
 							</Text>
 						)}

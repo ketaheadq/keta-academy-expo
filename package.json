@@ -59,7 +59,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",
-    "@biomejs/biome": "2.3.15",
+    "@biomejs/biome": "2.6.10",
     "@types/node": "^26.6.6",
     "@types/react": "~19.1.10",
     "babel-preset-expo": "~54.0.10",

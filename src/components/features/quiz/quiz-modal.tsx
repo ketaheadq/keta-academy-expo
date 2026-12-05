@@ -131,15 +131,15 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProp
 			onRequestClose={onClose}
 		>
 			<View className="flex-1 bg-background">
-				<View className="gap-3 border-border border-b bg-card px-5 pt-3 pb-4">
+				<View className="gap-3 border-b border-border bg-card px-5 pt-3 pb-4">
 					<View className="flex-row items-start gap-3">
 						<View className="flex-1 gap-1">
 							<View className="flex-row items-center gap-2">
 								<Target size={20} color={colors.primary} />
-								<Text className="flex-1 font-bold text-foreground text-lg">{quiz.title}</Text>
+								<Text className="flex-1 text-lg font-bold text-foreground">{quiz.title}</Text>
 							</View>
 							{quiz.description ? (
-								<Text className="text-muted-foreground text-sm">{quiz.description}</Text>
+								<Text className="text-sm text-muted-foreground">{quiz.description}</Text>
 							) : null}
 						</View>
 						<Pressable
@@ -174,7 +174,7 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProp
 									<View />
 								)}
 								<View className="rounded-full border border-input px-2.5 py-1">
-									<Text className="font-semibold text-muted-foreground text-xs">
+									<Text className="text-xs font-semibold text-muted-foreground">
 										{currentIndex + 1} / {totalQuestions}
 									</Text>
 								</View>
@@ -200,7 +200,7 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProp
 							<View className="gap-4">
 								<View className="flex-row gap-3">
 									<View className="h-7 w-7 items-center justify-center rounded-lg bg-primary">
-										<Text className="font-bold text-primary-foreground text-sm">
+										<Text className="text-sm font-bold text-primary-foreground">
 											{currentIndex + 1}
 										</Text>
 									</View>
@@ -227,25 +227,25 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProp
 						</Reveal>
 
 						<View className="flex-row items-center gap-2">
-							<Text className="text-muted-foreground text-sm">Puan: 1</Text>
+							<Text className="text-sm text-muted-foreground">Puan: 1</Text>
 							{answers[question.id] !== undefined ? (
 								<View className="flex-row items-center gap-1 rounded-full bg-success/10 px-2.5 py-1">
 									<CheckCircle size={12} color={colors.success} />
-									<Text className="font-semibold text-success text-xs">Cevaplanmış</Text>
+									<Text className="text-xs font-semibold text-success">Cevaplanmış</Text>
 								</View>
 							) : null}
 						</View>
 
 						{submitError ? (
 							<View className="gap-2">
-								<Text className="text-destructive text-sm">{submitError}</Text>
+								<Text className="text-sm text-destructive">{submitError}</Text>
 								{remainingSeconds !== 0 || allAnswered ? (
 									<Pressable
 										onPress={() => void handleSubmit(true)}
 										disabled={isSubmitting}
 										className="self-start rounded-full border border-input bg-card px-4 py-2 active:bg-muted"
 									>
-										<Text className="font-semibold text-foreground text-sm">
+										<Text className="text-sm font-semibold text-foreground">
 											Gönderimi tekrar dene
 										</Text>
 									</Pressable>
@@ -274,7 +274,7 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProp
 									)}
 								>
 									<ArrowLeft size={16} color={colors.mutedForeground} />
-									<Text className="font-semibold text-foreground text-sm">Önceki</Text>
+									<Text className="text-sm font-semibold text-foreground">Önceki</Text>
 								</Pressable>
 								{currentIndex === totalQuestions - 1 ? (
 									<Pressable
@@ -287,7 +287,7 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProp
 										)}
 									>
 										<Trophy size={16} color={colors.primaryForeground} />
-										<Text className="font-semibold text-primary-foreground text-sm">
+										<Text className="text-sm font-semibold text-primary-foreground">
 											{isSubmitting ? 'Gönderiliyor...' : 'Quizi Gönder'}
 										</Text>
 									</Pressable>
@@ -299,7 +299,7 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProp
 										accessibilityLabel="Sonraki soru"
 										className="flex-row items-center gap-2 rounded-full bg-primary px-5 py-3 active:bg-primary/90 disabled:opacity-40"
 									>
-										<Text className="font-semibold text-primary-foreground text-sm">Sonraki</Text>
+										<Text className="text-sm font-semibold text-primary-foreground">Sonraki</Text>
 										<ArrowRight size={16} color={colors.primaryForeground} />
 									</Pressable>
 								)}
@@ -406,7 +406,7 @@ function ResultScreen({
 							<XCircle size={32} color={colors.destructive} />
 						)}
 					</View>
-					<Text className="text-center font-display text-foreground text-xl tracking-tight">
+					<Text className="text-center font-display text-xl tracking-tight text-foreground">
 						{result.passed ? 'Tebrikler!' : 'Tekrar Deneyin!'}
 					</Text>
 					<Text className="text-center text-muted-foreground">
@@ -441,7 +441,7 @@ function ResultScreen({
 
 			<Reveal delay={220}>
 				<View className="gap-3">
-					<Text className="font-bold text-foreground text-lg">Soru İncelemesi</Text>
+					<Text className="text-lg font-bold text-foreground">Soru İncelemesi</Text>
 					{result.attempts.map((attempt, index) => (
 						<Reveal key={attempt.questionId} delay={Math.min(index * 45, 270)} distance={10}>
 							<AttemptRow attempt={attempt} questions={questions} />
@@ -458,14 +458,14 @@ function ResultScreen({
 						className="flex-row items-center gap-2 rounded-full bg-primary px-5 py-3 active:bg-primary/90"
 					>
 						<RotateCcw size={16} color={colors.primaryForeground} />
-						<Text className="font-semibold text-primary-foreground text-sm">Tekrar Dene</Text>
+						<Text className="text-sm font-semibold text-primary-foreground">Tekrar Dene</Text>
 					</Pressable>
 					<Pressable
 						onPress={onClose}
 						accessibilityRole="button"
 						className="rounded-xl border border-input bg-card px-5 py-3 active:bg-muted"
 					>
-						<Text className="font-semibold text-foreground text-sm">Quizi Kapat</Text>
+						<Text className="text-sm font-semibold text-foreground">Quizi Kapat</Text>
 					</Pressable>
 				</View>
 			</Reveal>
@@ -509,7 +509,7 @@ function StatTile({
 					>
 						{value}
 					</Text>
-					<Text className="text-muted-foreground text-sm">{label}</Text>
+					<Text className="text-sm text-muted-foreground">{label}</Text>
 				</View>
 			</Reveal>
 		</View>
@@ -529,7 +529,7 @@ function AttemptRow({
 	return (
 		<View
 			className={cn(
-				'rounded-xl border border-border border-l-4 bg-card p-4',
+				'rounded-xl border border-l-4 border-border bg-card p-4',
 				attempt.isCorrect ? 'border-l-success' : 'border-l-destructive',
 			)}
 		>
@@ -548,7 +548,7 @@ function AttemptRow({
 							<RichText blocks={question.text} />
 						</View>
 					) : null}
-					<Text className="text-muted-foreground text-sm">
+					<Text className="text-sm text-muted-foreground">
 						Cevabınız:{' '}
 						<Text
 							className={cn(
@@ -560,14 +560,14 @@ function AttemptRow({
 						</Text>
 					</Text>
 					{!attempt.isCorrect ? (
-						<Text className="text-muted-foreground text-sm">
+						<Text className="text-sm text-muted-foreground">
 							Doğru cevap:{' '}
 							<Text className="font-semibold text-primary">{attempt.correctAnswer}</Text>
 						</Text>
 					) : null}
 					{attempt.explanation?.length ? (
 						<View className="mt-2 rounded-lg bg-muted p-3">
-							<Text className="font-bold text-primary text-sm">Açıklama:</Text>
+							<Text className="text-sm font-bold text-primary">Açıklama:</Text>
 							<RichText blocks={attempt.explanation} />
 						</View>
 					) : null}

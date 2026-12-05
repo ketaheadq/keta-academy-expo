@@ -86,7 +86,7 @@ export default function ContactScreen() {
 								className="flex-row items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5"
 							>
 								<chip.icon size={14} color={colors.primary} />
-								<Text className="font-medium text-foreground text-sm">{chip.label}</Text>
+								<Text className="text-sm font-medium text-foreground">{chip.label}</Text>
 							</View>
 						))}
 					</View>
@@ -96,11 +96,11 @@ export default function ContactScreen() {
 					<View className="rounded-3xl border border-border bg-card p-5">
 						<View className="mb-1 flex-row items-center gap-2">
 							<MessageCircle size={22} color={colors.primary} />
-							<Text className="font-display text-foreground text-lg tracking-tight">
+							<Text className="font-display text-lg tracking-tight text-foreground">
 								İletişim Bilgileri
 							</Text>
 						</View>
-						<Text className="mb-5 text-muted-foreground text-sm">
+						<Text className="mb-5 text-sm text-muted-foreground">
 							Bize ulaşmak için aşağıdaki bilgileri kullanabilirsiniz
 						</Text>
 
@@ -117,7 +117,7 @@ export default function ContactScreen() {
 									>
 										<Text className="font-medium text-primary">{contact.phone}</Text>
 									</Pressable>
-									<Text className="mt-1 text-muted-foreground text-sm">
+									<Text className="mt-1 text-sm text-muted-foreground">
 										Pazartesi - Cuma: 09:00 - 18:00
 									</Text>
 								</View>
@@ -135,7 +135,7 @@ export default function ContactScreen() {
 									>
 										<Text className="font-medium text-primary">{contact.email}</Text>
 									</Pressable>
-									<Text className="mt-1 text-muted-foreground text-sm">
+									<Text className="mt-1 text-sm text-muted-foreground">
 										24 saat içinde yanıt veriyoruz
 									</Text>
 								</View>
@@ -148,7 +148,7 @@ export default function ContactScreen() {
 								<View className="flex-1">
 									<Text className="font-semibold text-foreground">Adres</Text>
 									<Text className="font-medium text-primary">{contact.address}</Text>
-									<Text className="mt-1 text-muted-foreground text-sm">
+									<Text className="mt-1 text-sm text-muted-foreground">
 										Ofis ziyaretleri randevu ile
 									</Text>
 								</View>
@@ -157,10 +157,10 @@ export default function ContactScreen() {
 					</View>
 
 					<View className="mt-6 rounded-3xl border border-border bg-card p-5">
-						<Text className="text-center font-display text-foreground text-lg tracking-tight">
+						<Text className="text-center font-display text-lg tracking-tight text-foreground">
 							Sıkça Sorulan Sorular
 						</Text>
-						<Text className="mt-1 mb-4 text-center text-muted-foreground text-sm">
+						<Text className="mt-1 mb-4 text-center text-sm text-muted-foreground">
 							En çok merak edilen sorular ve yanıtları
 						</Text>
 						<View className="gap-2">
@@ -179,7 +179,7 @@ export default function ContactScreen() {
 											onPress={() => setOpenIndex(open ? -1 : index)}
 											className="flex-row items-center justify-between gap-3 p-4 active:bg-muted"
 										>
-											<Text className="flex-1 font-semibold text-foreground text-sm">
+											<Text className="flex-1 text-sm font-semibold text-foreground">
 												{item.question}
 											</Text>
 											{open ? (
@@ -189,8 +189,8 @@ export default function ContactScreen() {
 											)}
 										</Pressable>
 										{open ? (
-											<View className="border-border border-t px-4 py-3">
-												<Text className="text-muted-foreground text-sm leading-relaxed">
+											<View className="border-t border-border px-4 py-3">
+												<Text className="text-sm leading-relaxed text-muted-foreground">
 													{item.answer}
 												</Text>
 											</View>

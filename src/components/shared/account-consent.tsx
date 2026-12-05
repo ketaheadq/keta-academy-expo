@@ -79,7 +79,7 @@ export function AccountConsentFields({
 		return (
 			<View className="mb-4 flex-row items-start gap-2">
 				<Check size={14} color={colors.primary} style={{ marginTop: 2 }} />
-				<Text className="flex-1 text-muted-foreground text-xs leading-5">
+				<Text className="flex-1 text-xs leading-5 text-muted-foreground">
 					Bu cihazda Hizmet Şartları'nı kabul ettin ve aydınlatma metnini okudun (sürüm{' '}
 					{HESAP_METNI_SURUMU}).
 				</Text>
@@ -95,7 +95,7 @@ export function AccountConsentFields({
 				showError ? 'border-destructive/60 bg-destructive/5' : 'border-border bg-background',
 			)}
 		>
-			{note ? <Text className="text-muted-foreground text-xs leading-5">{note}</Text> : null}
+			{note ? <Text className="text-xs leading-5 text-muted-foreground">{note}</Text> : null}
 			<Pressable
 				accessibilityRole="checkbox"
 				accessibilityLabel="Hizmet Şartları'nı okudum ve kabul ediyorum"
@@ -105,7 +105,7 @@ export function AccountConsentFields({
 				className="flex-row items-start gap-2.5"
 			>
 				<CheckBox checked={consent.sartlar} invalid={showError && !consent.sartlar} />
-				<Text className="flex-1 text-foreground text-sm leading-5">
+				<Text className="flex-1 text-sm leading-5 text-foreground">
 					<Text className="text-primary underline" onPress={() => router.push('/hizmet-sartlari')}>
 						Hizmet Şartları
 					</Text>
@@ -121,7 +121,7 @@ export function AccountConsentFields({
 				className="flex-row items-start gap-2.5"
 			>
 				<CheckBox checked={consent.aydinlatma} invalid={showError && !consent.aydinlatma} />
-				<Text className="flex-1 text-foreground text-sm leading-5">
+				<Text className="flex-1 text-sm leading-5 text-foreground">
 					Kişisel verilerimin nasıl işlendiğini anlatan{' '}
 					<Text
 						className="text-primary underline"
@@ -133,7 +133,7 @@ export function AccountConsentFields({
 				</Text>
 			</Pressable>
 			{showError ? (
-				<Text accessibilityRole="alert" className="font-medium text-destructive text-xs">
+				<Text accessibilityRole="alert" className="text-xs font-medium text-destructive">
 					Devam etmek için iki kutuyu da işaretle.
 				</Text>
 			) : null}

@@ -142,7 +142,7 @@ function SlideCard({
 			) : null}
 			{slide.link ? (
 				<View className="mt-5 flex-row items-center gap-2">
-					<Text className={cn('font-semibold text-[15px]', tone.link)}>
+					<Text className={cn('text-[15px] font-semibold', tone.link)}>
 						{slide.butonYazisi || 'İncele'}
 					</Text>
 					<ArrowRight size={16} color={linkColor} />
@@ -178,10 +178,10 @@ function HomeHero({ slides }: { slides: Slide[] }) {
 	return (
 		<View className="mb-10">
 			<View className="items-center px-5">
-				<Text className="text-center font-display-bold text-[32px] text-foreground leading-[36px] tracking-tight">
+				<Text className="text-center font-display-bold text-[32px] leading-[36px] tracking-tight text-foreground">
 					Bugün ne yapmak istersin?
 				</Text>
-				<Text className="mt-3 text-center text-base text-muted-foreground leading-relaxed">
+				<Text className="mt-3 text-center text-base leading-relaxed text-muted-foreground">
 					5–12. sınıf için ücretsiz dersler ve denemeler. Kayıt gerekmez.
 				</Text>
 				<View
@@ -328,7 +328,7 @@ export default function HomeScreen() {
 						onAction={() => router.push('/courses')}
 					/>
 					{coursesFailed ? (
-						<Text className="text-destructive text-sm">
+						<Text className="text-sm text-destructive">
 							Dersler şu anda yüklenemiyor. Lütfen biraz sonra tekrar dene.
 						</Text>
 					) : courses.length ? (
@@ -344,7 +344,7 @@ export default function HomeScreen() {
 							))}
 						</View>
 					) : (
-						<Text className="text-muted-foreground text-sm">Henüz yayımlanmış ders yok.</Text>
+						<Text className="text-sm text-muted-foreground">Henüz yayımlanmış ders yok.</Text>
 					)}
 				</View>
 
@@ -366,7 +366,7 @@ export default function HomeScreen() {
 										className="size-2.5 rounded-full"
 										style={{ backgroundColor: subjectColor(subject) }}
 									/>
-									<Text className="font-semibold text-foreground text-sm">{subject.title}</Text>
+									<Text className="text-sm font-semibold text-foreground">{subject.title}</Text>
 								</Pressable>
 							))}
 						</View>
@@ -382,11 +382,11 @@ export default function HomeScreen() {
 							<View className="size-11 items-center justify-center rounded-xl bg-secondary">
 								<GraduationCap size={22} color={colors.primary} />
 							</View>
-							<Text className="font-display text-base text-foreground tracking-tight">
+							<Text className="font-display text-base tracking-tight text-foreground">
 								Çağlar Hoca kimdir?
 							</Text>
 						</View>
-						<Text className="text-muted-foreground leading-relaxed">
+						<Text className="leading-relaxed text-muted-foreground">
 							ODTÜ Fizik mezunu Çağlar Hoca, ortaokul ve lise öğrencilerine LGS, TYT, AYT ve okul
 							sınavları için matematik dersi veriyor. Konuları ezberletmeden, "neden" ve "nasıl"
 							sorularıyla anlatıyor; her öğrenciyle seviyesine ve hedefine göre ilerliyor.
@@ -395,7 +395,7 @@ export default function HomeScreen() {
 							onPress={() => router.push('/ozel-ders')}
 							className="self-start rounded-xl bg-primary px-5 py-3 active:opacity-90"
 						>
-							<Text className="font-bold text-primary-foreground text-sm">Özel ders bilgisi</Text>
+							<Text className="text-sm font-bold text-primary-foreground">Özel ders bilgisi</Text>
 						</Pressable>
 					</View>
 				</View>
@@ -405,32 +405,32 @@ export default function HomeScreen() {
 						<Console contentClassName="gap-5 p-6">
 							<View className="flex-row items-center gap-2 self-start rounded-full border border-bone/10 bg-bone/5 px-3 py-1.5">
 								<SignalDot size={6} />
-								<Text className="font-semibold text-[11px] text-lilac uppercase tracking-[0.9px]">
+								<Text className="text-[11px] font-semibold tracking-[0.9px] text-lilac uppercase">
 									Sonuçlar, tahmin değil
 								</Text>
 							</View>
-							<Text className="font-display-bold text-[26px] text-bone leading-[30px] tracking-tight">
+							<Text className="font-display-bold text-[26px] leading-[30px] tracking-tight text-bone">
 								Çocuğunuz nerede eksik, birlikte görün.
 							</Text>
-							<Text className="text-base text-bone/65 leading-relaxed">
+							<Text className="text-base leading-relaxed text-bone/65">
 								Ücretsiz deneme çözüldükten sonra konu bazlı analiz hazırlanır. Yanlış sorular,
 								izlenmesi gereken dersler ve sıradaki adım tek bir raporda buluşur.
 							</Text>
 
 							<View className="gap-4 rounded-2xl border border-bone/10 bg-bone/5 p-4">
-								<View className="border-bone/10 border-b pb-3">
-									<Text className="font-semibold text-[10px] text-bone/45 uppercase tracking-[0.9px]">
+								<View className="border-b border-bone/10 pb-3">
+									<Text className="text-[10px] font-semibold tracking-[0.9px] text-bone/45 uppercase">
 										Örnek rapor · Konu analizi
 									</Text>
-									<Text className="mt-1 font-display text-base text-bone tracking-tight">
+									<Text className="mt-1 font-display text-base tracking-tight text-bone">
 										Konu bazlı başarı
 									</Text>
 								</View>
 								{SAMPLE_TOPICS.map((topic) => (
 									<View key={topic.label} className="gap-1.5">
 										<View className="flex-row justify-between">
-											<Text className="font-medium text-bone/85 text-sm">{topic.label}</Text>
-											<Text className="font-semibold text-bone/60 text-xs">%{topic.value}</Text>
+											<Text className="text-sm font-medium text-bone/85">{topic.label}</Text>
+											<Text className="text-xs font-semibold text-bone/60">%{topic.value}</Text>
 										</View>
 										<AnimatedProgress
 											progress={topic.value}
@@ -442,10 +442,10 @@ export default function HomeScreen() {
 									</View>
 								))}
 								<View className="rounded-xl border border-bone/10 bg-bone/5 p-3">
-									<Text className="mb-1 font-semibold text-[10px] text-lilac uppercase tracking-[0.9px]">
+									<Text className="mb-1 text-[10px] font-semibold tracking-[0.9px] text-lilac uppercase">
 										Öğretmen notu
 									</Text>
-									<Text className="text-bone/75 text-sm leading-relaxed">
+									<Text className="text-sm leading-relaxed text-bone/75">
 										“Önce kareköklü ifadelere odaklanalım. Ardından sadeleştirme videosunu birlikte
 										izleyelim.”
 									</Text>
@@ -457,21 +457,21 @@ export default function HomeScreen() {
 									onPress={() => router.push('/deneme-sinavlari')}
 									className="flex-row items-center justify-center rounded-xl bg-violet py-3.5 active:opacity-90"
 								>
-									<Text className="font-bold text-sm text-white">Ücretsiz deneme çöz</Text>
+									<Text className="text-sm font-bold text-white">Ücretsiz deneme çöz</Text>
 								</Pressable>
 								<Pressable
 									onPress={() => router.push('/ozel-ders')}
 									className="flex-row items-center justify-center gap-2 rounded-xl border border-bone/15 bg-bone/5 py-3.5 active:bg-bone/10"
 								>
 									<MessageCircle size={16} color={BRAND.bone} />
-									<Text className="font-bold text-bone text-sm">Birlikte değerlendirelim</Text>
+									<Text className="text-sm font-bold text-bone">Birlikte değerlendirelim</Text>
 								</Pressable>
 								<Pressable
 									onPress={() => openExternalUrl(`${SITE_ORIGIN}/ornek-deneme-raporu.pdf`)}
 									className="flex-row items-center justify-center gap-2 py-1 active:opacity-70"
 								>
 									<FileText size={15} color={BRAND.lilac} />
-									<Text className="font-semibold text-lilac text-sm">
+									<Text className="text-sm font-semibold text-lilac">
 										Örnek PDF raporu inceleyin
 									</Text>
 								</Pressable>
@@ -483,10 +483,10 @@ export default function HomeScreen() {
 				<View className="mt-8 px-5">
 					<View className="gap-5 rounded-3xl bg-primary p-7">
 						<View className="gap-2">
-							<Text className="font-display-bold text-[24px] text-primary-foreground leading-[29px] tracking-tight">
+							<Text className="font-display-bold text-[24px] leading-[29px] tracking-tight text-primary-foreground">
 								Bugün bir deneme çöz, eksiğini gör.
 							</Text>
-							<Text className="text-base text-primary-foreground/90 leading-relaxed">
+							<Text className="text-base leading-relaxed text-primary-foreground/90">
 								Ücretsiz, kayıt gerekmez. Bitirince netin ve konu raporun hazır.
 							</Text>
 						</View>
@@ -494,7 +494,7 @@ export default function HomeScreen() {
 							onPress={() => router.push('/deneme-sinavlari')}
 							className="h-14 flex-row items-center gap-2.5 self-start rounded-2xl bg-accent px-6 active:opacity-90"
 						>
-							<Text className="font-semibold text-accent-foreground text-base">Denemeye başla</Text>
+							<Text className="text-base font-semibold text-accent-foreground">Denemeye başla</Text>
 							<ArrowRight size={18} color={BRAND.ink} />
 						</Pressable>
 					</View>

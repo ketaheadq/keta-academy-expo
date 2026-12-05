@@ -139,7 +139,7 @@ function Block({ block, index }: { block: StrapiBlock; index: number }) {
 							<Text className="text-base text-muted-foreground">
 								{ordered ? `${itemIndex + 1}.` : '•'}
 							</Text>
-							<Text className="flex-1 text-base text-muted-foreground leading-6">
+							<Text className="flex-1 text-base leading-6 text-muted-foreground">
 								{renderInline(
 									item.children as InlineChild[] | undefined,
 									`${key}-${itemIndex}`,
@@ -154,8 +154,8 @@ function Block({ block, index }: { block: StrapiBlock; index: number }) {
 
 		case 'quote':
 			return (
-				<View className="mb-4 border-primary border-l-4 bg-muted py-2 pl-4">
-					<Text className="text-base text-muted-foreground italic leading-6">
+				<View className="mb-4 border-l-4 border-primary bg-muted py-2 pl-4">
+					<Text className="text-base leading-6 text-muted-foreground italic">
 						{renderInline(children, key, colors)}
 					</Text>
 				</View>
@@ -164,7 +164,7 @@ function Block({ block, index }: { block: StrapiBlock; index: number }) {
 		case 'code':
 			return (
 				<View className="mb-4 rounded-2xl border border-bone/10 bg-hero p-4">
-					<Text className="text-hero-foreground text-sm" style={{ fontFamily: CODE_FONT }}>
+					<Text className="text-sm text-hero-foreground" style={{ fontFamily: CODE_FONT }}>
 						{renderInline(children, key, colors)}
 					</Text>
 				</View>
@@ -190,7 +190,7 @@ function Block({ block, index }: { block: StrapiBlock; index: number }) {
 						style={{ width: '100%', height: 200, borderRadius: 12 }}
 					/>
 					{image?.caption ? (
-						<Text className="mt-2 text-center text-muted-foreground text-sm italic">
+						<Text className="mt-2 text-center text-sm text-muted-foreground italic">
 							{image.caption}
 						</Text>
 					) : null}
@@ -200,7 +200,7 @@ function Block({ block, index }: { block: StrapiBlock; index: number }) {
 
 		default:
 			return (
-				<Text className="mb-4 text-base text-muted-foreground leading-6">
+				<Text className="mb-4 text-base leading-6 text-muted-foreground">
 					{renderInline(children, key, colors)}
 				</Text>
 			);

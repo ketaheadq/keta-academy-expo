@@ -14,7 +14,7 @@ export default function NotFoundScreen() {
 				<View className="size-20 items-center justify-center rounded-full bg-muted">
 					<FileQuestion size={38} color={colors.mutedForeground} />
 				</View>
-				<Text className="font-display text-foreground text-xl tracking-tight">
+				<Text className="font-display text-xl tracking-tight text-foreground">
 					Sayfa Bulunamadı
 				</Text>
 				<Text className="text-center text-muted-foreground">
@@ -26,13 +26,13 @@ export default function NotFoundScreen() {
 						href="/"
 						className="items-center rounded-full bg-primary px-6 py-3 active:bg-primary/90"
 					>
-						<Text className="font-bold text-primary-foreground text-sm">Ana Sayfaya Git</Text>
+						<Text className="text-sm font-bold text-primary-foreground">Ana Sayfaya Git</Text>
 					</Link>
 					<Pressable
 						onPress={() => router.back()}
 						className="items-center rounded-full border border-input bg-card px-6 py-3 active:bg-muted"
 					>
-						<Text className="font-bold text-secondary-foreground text-sm">Geri Git</Text>
+						<Text className="text-sm font-bold text-secondary-foreground">Geri Git</Text>
 					</Pressable>
 				</View>
 			</View>

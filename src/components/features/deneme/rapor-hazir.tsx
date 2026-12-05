@@ -48,7 +48,7 @@ export function RaporHazir({ raporKey, denemeBaslik }: { raporKey: string; denem
 		return (
 			<View className="mt-3 flex-row items-center gap-2">
 				<ActivityIndicator size="small" color={colors.primary} />
-				<Text className="flex-1 text-foreground text-sm">
+				<Text className="flex-1 text-sm text-foreground">
 					Raporun hazırlanıyor, genellikle bir dakikadan kısa sürer…
 				</Text>
 			</View>
@@ -61,7 +61,7 @@ export function RaporHazir({ raporKey, denemeBaslik }: { raporKey: string; denem
 	return (
 		<View className="mt-3 gap-3">
 			{timedOut && !ready ? (
-				<Text className="text-muted-foreground text-sm">
+				<Text className="text-sm text-muted-foreground">
 					Hazırlanması biraz uzun sürüyor. Linki birkaç dakika sonra açabilirsin.
 				</Text>
 			) : null}
@@ -73,7 +73,7 @@ export function RaporHazir({ raporKey, denemeBaslik }: { raporKey: string; denem
 				className="flex-row items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 active:bg-primary/90"
 			>
 				<FileText size={18} color={colors.primaryForeground} />
-				<Text className="font-bold text-primary-foreground text-sm">PDF raporunu aç</Text>
+				<Text className="text-sm font-bold text-primary-foreground">PDF raporunu aç</Text>
 			</Pressable>
 			<Pressable
 				onPress={() => {
@@ -83,16 +83,16 @@ export function RaporHazir({ raporKey, denemeBaslik }: { raporKey: string; denem
 				className="flex-row items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3.5 active:opacity-80"
 			>
 				<MessageCircle size={18} color="#171a15" />
-				<Text className="font-bold text-ink text-sm">WhatsApp'ta paylaş</Text>
+				<Text className="text-sm font-bold text-ink">WhatsApp'ta paylaş</Text>
 			</Pressable>
 			<Link
 				href={`/rapor/${encodeURIComponent(raporKey)}/veli`}
 				className="flex-row items-center justify-center gap-2 rounded-xl border border-input bg-card px-6 py-3.5 active:bg-muted"
 			>
 				<Users size={18} color={colors.foreground} />
-				<Text className="font-bold text-foreground text-sm">Raporu velinle paylaş</Text>
+				<Text className="text-sm font-bold text-foreground">Raporu velinle paylaş</Text>
 			</Link>
-			<Text className="text-muted-foreground text-sm">
+			<Text className="text-sm text-muted-foreground">
 				Linki kaydetmek için kendine ya da veline WhatsApp'tan gönderebilirsin.
 			</Text>
 		</View>

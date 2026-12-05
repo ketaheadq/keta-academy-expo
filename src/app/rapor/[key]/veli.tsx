@@ -56,11 +56,11 @@ export default function VeliPage() {
 			<Stack.Screen options={{ title: 'Raporu velinle paylaş' }} />
 			<ScrollView className="flex-1" contentContainerStyle={{ padding: 16, gap: 20 }}>
 				<View>
-					<Text className="font-medium text-primary text-sm">{rapor.denemeBaslik}</Text>
-					<Text className="mt-1 font-display text-foreground text-xl tracking-tight">
+					<Text className="text-sm font-medium text-primary">{rapor.denemeBaslik}</Text>
+					<Text className="mt-1 font-display text-xl tracking-tight text-foreground">
 						Raporu velinle paylaş
 					</Text>
-					<Text className="mt-2 text-base text-muted-foreground leading-relaxed">
+					<Text className="mt-2 text-base leading-relaxed text-muted-foreground">
 						Velinin numarasını yaz; Çağlar Hoca velini arayıp raporu 15 dakikada ücretsiz birlikte
 						değerlendirsin.
 					</Text>
@@ -89,7 +89,7 @@ export default function VeliPage() {
 						onPress={() => openExternalUrl(raporPdfUrl(key))}
 						className="items-center active:opacity-70"
 					>
-						<Text className="text-muted-foreground text-sm underline">Raporu tekrar aç (PDF)</Text>
+						<Text className="text-sm text-muted-foreground underline">Raporu tekrar aç (PDF)</Text>
 					</Pressable>
 				) : null}
 			</ScrollView>

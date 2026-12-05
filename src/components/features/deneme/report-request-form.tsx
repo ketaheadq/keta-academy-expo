@@ -86,7 +86,7 @@ export function ReportRequestForm({
 		return (
 			<View className="rounded-2xl border border-success/30 bg-success/10 p-5">
 				<CheckCircle2 size={32} color={colors.success} />
-				<Text className="mt-2 mb-2 font-display text-foreground text-lg tracking-tight">
+				<Text className="mt-2 mb-2 font-display text-lg tracking-tight text-foreground">
 					Analiz raporun
 				</Text>
 				<RaporHazir raporKey={raporKey} denemeBaslik={denemeBaslik} />
@@ -94,7 +94,7 @@ export function ReportRequestForm({
 					onPress={() => router.push('/courses')}
 					className="mt-4 self-start active:opacity-70"
 				>
-					<Text className="text-muted-foreground text-sm underline">Derslere göz at</Text>
+					<Text className="text-sm text-muted-foreground underline">Derslere göz at</Text>
 				</Pressable>
 			</View>
 		);
@@ -102,17 +102,17 @@ export function ReportRequestForm({
 
 	return (
 		<View className="rounded-3xl border border-border bg-card p-5 shadow-sm">
-			<Text className="font-display text-foreground text-lg tracking-tight">
+			<Text className="font-display text-lg tracking-tight text-foreground">
 				Raporunu hazırlayalım
 			</Text>
-			<Text className="mt-1 text-muted-foreground text-sm">
+			<Text className="mt-1 text-sm text-muted-foreground">
 				Rapor birkaç saniye içinde burada açılır. Numarayı, Çağlar Hoca sonucu sizinle
 				değerlendirebilsin diye istiyoruz. E-posta istemiyoruz.
 			</Text>
 
 			<View className="mt-4 gap-4">
 				<View>
-					<Text className="mb-1 font-medium text-foreground text-sm">
+					<Text className="mb-1 text-sm font-medium text-foreground">
 						Numara sahibinin adı soyadı
 					</Text>
 					<TextInput
@@ -124,7 +124,7 @@ export function ReportRequestForm({
 					/>
 				</View>
 				<View>
-					<Text className="mb-1 font-medium text-foreground text-sm">Cep telefonu</Text>
+					<Text className="mb-1 text-sm font-medium text-foreground">Cep telefonu</Text>
 					<TextInput
 						value={telefon}
 						onChangeText={setTelefon}
@@ -137,7 +137,7 @@ export function ReportRequestForm({
 					/>
 				</View>
 				<View>
-					<Text className="mb-1 font-medium text-foreground text-sm">Numara kime ait?</Text>
+					<Text className="mb-1 text-sm font-medium text-foreground">Numara kime ait?</Text>
 					<View
 						accessibilityRole="radiogroup"
 						accessibilityLabel="Numara kime ait?"
@@ -182,7 +182,7 @@ export function ReportRequestForm({
 					className="flex-row items-start gap-2.5"
 				>
 					<CheckBox checked={raporIzni} />
-					<Text className="flex-1 text-foreground text-sm leading-5">
+					<Text className="flex-1 text-sm leading-5 text-foreground">
 						Bilgilerimin rapor ve değerlendirme için işlenmesine ilişkin{' '}
 						<Text
 							className="text-primary underline"
@@ -203,13 +203,13 @@ export function ReportRequestForm({
 					className="flex-row items-start gap-2.5"
 				>
 					<CheckBox checked={aramaIzni} />
-					<Text className="flex-1 text-foreground text-sm leading-5">
+					<Text className="flex-1 text-sm leading-5 text-foreground">
 						Rapor hakkında bilgi verilmesi ve kampanyalar için bu numaradan aranmak ve mesaj almak
 						istiyorum.
 					</Text>
 				</Pressable>
 
-				{error ? <Text className="text-destructive text-sm">{error}</Text> : null}
+				{error ? <Text className="text-sm text-destructive">{error}</Text> : null}
 
 				<Pressable
 					onPress={() => void submit()}
@@ -221,7 +221,7 @@ export function ReportRequestForm({
 				>
 					<Text
 						className={cn(
-							'font-bold text-sm',
+							'text-sm font-bold',
 							sending ? 'text-muted-foreground' : 'text-primary-foreground',
 						)}
 					>

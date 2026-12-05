@@ -109,7 +109,7 @@ export function VeliForm({
 				className="flex-row items-start gap-2.5"
 			>
 				<CheckBox checked={raporIzni} />
-				<Text className="flex-1 text-foreground text-sm leading-5">
+				<Text className="flex-1 text-sm leading-5 text-foreground">
 					Bilgilerin rapor ve değerlendirme için işlenmesine ilişkin{' '}
 					<Text
 						className="text-primary underline"
@@ -130,13 +130,13 @@ export function VeliForm({
 				className="flex-row items-start gap-2.5"
 			>
 				<CheckBox checked={aramaIzni} />
-				<Text className="flex-1 text-foreground text-sm leading-5">
+				<Text className="flex-1 text-sm leading-5 text-foreground">
 					Rapor hakkında bilgi verilmesi ve kampanyalar için bu numaradan aranmak ve mesaj almak
 					istiyorum.
 				</Text>
 			</Pressable>
 
-			{error ? <Text className="text-destructive text-sm">{error}</Text> : null}
+			{error ? <Text className="text-sm text-destructive">{error}</Text> : null}
 
 			<Pressable
 				onPress={() => void submit()}
@@ -148,7 +148,7 @@ export function VeliForm({
 			>
 				<Text
 					className={cn(
-						'font-bold text-sm',
+						'text-sm font-bold',
 						sending ? 'text-muted-foreground' : 'text-primary-foreground',
 					)}
 				>

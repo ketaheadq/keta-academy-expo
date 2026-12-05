@@ -242,12 +242,12 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 	const heading = (
 		<Reveal delay={20} distance={10}>
 			<View className="px-4 pt-4">
-				<Text className="font-medium text-primary text-sm">{eyebrow}</Text>
-				<Text className="mt-1 font-display text-foreground text-xl tracking-tight">
+				<Text className="text-sm font-medium text-primary">{eyebrow}</Text>
+				<Text className="mt-1 font-display text-xl tracking-tight text-foreground">
 					{deneme.baslik}
 				</Text>
 				{deneme.aciklama ? (
-					<Text className="mt-2 text-base text-muted-foreground leading-relaxed">
+					<Text className="mt-2 text-base leading-relaxed text-muted-foreground">
 						{deneme.aciklama}
 					</Text>
 				) : null}
@@ -263,7 +263,7 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 					{heading}
 					<View className="gap-4 p-4">
 						<Reveal delay={70}>
-							<View className="rounded-3xl border border-border bg-card p-5 shadow-black/5 shadow-sm">
+							<View className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-black/5">
 								<View className="flex-row gap-3">
 									<Stat icon={FileQuestion} value={`${deneme.soruSayisi}`} label="soru" />
 									<Stat icon={Clock} value={`${deneme.sureDakika} dk`} label="süre" />
@@ -281,7 +281,7 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 										<View className="flex-row flex-wrap gap-2">
 											{deneme.konular.map((konu) => (
 												<View key={konu.slug} className="rounded-full bg-primary/10 px-3 py-1">
-													<Text className="text-primary text-sm">{konu.ad}</Text>
+													<Text className="text-sm text-primary">{konu.ad}</Text>
 												</View>
 											))}
 										</View>
@@ -291,11 +291,11 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 									onPress={start}
 									className="mt-6 items-center rounded-full bg-primary px-6 py-3.5 active:bg-primary/90"
 								>
-									<Text className="font-bold text-primary-foreground text-sm">
+									<Text className="text-sm font-bold text-primary-foreground">
 										Kayıt gerekmez, hemen başla
 									</Text>
 								</Pressable>
-								<Text className="mt-2 text-muted-foreground text-sm">
+								<Text className="mt-2 text-sm text-muted-foreground">
 									Süre başla dediğinde başlar. Bitirince netin hemen görünür.
 								</Text>
 							</View>
@@ -374,12 +374,12 @@ function RunningStage({
 			pointerEvents={submitting ? 'none' : 'auto'}
 		>
 			{heading}
-			<View className="flex-row items-center justify-between gap-3 border-border border-b bg-card px-4 py-3">
+			<View className="flex-row items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
 				<View className="flex-1 flex-row items-center gap-2">
-					<Text className="font-semibold text-foreground text-sm">
+					<Text className="text-sm font-semibold text-foreground">
 						Soru {current + 1}/{total}
 					</Text>
-					<Text className="text-muted-foreground text-sm">{answered} cevaplandı</Text>
+					<Text className="text-sm text-muted-foreground">{answered} cevaplandı</Text>
 				</View>
 				<ExamClock startedAt={startedAt} limitSeconds={limitSeconds} />
 			</View>
@@ -387,8 +387,8 @@ function RunningStage({
 			{question ? (
 				<View className="gap-4 p-4">
 					<Reveal key={current} delay={0} distance={10}>
-						<View className="rounded-3xl border border-border bg-card p-4 shadow-black/5 shadow-sm">
-							<Text className="font-semibold text-muted-foreground text-sm">
+						<View className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5">
+							<Text className="text-sm font-semibold text-muted-foreground">
 								{question.no}. soru
 							</Text>
 							<View className="mt-3">
@@ -426,7 +426,7 @@ function RunningStage({
 											>
 												<Text
 													className={cn(
-														'font-bold text-sm',
+														'text-sm font-bold',
 														selected ? 'text-primary-foreground' : 'text-foreground',
 													)}
 												>
@@ -434,7 +434,7 @@ function RunningStage({
 												</Text>
 											</View>
 											<View className="flex-1">
-												<Text className="text-base text-foreground leading-6">{secenek.metin}</Text>
+												<Text className="text-base leading-6 text-foreground">{secenek.metin}</Text>
 												{secenek.gorsel ? (
 													<MediaImage media={secenek.gorsel} className="mt-2" />
 												) : null}
@@ -443,7 +443,7 @@ function RunningStage({
 									);
 								})}
 							</View>
-							<Text className="mt-2 text-muted-foreground text-xs">
+							<Text className="mt-2 text-xs text-muted-foreground">
 								Seçili şıkka tekrar dokunursan soru boş kalır.
 							</Text>
 
@@ -464,7 +464,7 @@ function RunningStage({
 									/>
 									<Text
 										className={cn(
-											'font-semibold text-sm',
+											'text-sm font-semibold',
 											current === 0 ? 'text-muted-foreground' : 'text-foreground',
 										)}
 									>
@@ -476,7 +476,7 @@ function RunningStage({
 										onPress={() => onGo(current + 1)}
 										className="flex-row items-center gap-1 rounded-full bg-primary px-4 py-2.5 active:bg-primary/90"
 									>
-										<Text className="font-semibold text-primary-foreground text-sm">Sonraki</Text>
+										<Text className="text-sm font-semibold text-primary-foreground">Sonraki</Text>
 										<ChevronRight size={16} color={colors.primaryForeground} />
 									</Pressable>
 								) : (
@@ -490,7 +490,7 @@ function RunningStage({
 									>
 										<Text
 											className={cn(
-												'font-semibold text-sm',
+												'text-sm font-semibold',
 												submitting ? 'text-muted-foreground' : 'text-primary-foreground',
 											)}
 										>
@@ -502,7 +502,7 @@ function RunningStage({
 						</View>
 					</Reveal>
 
-					<View className="rounded-3xl border border-border bg-card p-4 shadow-black/5 shadow-sm">
+					<View className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5">
 						<View className="flex-row flex-wrap gap-2">
 							{deneme.sorular.map((soru, index) => {
 								const isAnswered = Boolean(answers[index]);
@@ -524,7 +524,7 @@ function RunningStage({
 									>
 										<Text
 											className={cn(
-												'font-medium text-sm',
+												'text-sm font-medium',
 												isAnswered ? 'text-primary-foreground' : 'text-muted-foreground',
 											)}
 										>
@@ -535,7 +535,7 @@ function RunningStage({
 							})}
 						</View>
 						<View className="mt-4 flex-row flex-wrap items-center justify-between gap-3">
-							<Text className="text-muted-foreground text-sm">
+							<Text className="text-sm text-muted-foreground">
 								{total - answered > 0
 									? `${total - answered} soru boş.`
 									: 'Bütün sorular cevaplandı.'}
@@ -550,7 +550,7 @@ function RunningStage({
 							>
 								<Text
 									className={cn(
-										'font-semibold text-sm',
+										'text-sm font-semibold',
 										submitting ? 'text-muted-foreground' : 'text-foreground',
 									)}
 								>
@@ -560,7 +560,7 @@ function RunningStage({
 						</View>
 						{submitError ? (
 							<View className="mt-3 rounded-xl bg-destructive/10 p-3">
-								<Text className="text-destructive text-sm">{submitError}</Text>
+								<Text className="text-sm text-destructive">{submitError}</Text>
 							</View>
 						) : null}
 					</View>
@@ -608,7 +608,7 @@ function ExamClock({
 			<Clock size={14} color={urgent ? colors.destructive : colors.primary} />
 			<Text
 				className={cn(
-					'font-mono font-semibold text-sm',
+					'font-mono text-sm font-semibold',
 					urgent ? 'text-destructive' : 'text-primary',
 				)}
 			>
@@ -640,8 +640,8 @@ function ResultStage({
 			{heading}
 			<View className="gap-4 p-4">
 				<Reveal delay={70}>
-					<View className="rounded-3xl border border-border bg-card p-5 shadow-black/5 shadow-sm">
-						<Text className="font-display text-foreground text-xl tracking-tight">Sonucun</Text>
+					<View className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-black/5">
+						<Text className="font-display text-xl tracking-tight text-foreground">Sonucun</Text>
 						<View className="mt-4 flex-row gap-3">
 							<ResultStat label="Net" value={formatNumberTR(result.net)} highlight />
 							<ResultStat label="Doğru" value={result.dogru} />
@@ -653,10 +653,10 @@ function ResultStage({
 
 				<Reveal delay={120}>
 					<View className="rounded-2xl border border-primary/30 bg-primary/10 p-5">
-						<Text className="font-display text-foreground text-lg tracking-tight">
+						<Text className="font-display text-lg tracking-tight text-foreground">
 							Geniş analiz raporunu ister misin?
 						</Text>
-						<Text className="mt-1 text-muted-foreground text-sm">
+						<Text className="mt-1 text-sm text-muted-foreground">
 							Ücretsiz. Sonuçlarını Çağlar Hoca'nın gözünden inceleyip PDF olarak hemen burada
 							hazırlıyoruz.
 						</Text>
@@ -666,7 +666,7 @@ function ResultStage({
 									<View className="mt-0.5 shrink-0">
 										<CheckCircle2 size={16} color={colors.primary} />
 									</View>
-									<Text className="flex-1 text-foreground text-sm">{item}</Text>
+									<Text className="flex-1 text-sm text-foreground">{item}</Text>
 								</View>
 							))}
 						</View>
@@ -677,7 +677,7 @@ function ResultStage({
 									onPress={() => answer('yes')}
 									className="items-center rounded-full bg-primary px-6 py-3.5 active:bg-primary/90"
 								>
-									<Text className="font-bold text-primary-foreground text-sm">
+									<Text className="text-sm font-bold text-primary-foreground">
 										Evet, raporu istiyorum
 									</Text>
 								</Pressable>
@@ -685,7 +685,7 @@ function ResultStage({
 									onPress={() => answer('no')}
 									className="items-center rounded-xl border border-input bg-card px-6 py-3.5 active:bg-muted"
 								>
-									<Text className="font-bold text-foreground text-sm">Hayır, teşekkürler</Text>
+									<Text className="text-sm font-bold text-foreground">Hayır, teşekkürler</Text>
 								</Pressable>
 							</View>
 						) : null}
@@ -696,18 +696,18 @@ function ResultStage({
 									onPress={() => router.push('/courses')}
 									className="rounded-full bg-primary px-4 py-2.5 active:bg-primary/90"
 								>
-									<Text className="font-bold text-primary-foreground text-sm">Derslere göz at</Text>
+									<Text className="text-sm font-bold text-primary-foreground">Derslere göz at</Text>
 								</Pressable>
 								<Pressable
 									onPress={() => router.push('/deneme-sinavlari')}
 									className="active:opacity-70"
 								>
-									<Text className="text-muted-foreground text-sm underline">
+									<Text className="text-sm text-muted-foreground underline">
 										Başka bir deneme çöz
 									</Text>
 								</Pressable>
 								<Pressable onPress={() => answer('yes')} className="active:opacity-70">
-									<Text className="text-primary text-sm underline">
+									<Text className="text-sm text-primary underline">
 										Fikrimi değiştirdim, raporu istiyorum
 									</Text>
 								</Pressable>
@@ -754,8 +754,8 @@ function Stat({ icon: Icon, value, label }: { icon: LucideIcon; value: string; l
 	return (
 		<View className="flex-1 items-center rounded-xl bg-muted p-3">
 			<Icon size={16} color={colors.primary} />
-			<Text className="mt-1 font-bold text-foreground text-lg">{value}</Text>
-			<Text className="text-center text-muted-foreground text-xs">{label}</Text>
+			<Text className="mt-1 text-lg font-bold text-foreground">{value}</Text>
+			<Text className="text-center text-xs text-muted-foreground">{label}</Text>
 		</View>
 	);
 }

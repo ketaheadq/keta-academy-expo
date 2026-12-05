@@ -109,7 +109,7 @@ export function LearningLoader({ label = 'Öğrenmeye hazırlanıyor...' }: { la
 					/>
 				))}
 			</View>
-			<Text className="px-4 text-center font-medium text-muted-foreground text-sm">{label}</Text>
+			<Text className="px-4 text-center text-sm font-medium text-muted-foreground">{label}</Text>
 		</View>
 	);
 }

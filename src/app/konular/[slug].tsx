@@ -109,7 +109,7 @@ export default function SubjectScreen() {
 							<View className="mb-3 rounded-full bg-primary/10 p-3">
 								<Icon size={24} color={colors.primary} />
 							</View>
-							<Text className="text-center font-display text-2xl text-foreground tracking-tight">
+							<Text className="text-center font-display text-2xl tracking-tight text-foreground">
 								{subject.title} Öğren
 							</Text>
 							<Text className="mt-2 text-center text-lg text-muted-foreground">

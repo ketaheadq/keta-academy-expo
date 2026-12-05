@@ -80,7 +80,7 @@ function ItemListing<T extends ListableItem>({
 							onChangeText={onSearchChange}
 							placeholder="Ara..."
 							placeholderTextColor={colors.mutedForeground}
-							className="flex-1 text-foreground text-sm"
+							className="flex-1 text-sm text-foreground"
 						/>
 					</View>
 					{popular.length > 0 ? (
@@ -190,7 +190,7 @@ export default function SayfaListeScreen() {
 			case 'tools':
 				content = (
 					<View className="items-center px-6 py-16">
-						<Text className="font-display text-foreground text-lg tracking-tight">
+						<Text className="font-display text-lg tracking-tight text-foreground">
 							Hesaplama Araçları
 						</Text>
 						<Text className="mt-2 text-center text-muted-foreground">

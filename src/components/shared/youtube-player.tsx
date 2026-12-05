@@ -149,7 +149,7 @@ export function YouTubePlayer({
 					}}
 					className="rounded-full bg-primary px-5 py-2 active:bg-primary/90"
 				>
-					<Text className="font-semibold text-primary-foreground text-sm">Tekrar dene</Text>
+					<Text className="text-sm font-semibold text-primary-foreground">Tekrar dene</Text>
 				</Pressable>
 			</View>
 		);
@@ -172,7 +172,7 @@ export function YouTubePlayer({
 				<View className="size-16 items-center justify-center rounded-full bg-primary">
 					<Play size={30} color={colors.primaryForeground} />
 				</View>
-				<Text className="mt-3 font-medium text-sm text-white">Videoyu oynat</Text>
+				<Text className="mt-3 text-sm font-medium text-white">Videoyu oynat</Text>
 			</Pressable>
 		);
 	}

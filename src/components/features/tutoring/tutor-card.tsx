@@ -10,8 +10,8 @@ import { formatNumberTR } from '@/lib/utils';
 function StatTile({ value, label }: { value: string; label: string }) {
 	return (
 		<View className="flex-1 items-center rounded-lg bg-primary/10 px-1 py-2">
-			<Text className="font-bold text-lg text-primary">{value}</Text>
-			<Text className="text-muted-foreground text-xs">{label}</Text>
+			<Text className="text-lg font-bold text-primary">{value}</Text>
+			<Text className="text-xs text-muted-foreground">{label}</Text>
 		</View>
 	);
 }
@@ -48,19 +48,19 @@ export function TutorCard({
 					</View>
 				)}
 				<View className="min-w-0 flex-1">
-					<Text className="font-display text-foreground text-lg tracking-tight">{tutor.name}</Text>
-					<Text className="mb-1.5 font-medium text-primary text-sm">{tutor.title}</Text>
+					<Text className="font-display text-lg tracking-tight text-foreground">{tutor.name}</Text>
+					<Text className="mb-1.5 text-sm font-medium text-primary">{tutor.title}</Text>
 					<View className="flex-row flex-wrap items-center gap-2">
 						{summary.count > 0 ? (
 							<>
 								<RatingStars rating={summary.average} />
-								<Text className="font-semibold text-foreground text-sm">
+								<Text className="text-sm font-semibold text-foreground">
 									{formatNumberTR(summary.average)}
 								</Text>
-								<Text className="text-muted-foreground text-sm">({summary.count})</Text>
+								<Text className="text-sm text-muted-foreground">({summary.count})</Text>
 							</>
 						) : (
-							<Text className="text-muted-foreground text-sm">Henüz değerlendirme yok</Text>
+							<Text className="text-sm text-muted-foreground">Henüz değerlendirme yok</Text>
 						)}
 					</View>
 				</View>
@@ -70,12 +70,12 @@ export function TutorCard({
 				<View className="flex-row flex-wrap gap-2 px-5 pb-4">
 					{subjects.slice(0, 3).map((subject) => (
 						<View key={subject.slug} className="rounded-full bg-primary/10 px-2.5 py-1">
-							<Text className="font-medium text-primary text-xs">{subject.title}</Text>
+							<Text className="text-xs font-medium text-primary">{subject.title}</Text>
 						</View>
 					))}
 					{subjects.length > 3 ? (
 						<View className="rounded-full bg-muted px-2.5 py-1">
-							<Text className="font-medium text-muted-foreground text-xs">
+							<Text className="text-xs font-medium text-muted-foreground">
 								+{subjects.length - 3} daha
 							</Text>
 						</View>
@@ -94,12 +94,12 @@ export function TutorCard({
 
 			<View className="px-5 pb-5">
 				<View className="mb-3 flex-row items-center justify-between">
-					<Text className="font-display text-foreground text-xl tracking-tight">
+					<Text className="font-display text-xl tracking-tight text-foreground">
 						₺{tutor.price}
-						<Text className="font-normal text-muted-foreground text-sm">/saat</Text>
+						<Text className="text-sm font-normal text-muted-foreground">/saat</Text>
 					</Text>
 					<View className="flex-row items-center gap-1">
-						<Text className="font-medium text-primary text-sm">Profili gör</Text>
+						<Text className="text-sm font-medium text-primary">Profili gör</Text>
 						<ArrowRight size={16} color={colors.primary} />
 					</View>
 				</View>

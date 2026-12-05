@@ -25,24 +25,24 @@ export function BlogArticle({ blog }: { blog: StrapiBlog }) {
 
 	return (
 		<View className="px-4 py-6">
-			<Text className="text-center font-display text-2xl text-foreground leading-tight tracking-tight">
+			<Text className="text-center font-display text-2xl leading-tight tracking-tight text-foreground">
 				{blog.title}
 			</Text>
 
 			<View className="mt-4 flex-row flex-wrap justify-center gap-2">
 				<View className="flex-row items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2">
 					<Calendar size={14} color={colors.primary} />
-					<Text className="font-medium text-muted-foreground text-xs">
+					<Text className="text-xs font-medium text-muted-foreground">
 						{formatDateTR(blog.publishedAt, true)}
 					</Text>
 				</View>
 				<View className="flex-row items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2">
 					<Clock size={14} color={colors.primary} />
-					<Text className="font-medium text-muted-foreground text-xs">{readingTime} dk okuma</Text>
+					<Text className="text-xs font-medium text-muted-foreground">{readingTime} dk okuma</Text>
 				</View>
 				<View className="flex-row items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2">
 					<User size={14} color={colors.primary} />
-					<Text className="font-medium text-muted-foreground text-xs">KetaLearn</Text>
+					<Text className="text-xs font-medium text-muted-foreground">KetaLearn</Text>
 				</View>
 			</View>
 
@@ -52,14 +52,14 @@ export function BlogArticle({ blog }: { blog: StrapiBlog }) {
 					className="flex-row items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 active:bg-muted"
 				>
 					<Share2 size={15} color={colors.primary} />
-					<Text className="font-bold text-primary text-sm">Paylaş</Text>
+					<Text className="text-sm font-bold text-primary">Paylaş</Text>
 				</Pressable>
 				<Pressable
 					onPress={() => void copyLink()}
 					className="flex-row items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 active:bg-muted"
 				>
 					<Link2 size={15} color={colors.primary} />
-					<Text className="font-bold text-primary text-sm">Linki Kopyala</Text>
+					<Text className="text-sm font-bold text-primary">Linki Kopyala</Text>
 				</Pressable>
 			</View>
 
@@ -68,10 +68,10 @@ export function BlogArticle({ blog }: { blog: StrapiBlog }) {
 			</View>
 
 			<View className="mt-6 items-center rounded-3xl bg-primary p-6">
-				<Text className="text-center font-display text-lg text-primary-foreground tracking-tight">
+				<Text className="text-center font-display text-lg tracking-tight text-primary-foreground">
 					Bu yazıyı beğendiniz mi?
 				</Text>
-				<Text className="mt-2 text-center text-primary-foreground/80 text-sm">
+				<Text className="mt-2 text-center text-sm text-primary-foreground/80">
 					Daha fazla eğitim içeriği için blog sayfamızı takip edin.
 				</Text>
 				<Pressable
@@ -79,7 +79,7 @@ export function BlogArticle({ blog }: { blog: StrapiBlog }) {
 					className="mt-4 flex-row items-center gap-2 rounded-full bg-card px-5 py-2.5 active:bg-primary/10"
 				>
 					<Share2 size={15} color={colors.primary} />
-					<Text className="font-bold text-primary text-sm">Paylaş</Text>
+					<Text className="text-sm font-bold text-primary">Paylaş</Text>
 				</Pressable>
 			</View>
 

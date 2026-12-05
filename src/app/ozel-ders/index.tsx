@@ -172,7 +172,7 @@ export default function TutoringListScreen() {
 								onPress={scrollToTutors}
 								className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary active:opacity-90"
 							>
-								<Text className="font-bold text-primary-foreground text-sm">Öğretmenleri gör</Text>
+								<Text className="text-sm font-bold text-primary-foreground">Öğretmenleri gör</Text>
 								<ArrowRight size={16} color={colors.primaryForeground} />
 							</Pressable>
 							<Pressable
@@ -180,7 +180,7 @@ export default function TutoringListScreen() {
 								className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-border bg-card active:bg-secondary"
 							>
 								<ArrowDown size={16} color={colors.foreground} />
-								<Text className="font-bold text-foreground text-sm">Nasıl çalışır?</Text>
+								<Text className="text-sm font-bold text-foreground">Nasıl çalışır?</Text>
 							</Pressable>
 						</View>
 					</PageTitle>
@@ -196,7 +196,7 @@ export default function TutoringListScreen() {
 								</View>
 								<View className="flex-1 gap-1">
 									<Text className="font-display text-foreground">{item.title}</Text>
-									<Text className="text-muted-foreground text-sm leading-relaxed">{item.text}</Text>
+									<Text className="text-sm leading-relaxed text-muted-foreground">{item.text}</Text>
 								</View>
 							</View>
 						))}
@@ -226,7 +226,7 @@ export default function TutoringListScreen() {
 									>
 										<Text
 											className={cn(
-												'font-medium text-sm',
+												'text-sm font-medium',
 												selectedSubject === subject.id
 													? 'text-primary-foreground'
 													: 'text-muted-foreground',
@@ -246,7 +246,7 @@ export default function TutoringListScreen() {
 									onChangeText={setSearchQuery}
 									placeholder="Öğretmen ara..."
 									placeholderTextColor={colors.mutedForeground}
-									className="flex-1 py-2.5 text-foreground text-sm"
+									className="flex-1 py-2.5 text-sm text-foreground"
 								/>
 							</View>
 
@@ -264,7 +264,7 @@ export default function TutoringListScreen() {
 									>
 										<Text
 											className={cn(
-												'font-medium text-xs',
+												'text-xs font-medium',
 												sortBy === option.id ? 'text-primary' : 'text-muted-foreground',
 											)}
 										>
@@ -303,7 +303,7 @@ export default function TutoringListScreen() {
 						}}
 						className="mx-5 rounded-3xl bg-secondary px-6 py-8"
 					>
-						<Text className="font-display-bold text-[22px] text-foreground tracking-tight">
+						<Text className="font-display-bold text-[22px] tracking-tight text-foreground">
 							Nasıl çalışır?
 						</Text>
 						<Text className="mt-2 text-base text-muted-foreground">
@@ -313,11 +313,11 @@ export default function TutoringListScreen() {
 							{STEPS.map((step, index) => (
 								<View key={step.title} className="flex-row gap-4">
 									<View className="size-10 items-center justify-center rounded-full bg-primary/10">
-										<Text className="font-bold text-lg text-primary">{index + 1}</Text>
+										<Text className="text-lg font-bold text-primary">{index + 1}</Text>
 									</View>
 									<View className="flex-1">
-										<Text className="font-bold text-foreground text-lg">{step.title}</Text>
-										<Text className="mt-1 text-muted-foreground text-sm leading-relaxed">
+										<Text className="text-lg font-bold text-foreground">{step.title}</Text>
+										<Text className="mt-1 text-sm leading-relaxed text-muted-foreground">
 											{step.description}
 										</Text>
 									</View>
@@ -328,10 +328,10 @@ export default function TutoringListScreen() {
 
 					<View className="m-5 gap-5 rounded-3xl bg-primary p-7">
 						<View className="gap-2">
-							<Text className="font-display-bold text-[22px] text-primary-foreground leading-[27px] tracking-tight">
+							<Text className="font-display-bold text-[22px] leading-[27px] tracking-tight text-primary-foreground">
 								İlk ders ücretsiz.
 							</Text>
-							<Text className="text-base text-primary-foreground/90 leading-relaxed">
+							<Text className="text-base leading-relaxed text-primary-foreground/90">
 								Öğretmeninizi seçin, ücretsiz deneme dersinizi planlayın; devam etmeye sonra karar
 								verin.
 							</Text>
@@ -340,7 +340,7 @@ export default function TutoringListScreen() {
 							onPress={scrollToTutors}
 							className="h-14 flex-row items-center gap-2.5 self-start rounded-2xl bg-accent px-6 active:opacity-90"
 						>
-							<Text className="font-semibold text-accent-foreground text-base">
+							<Text className="text-base font-semibold text-accent-foreground">
 								Öğretmenleri gör
 							</Text>
 							<ArrowRight size={18} color={colors.accentForeground} />

@@ -39,19 +39,19 @@ export function VideoPage({ video }: { video: StrapiVideo }) {
 				<YouTubePlayer key={current.id} videoURL={current.href} />
 			) : (
 				<View className="h-52 items-center justify-center rounded-2xl border border-bone/10 bg-hero px-4">
-					<Text className="font-semibold text-lg text-white">Video yüklenemedi</Text>
+					<Text className="text-lg font-semibold text-white">Video yüklenemedi</Text>
 					<Text className="mt-2 text-center text-sm text-white/80">
 						Video URL'si geçersiz: {current.href}
 					</Text>
 				</View>
 			)}
 
-			<Text className="mt-4 font-display text-foreground text-xl tracking-tight">
+			<Text className="mt-4 font-display text-xl tracking-tight text-foreground">
 				{current.title}
 			</Text>
 			{current.isPopular ? (
 				<View className="mt-2 self-start rounded-full bg-primary px-3 py-1">
-					<Text className="font-semibold text-primary-foreground text-xs">Popüler</Text>
+					<Text className="text-xs font-semibold text-primary-foreground">Popüler</Text>
 				</View>
 			) : null}
 
@@ -69,7 +69,7 @@ export function VideoPage({ video }: { video: StrapiVideo }) {
 					>
 						<Text
 							className={cn(
-								'font-bold text-sm',
+								'text-sm font-bold',
 								currentIndex === 0 ? 'text-muted-foreground' : 'text-foreground',
 							)}
 						>
@@ -88,7 +88,7 @@ export function VideoPage({ video }: { video: StrapiVideo }) {
 					>
 						<Text
 							className={cn(
-								'font-bold text-sm',
+								'text-sm font-bold',
 								currentIndex === allVideos.length - 1 ? 'text-muted-foreground' : 'text-foreground',
 							)}
 						>
@@ -101,40 +101,40 @@ export function VideoPage({ video }: { video: StrapiVideo }) {
 					className="flex-row items-center gap-2 rounded-full border border-border bg-card px-4 py-2.5 active:bg-muted"
 				>
 					<Share2 size={15} color={colors.primary} />
-					<Text className="font-bold text-primary text-sm">Paylaş</Text>
+					<Text className="text-sm font-bold text-primary">Paylaş</Text>
 				</Pressable>
 			</View>
 
 			<View className="mt-6 rounded-3xl border border-border bg-card p-4">
 				<View className="flex-row items-center gap-2">
 					<BookOpen size={18} color={colors.primary} />
-					<Text className="font-bold text-foreground text-lg">Bu Video Hakkında</Text>
+					<Text className="text-lg font-bold text-foreground">Bu Video Hakkında</Text>
 				</View>
-				<Text className="mt-3 font-semibold text-foreground text-sm">Video Açıklaması</Text>
-				<Text className="mt-1 text-muted-foreground text-sm">{current.title}</Text>
+				<Text className="mt-3 text-sm font-semibold text-foreground">Video Açıklaması</Text>
+				<Text className="mt-1 text-sm text-muted-foreground">{current.title}</Text>
 				<View className="mt-3 gap-2">
 					<View className="flex-row items-center gap-2">
 						<Eye size={14} color={colors.mutedForeground} />
-						<Text className="text-muted-foreground text-sm">
+						<Text className="text-sm text-muted-foreground">
 							Yayınlanma: {formatDateTR(current.publishedAt)}
 						</Text>
 					</View>
 					{current.isPopular ? (
 						<View className="flex-row items-center gap-2">
 							<VideoIcon size={14} color={colors.primary} />
-							<Text className="text-primary text-sm">Popüler İçerik</Text>
+							<Text className="text-sm text-primary">Popüler İçerik</Text>
 						</View>
 					) : null}
 					{current.page ? (
 						<View className="flex-row items-center gap-2">
 							<Target size={14} color={colors.mutedForeground} />
-							<Text className="text-muted-foreground text-sm">Sayfa: {current.page.title}</Text>
+							<Text className="text-sm text-muted-foreground">Sayfa: {current.page.title}</Text>
 						</View>
 					) : null}
 					{video.related_datas?.length ? (
 						<View className="flex-row items-center gap-2">
 							<BookOpen size={14} color={colors.mutedForeground} />
-							<Text className="text-muted-foreground text-sm">
+							<Text className="text-sm text-muted-foreground">
 								{video.related_datas.length} İlgili Video
 							</Text>
 						</View>
@@ -155,12 +155,12 @@ export function VideoPage({ video }: { video: StrapiVideo }) {
 
 			<View className="mt-6 rounded-3xl border border-border bg-card p-4">
 				<View className="flex-row items-center justify-between">
-					<Text className="font-bold text-foreground text-lg">Videolar</Text>
+					<Text className="text-lg font-bold text-foreground">Videolar</Text>
 					<View className="rounded-full bg-primary/10 px-3 py-1">
-						<Text className="font-semibold text-primary text-xs">{allVideos.length} Video</Text>
+						<Text className="text-xs font-semibold text-primary">{allVideos.length} Video</Text>
 					</View>
 				</View>
-				<Text className="mt-1 text-muted-foreground text-sm">
+				<Text className="mt-1 text-sm text-muted-foreground">
 					{video.related_datas?.length ? 'Ana video ve ilgili videolar' : 'Bu video'}
 				</Text>
 				<View className="mt-3 gap-2">
@@ -190,19 +190,19 @@ export function VideoPage({ video }: { video: StrapiVideo }) {
 								</View>
 								<View className="flex-1">
 									<View className="flex-row items-start justify-between gap-2">
-										<Text className="flex-1 font-medium text-foreground text-sm" numberOfLines={2}>
+										<Text className="flex-1 text-sm font-medium text-foreground" numberOfLines={2}>
 											{videoItem.title}
 										</Text>
 										{videoItem.isPopular ? (
 											<View className="rounded-full border border-border bg-card px-2 py-0.5">
-												<Text className="font-medium text-muted-foreground text-xs">Popüler</Text>
+												<Text className="text-xs font-medium text-muted-foreground">Popüler</Text>
 											</View>
 										) : null}
 									</View>
-									<Text className="mt-1 text-muted-foreground text-xs">
+									<Text className="mt-1 text-xs text-muted-foreground">
 										{index === 0 ? 'Ana Video' : `İlgili Video ${index}`}
 									</Text>
-									<Text className="text-muted-foreground text-xs">
+									<Text className="text-xs text-muted-foreground">
 										{formatDateTR(videoItem.publishedAt)}
 									</Text>
 								</View>

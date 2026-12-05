@@ -19,13 +19,13 @@ export function SampleReport({ onOpen }: { onOpen?: () => void } = {}) {
 	return (
 		<View className="rounded-3xl border border-border bg-card p-5 shadow-sm">
 			<View className="mb-3 flex-row items-center justify-between gap-2">
-				<Text className="flex-1 font-bold text-foreground text-lg">Örnek analiz raporu</Text>
+				<Text className="flex-1 text-lg font-bold text-foreground">Örnek analiz raporu</Text>
 				<Pressable
 					onPress={openSamplePdf}
 					className="flex-row items-center gap-1 active:opacity-70"
 				>
 					<FileText size={16} color={colors.primary} />
-					<Text className="text-primary text-sm underline">Örneğin tamamı (PDF)</Text>
+					<Text className="text-sm text-primary underline">Örneğin tamamı (PDF)</Text>
 				</Pressable>
 			</View>
 
@@ -40,7 +40,7 @@ export function SampleReport({ onOpen }: { onOpen?: () => void } = {}) {
 				))}
 			</View>
 
-			<Text className="mt-3 text-muted-foreground text-xs">
+			<Text className="mt-3 text-xs text-muted-foreground">
 				Örnektir: senin raporun kendi cevaplarınla hazırlanır.
 			</Text>
 		</View>

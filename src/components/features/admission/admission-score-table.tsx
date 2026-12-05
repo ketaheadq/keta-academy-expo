@@ -30,12 +30,12 @@ function stripQuotes(value: string): string {
 
 function CellText({ value, column }: { value: string; column: ColumnInfo }) {
 	if (!value) {
-		return <Text className="text-muted-foreground text-sm">—</Text>;
+		return <Text className="text-sm text-muted-foreground">—</Text>;
 	}
 	if (column.type === 'badge') {
 		return (
 			<View className="self-start rounded-full border border-border bg-muted px-2 py-0.5">
-				<Text className="font-medium text-muted-foreground text-xs">{value}</Text>
+				<Text className="text-xs font-medium text-muted-foreground">{value}</Text>
 			</View>
 		);
 	}
@@ -43,7 +43,7 @@ function CellText({ value, column }: { value: string; column: ColumnInfo }) {
 		if (value.toLowerCase() === 'dolmadı') {
 			return (
 				<View className="self-start rounded-full bg-warning/10 px-2 py-0.5">
-					<Text className="font-semibold text-warning text-xs">Dolmadı</Text>
+					<Text className="text-xs font-semibold text-warning">Dolmadı</Text>
 				</View>
 			);
 		}
@@ -54,7 +54,7 @@ function CellText({ value, column }: { value: string; column: ColumnInfo }) {
 		);
 	}
 	return (
-		<Text className="text-foreground text-sm" numberOfLines={2}>
+		<Text className="text-sm text-foreground" numberOfLines={2}>
 			{value}
 		</Text>
 	);
@@ -187,7 +187,7 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 	return (
 		<View className="gap-4">
 			<View className="flex-row items-center justify-between gap-3">
-				<Text className="flex-1 font-display text-foreground text-lg tracking-tight">
+				<Text className="flex-1 font-display text-lg tracking-tight text-foreground">
 					{title} Detayları
 				</Text>
 				{filterableColumns.length > 0 ? (
@@ -202,7 +202,7 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 						<Filter size={15} color={showFilters ? colors.primary : colors.foreground} />
 						<Text
 							className={cn(
-								'font-semibold text-sm',
+								'text-sm font-semibold',
 								showFilters ? 'text-primary' : 'text-foreground',
 							)}
 						>
@@ -220,7 +220,7 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 					onChangeText={setSearchTerm}
 					placeholder="Ara..."
 					placeholderTextColor={colors.mutedForeground}
-					className="flex-1 text-foreground text-sm"
+					className="flex-1 text-sm text-foreground"
 				/>
 			</View>
 
@@ -232,13 +232,13 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 						const isOpen = openFilter === column.key;
 						return (
 							<View key={column.key}>
-								<Text className="mb-1.5 font-medium text-foreground text-sm">{column.label}</Text>
+								<Text className="mb-1.5 text-sm font-medium text-foreground">{column.label}</Text>
 								<Pressable
 									accessibilityState={{ expanded: isOpen }}
 									onPress={() => setOpenFilter(isOpen ? null : column.key)}
 									className="flex-row items-center justify-between rounded-xl border border-input bg-card px-3 py-2.5 active:bg-muted"
 								>
-									<Text className="flex-1 text-foreground text-sm" numberOfLines={1}>
+									<Text className="flex-1 text-sm text-foreground" numberOfLines={1}>
 										{selected}
 									</Text>
 									<ChevronDown size={16} color={colors.mutedForeground} />
@@ -257,7 +257,7 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 													setOpenFilter(null);
 												}}
 												className={cn(
-													'border-border border-b px-3 py-2.5 active:bg-muted',
+													'border-b border-border px-3 py-2.5 active:bg-muted',
 													option === selected && 'bg-primary/10',
 												)}
 											>
@@ -278,12 +278,12 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 						);
 					})}
 					<Pressable onPress={clearAllFilters} className="self-start active:opacity-70">
-						<Text className="font-semibold text-muted-foreground text-sm">Filtreleri Temizle</Text>
+						<Text className="text-sm font-semibold text-muted-foreground">Filtreleri Temizle</Text>
 					</Pressable>
 				</View>
 			) : null}
 
-			<Text className="text-muted-foreground text-sm">
+			<Text className="text-sm text-muted-foreground">
 				<Text className="font-semibold">{filteredRows.length}</Text> sonuç bulundu
 				{filteredRows.length !== rows.length ? ` (toplam ${rows.length})` : ''}
 			</Text>
@@ -291,7 +291,7 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 			<View className="overflow-hidden rounded-xl border border-border bg-card">
 				<ScrollView horizontal showsHorizontalScrollIndicator>
 					<View>
-						<View className="flex-row border-border border-b bg-muted">
+						<View className="flex-row border-b border-border bg-muted">
 							{columns.map((column) => (
 								<Pressable
 									key={column.key}
@@ -300,7 +300,7 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 									className="flex-row items-center gap-1 px-3 py-3 active:bg-primary/10"
 								>
 									<Text
-										className="flex-1 font-semibold text-muted-foreground text-xs"
+										className="flex-1 text-xs font-semibold text-muted-foreground"
 										numberOfLines={2}
 									>
 										{column.label}
@@ -325,7 +325,7 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 							renderItem={({ item, index }) => (
 								<View
 									className={cn(
-										'flex-row border-border border-b',
+										'flex-row border-b border-border',
 										index % 2 === 1 && 'bg-muted/60',
 									)}
 								>
@@ -342,7 +342,7 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 							)}
 							ListEmptyComponent={
 								<View className="items-center justify-center py-16">
-									<Text className="text-center text-muted-foreground text-sm">
+									<Text className="text-center text-sm text-muted-foreground">
 										Sonuç bulunamadı. Arama kriterlerinizi değiştirin.
 									</Text>
 								</View>

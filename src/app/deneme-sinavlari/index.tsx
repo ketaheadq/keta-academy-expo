@@ -64,10 +64,10 @@ export default function DenemeSinavlariScreen() {
 				<ScrollView className="flex-1" contentContainerStyle={{ padding: 16, gap: 16 }}>
 					<Reveal delay={20}>
 						<View>
-							<Text className="font-display text-foreground text-xl tracking-tight">
+							<Text className="font-display text-xl tracking-tight text-foreground">
 								Ücretsiz Deneme Sınavları
 							</Text>
-							<Text className="mt-2 text-base text-muted-foreground leading-relaxed">
+							<Text className="mt-2 text-base leading-relaxed text-muted-foreground">
 								Kayıt olmadan çöz, netini hemen gör. Hangi konularda eksik olduğunu gösteren detaylı
 								raporu telefonuna gönderelim.
 							</Text>
@@ -95,7 +95,7 @@ export default function DenemeSinavlariScreen() {
 											>
 												<Text
 													className={cn(
-														'font-medium text-sm',
+														'text-sm font-medium',
 														active ? 'text-primary-foreground' : 'text-secondary-foreground',
 													)}
 												>
@@ -119,7 +119,7 @@ export default function DenemeSinavlariScreen() {
 								</View>
 							) : (
 								<View className="rounded-xl border border-border bg-card p-8">
-									<Text className="text-center text-muted-foreground text-sm">
+									<Text className="text-center text-sm text-muted-foreground">
 										Bu filtrede henüz deneme yok. Yakında eklenecek.
 									</Text>
 								</View>

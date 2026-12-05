@@ -70,7 +70,7 @@ function ExpandableDetailsCard({ title, blocks }: { title: string; blocks: Strap
 		<View className="mb-6 rounded-3xl border border-border bg-card p-4">
 			<View className="mb-2 flex-row items-center gap-2">
 				<School size={18} color={colors.primary} />
-				<Text className="font-bold text-card-foreground text-lg">{title}</Text>
+				<Text className="text-lg font-bold text-card-foreground">{title}</Text>
 			</View>
 			<RichText blocks={expanded ? blocks : preview} />
 			{hasMore ? (
@@ -79,7 +79,7 @@ function ExpandableDetailsCard({ title, blocks }: { title: string; blocks: Strap
 					onPress={() => setExpanded((prev) => !prev)}
 					className="mt-3 flex-row items-center gap-1 self-start active:opacity-70"
 				>
-					<Text className="font-bold text-primary text-sm">
+					<Text className="text-sm font-bold text-primary">
 						{expanded ? 'Daha Az Göster' : 'Devamını Oku'}
 					</Text>
 					{expanded ? (
@@ -137,7 +137,7 @@ export default function SayfaDetayScreen() {
 		headerTitle = data.page.title;
 		content = (
 			<View className="items-center px-6 py-16">
-				<Text className="text-center font-bold text-foreground text-lg">
+				<Text className="text-center text-lg font-bold text-foreground">
 					Desteklenmeyen sayfa türü
 				</Text>
 			</View>

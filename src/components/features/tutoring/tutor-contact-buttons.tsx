@@ -37,7 +37,7 @@ export function TutorContactButtons({
 					)}
 				>
 					<MessageCircle size={compact ? 16 : 20} color="#171a15" />
-					<Text className="font-bold text-ink text-sm">WhatsApp'tan Yaz</Text>
+					<Text className="text-sm font-bold text-ink">WhatsApp'tan Yaz</Text>
 				</Pressable>
 			) : null}
 			{tel ? (
@@ -53,7 +53,7 @@ export function TutorContactButtons({
 					)}
 				>
 					<Phone size={compact ? 16 : 20} color={colors.foreground} />
-					<Text className="font-bold text-foreground text-sm">Ara</Text>
+					<Text className="text-sm font-bold text-foreground">Ara</Text>
 				</Pressable>
 			) : null}
 		</View>

@@ -72,20 +72,20 @@ export function CourseCard({
 						<View className="absolute inset-x-3 top-3 flex-row items-center justify-between gap-2">
 							{course.subject?.title ? (
 								<View className="rounded-full px-3 py-1" style={{ backgroundColor: color }}>
-									<Text className="font-semibold text-white text-xs">{course.subject.title}</Text>
+									<Text className="text-xs font-semibold text-white">{course.subject.title}</Text>
 								</View>
 							) : (
 								<View />
 							)}
 							{course.isPopular ? (
 								<View className="rounded-full bg-accent px-3 py-1">
-									<Text className="font-semibold text-accent-foreground text-xs">Popüler</Text>
+									<Text className="text-xs font-semibold text-accent-foreground">Popüler</Text>
 								</View>
 							) : null}
 						</View>
 						{gradeLabel ? (
 							<View className="absolute bottom-3 left-3 rounded-full bg-card/95 px-3 py-1">
-								<Text className="font-bold text-card-foreground text-xs">
+								<Text className="text-xs font-bold text-card-foreground">
 									{grades.length > 1 ? gradeLabel : `${grade}. sınıf`}
 									{grade ? ` · ${schoolLevel(grade)}` : ''}
 								</Text>
@@ -99,30 +99,30 @@ export function CourseCard({
 					>
 						<Text
 							aria-hidden
-							className="absolute -right-2 -bottom-16 font-display-bold text-[180px] text-white leading-[200px] opacity-15"
+							className="absolute -right-2 -bottom-16 font-display-bold text-[180px] leading-[200px] text-white opacity-15"
 						>
 							{coverMark}
 						</Text>
 						<View className="flex-row items-center justify-between gap-2">
 							{course.subject?.title ? (
 								<View className="rounded-full bg-white/20 px-3 py-1">
-									<Text className="font-semibold text-white text-xs">{course.subject.title}</Text>
+									<Text className="text-xs font-semibold text-white">{course.subject.title}</Text>
 								</View>
 							) : (
 								<View />
 							)}
 							{course.isPopular ? (
 								<View className="rounded-full bg-accent px-3 py-1">
-									<Text className="font-semibold text-accent-foreground text-xs">Popüler</Text>
+									<Text className="text-xs font-semibold text-accent-foreground">Popüler</Text>
 								</View>
 							) : null}
 						</View>
 						<View className="flex-row items-baseline gap-2">
-							<Text className="font-display-bold text-[44px] text-white leading-[48px]">
+							<Text className="font-display-bold text-[44px] leading-[48px] text-white">
 								{coverMark}
 							</Text>
 							{gradeLabel ? (
-								<Text className="font-semibold text-sm text-white">
+								<Text className="text-sm font-semibold text-white">
 									{gradeLabel}
 									{grade ? ` · ${schoolLevel(grade)}` : ''}
 								</Text>
@@ -133,13 +133,13 @@ export function CourseCard({
 
 				<View className="gap-3 p-5">
 					<Text
-						className="font-display text-[17px] text-card-foreground leading-snug tracking-tight"
+						className="font-display text-[17px] leading-snug tracking-tight text-card-foreground"
 						numberOfLines={2}
 					>
 						{course.title}
 					</Text>
 					{course.description ? (
-						<Text className="text-muted-foreground text-sm leading-relaxed" numberOfLines={2}>
+						<Text className="text-sm leading-relaxed text-muted-foreground" numberOfLines={2}>
 							{course.description}
 						</Text>
 					) : null}
@@ -147,11 +147,11 @@ export function CourseCard({
 					<View className="flex-row items-center gap-4">
 						<View className="flex-row items-center gap-1.5">
 							<BookOpen size={15} color={colors.mutedForeground} />
-							<Text className="text-muted-foreground text-sm">{lessonCount} ders</Text>
+							<Text className="text-sm text-muted-foreground">{lessonCount} ders</Text>
 						</View>
 						<View className="flex-row items-center gap-1.5">
 							<Clock size={15} color={colors.mutedForeground} />
-							<Text className="text-muted-foreground text-sm">
+							<Text className="text-sm text-muted-foreground">
 								{course.duration ? `${course.duration} dk` : 'Kendi hızında'}
 							</Text>
 						</View>
@@ -160,10 +160,10 @@ export function CourseCard({
 					{progress && progress > 0 ? (
 						<View className="gap-2">
 							<View className="flex-row items-center justify-between">
-								<Text className="font-semibold text-foreground text-xs">
+								<Text className="text-xs font-semibold text-foreground">
 									{done ? 'Tamamlandı' : 'Devam ediyorsun'}
 								</Text>
-								<Text className="font-semibold text-foreground text-xs">%{progress}</Text>
+								<Text className="text-xs font-semibold text-foreground">%{progress}</Text>
 							</View>
 							<AnimatedProgress
 								progress={progress}
@@ -186,7 +186,7 @@ export function CourseCard({
 						)}
 						<Text
 							className={cn(
-								'font-semibold text-sm',
+								'text-sm font-semibold',
 								done ? 'text-secondary-foreground' : 'text-primary-foreground',
 							)}
 						>
