@@ -27,7 +27,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 		},
 		ios: { ...base.ios, googleServicesFile: iosFile },
 		plugins: [
-			...(base.plugins ?? []),
+			// The plain 'expo-build-properties' entry of app.json is replaced by the configured one below.
+			...(base.plugins ?? []).filter((plugin) => plugin !== 'expo-build-properties'),
 			// CocoaPods instead of Swift Package Manager, so static frameworks work (RNFB v26).
 			['@react-native-firebase/app', { ios: { disableSPM: true } }],
 			// No IDFA: the app does no advertising, and iOS then needs no tracking prompt.
