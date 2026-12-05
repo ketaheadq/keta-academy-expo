@@ -1,0 +1,30 @@
+# Dersler: the list loads, the filters open, an empty search offers a way back.
+appId: com.anonymous.ketaakademi
+name: Course search and filters
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: "tab-courses"
+# The count line appears once the courses have arrived from the API.
+- extendedWaitUntil:
+    visible:
+      id: "courses-count"
+    timeout: 20000
+
+- tapOn:
+    id: "courses-filter-toggle"
+- assertVisible: "Tüm Sınıflar"
+- assertVisible: "Tüm Konular"
+- tapOn:
+    id: "courses-filter-toggle"
+- assertNotVisible: "Tüm Sınıflar"
+
+- tapOn:
+    id: "courses-search"
+- inputText: "zzzzqqq"
+- hideKeyboard
+- assertVisible: "Ders bulunamadı"
+- tapOn: "Filtreleri temizle"
+- assertNotVisible: "Ders bulunamadı"
+- assertVisible:
+    id: "courses-count"

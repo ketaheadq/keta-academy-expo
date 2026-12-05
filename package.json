@@ -12,6 +12,8 @@
     "lint:ci": "biome check ./src --css-parse-tailwind-directives=true && eslint .",
     "typecheck": "tsc --noEmit",
     "doctor": "npx expo-doctor",
+    "bundle:android": "expo export --platform android --output-dir .expo/bundle-check",
+    "e2e": "maestro test .maestro",
     "verify": "npm run typecheck && npm run lint:ci"
   },
   "dependencies": {

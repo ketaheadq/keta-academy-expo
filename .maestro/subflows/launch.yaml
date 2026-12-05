@@ -1,0 +1,16 @@
+# Cold start with empty storage: system theme, signed out, no saved choices.
+appId: com.anonymous.ketaakademi
+---
+- launchApp:
+    clearState: true
+# The tab bar is hidden from accessibility until the animated splash has finished.
+- extendedWaitUntil:
+    visible:
+      id: "tab-index"
+    timeout: 30000
+# The usage-statistics question appears only in builds where Firebase is set up.
+- runFlow:
+    when:
+      visible: "İzin verme"
+    commands:
+      - tapOn: "İzin verme"

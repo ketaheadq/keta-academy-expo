@@ -1,0 +1,3 @@
+# Maestro workspace: every *.yaml in this folder is a flow; subflows/ holds shared steps.
+flows:
+  - "*.yaml"

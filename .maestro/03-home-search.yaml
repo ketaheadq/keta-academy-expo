@@ -1,0 +1,16 @@
+# A search typed on the home screen opens Dersler with the same query.
+appId: com.anonymous.ketaakademi
+name: Search from home
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: "home-search"
+- inputText: "biyoloji"
+- pressKey: Enter
+- assertVisible:
+    id: "courses-search"
+    text: "biyoloji"
+- extendedWaitUntil:
+    visible:
+      id: "courses-count"
+    timeout: 20000

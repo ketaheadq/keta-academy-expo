@@ -1,0 +1,16 @@
+# Home leads to the free exam list.
+appId: com.anonymous.ketaakademi
+name: Exam list
+---
+- runFlow: subflows/launch.yaml
+- scrollUntilVisible:
+    element: "Tüm denemeler"
+    direction: DOWN
+    timeout: 30000
+- tapOn: "Tüm denemeler"
+- extendedWaitUntil:
+    visible: "Ücretsiz Deneme Sınavları"
+    timeout: 20000
+- back
+- assertVisible:
+    id: "tab-index"

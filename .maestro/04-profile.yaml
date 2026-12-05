@@ -1,0 +1,40 @@
+# Profil: the theme choice sticks after a restart, and the menu rows open their screens.
+appId: com.anonymous.ketaakademi
+name: Profile theme and menu
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: "tab-profile"
+- tapOn: "Koyu"
+
+# Restart without clearing storage: the choice must still be there.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "tab-profile"
+    timeout: 30000
+- tapOn:
+    id: "tab-profile"
+- assertVisible:
+    text: "Koyu"
+    checked: true
+
+- scrollUntilVisible:
+    element: "Sıkça Sorulan Sorular"
+    direction: DOWN
+- tapOn: "Sıkça Sorulan Sorular"
+- assertVisible: "Sıkça Sorulan Sorular"
+- assertNotVisible:
+    id: "tab-profile"
+- back
+
+- scrollUntilVisible:
+    element: "Cihazda Saklananlar"
+    direction: DOWN
+- tapOn: "Cihazda Saklananlar"
+- assertNotVisible:
+    id: "tab-profile"
+- back
+- assertVisible:
+    id: "tab-profile"

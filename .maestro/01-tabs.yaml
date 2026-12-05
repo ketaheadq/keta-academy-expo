@@ -1,0 +1,29 @@
+# Smoke test: the app starts and each of the four tabs shows its screen.
+appId: com.anonymous.ketaakademi
+name: Tabs open
+tags:
+  - smoke
+---
+- runFlow: subflows/launch.yaml
+- assertVisible: 'Bugün ne yapmak istersin\?'
+- assertVisible:
+    id: "home-search"
+
+- tapOn:
+    id: "tab-courses"
+- assertVisible:
+    id: "courses-search"
+
+- tapOn:
+    id: "tab-blog"
+- assertVisible:
+    id: "blog-search"
+
+- tapOn:
+    id: "tab-profile"
+- assertVisible: "Görünüm"
+- assertVisible: "Google ile giriş yap"
+
+- tapOn:
+    id: "tab-index"
+- assertVisible: 'Bugün ne yapmak istersin\?'

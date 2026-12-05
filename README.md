@@ -241,6 +241,8 @@ npm run lint          # biome --write (auto-fixes formatting and safe lint fixes
 npm run lint:eslint   # eslint only, no writes
 npm run lint:ci       # biome check + eslint, no writes (what CI runs)
 npm run doctor        # expo-doctor
+npm run bundle:android  # builds the Android JS bundle; run after any dependency change
+npm run e2e           # Maestro flows on a connected device (see below)
 ```
 
 **How to work with them.** `npm run lint` rewrites files, so run it after finishing an edit and review the diff. It applies only *safe* fixes — unsafe ones (for example removing a hook dependency) are reported and must be handled by hand. `npm run lint:ci` never writes and exits non-zero on anything unresolved, which makes it the right gate for CI.
@@ -251,7 +253,38 @@ If a hook dependency warning is intentional, suppress it on the line directly ab
 // biome-ignore lint/correctity/useExhaustiveDependencies: depsKey and nonce are re-run triggers, not values read inside the effect.
 ```
 
+**After changing dependencies**, run `npm run doctor`, `npx expo install --check` and `npm run bundle:android`. The web preview is not enough: web resolves `react-native` to `react-native-web`, so a broken native dependency tree still bundles there. Use `npm update` for in-range updates and do not run `npm audit fix`: it has nested a second, newer `react-native` inside the installed one to satisfy a peer range, which breaks the Android bundle. The audit findings that remain come from the build tooling of the Expo SDK and go away with an SDK upgrade.
+
 `npm run doctor` runs [expo-doctor](https://docs.expo.dev/workflow/expo-doctor/): 18 checks covering dependency version alignment with the installed Expo SDK, native config sanity in `app.json`, and common misconfigurations. Run it after upgrading Expo, after adding a native dependency, and whenever a build fails for a reason you cannot explain. It is read-only — it reports, it never changes your project.
+
+## End-to-end tests (Maestro)
+
+[Maestro](https://maestro.dev) flows in `.maestro/` drive the installed Android app the way a student would: start it, switch tabs, search, change the theme, open the menu screens.
+
+| Flow | Checks |
+| --- | --- |
+| `01-tabs.yaml` | the app starts and each tab shows its screen (tag `smoke`) |
+| `02-course-search.yaml` | Dersler loads, filters open and close, an empty search offers "Filtreleri temizle" |
+| `03-home-search.yaml` | a search on the home screen opens Dersler with the same query |
+| `04-profile.yaml` | the theme choice survives a restart; menu rows open their screens |
+| `05-sign-in-gate.yaml` | sign-in asks for the two account texts before going to Google |
+| `06-exams.yaml` | Home → "Tüm denemeler" opens the exam list |
+
+```bash
+npm run e2e                               # every flow
+maestro test .maestro/01-tabs.yaml        # one flow
+maestro test --include-tags smoke .maestro
+```
+
+What they need:
+
+- A device or emulator visible in `adb devices`, with the app (`com.anonymous.ketaakademi`) installed. Use a **release** build, or a debug build with Metro running: the flows start from cleared app storage (`subflows/launch.yaml`), so they never depend on an earlier run.
+- The device unlocked with its screen on for the whole run. With a short screen timeout the phone locks while a flow waits and every later step fails on a black screen; turn on *Stay awake* in the developer options, or keep the screen on yourself.
+- Starting from cleared storage also means the app on that device ends up signed out, with its saved choices gone.
+- A network connection: lists come from the live Strapi API. The flows assert on the app's own text and on `testID`s (`tab-*`, `*-search`, `courses-count`, …), not on course or blog titles, so content changes do not break them.
+- On Windows, Maestro installs to `%USERPROFILE%\.maestro\bin`; add it to `PATH` or call `maestro.bat` from there.
+
+Typed text is ASCII on purpose: Maestro cannot type Turkish letters on Android. When a selector matters to a flow, give the element a `testID` rather than matching Turkish copy that may be reworded.
 
 ## Adding components
 

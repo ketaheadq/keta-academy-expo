@@ -1,0 +1,17 @@
+# Sign-in asks for the two account texts before it goes to Google.
+appId: com.anonymous.ketaakademi
+name: Sign-in consent gate
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: "tab-profile"
+- tapOn: "Giriş yap"
+- assertVisible: "KetaLearn'e Giriş"
+- scrollUntilVisible:
+    element: "Google ile Devam Et"
+    direction: DOWN
+- tapOn: "Google ile Devam Et"
+- assertVisible: "Devam etmek için iki kutuyu da işaretle."
+- back
+- assertVisible:
+    id: "tab-profile"
