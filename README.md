@@ -1,6 +1,6 @@
 # Keta Akademi — mobil
 
-The [KetaLearn](https://ketalearn.cloud) web app ported to React Native with [Expo](https://expo.dev/) and [Expo Router](https://expo.dev/router). Every user-facing page of the Next.js frontend (`../frontend`) has a native screen here, backed by the same Strapi API.
+The [KetaLearn](https://ketalearn.cloud) web app ported to React Native with [Expo](https://expo.dev/) (SDK 58, React Native 0.88) and [Expo Router](https://expo.dev/router). Every user-facing page of the Next.js frontend (`../frontend`) has a native screen here, backed by the same Strapi API.
 
 Styled with [Tailwind CSS](https://tailwindcss.com/) via [Uniwind](https://uniwind.dev/); UI primitives from [React Native Reusables](https://reactnativereusables.com).
 The design system is described in [DESIGN.md](DESIGN.md); what each screen must do follows the web spec, `../frontend/SPEC.md`.
@@ -161,6 +161,21 @@ For CI or a headless box, add `-no-window -no-audio -no-boot-anim`, and wait for
 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
 ```
 
+### Building on Windows: path length
+
+`react-native-gesture-handler` 3 generates C++ object files whose path is longer than 260 characters. The CMake that the Android Gradle plugin picks by default (3.22.1) ships ninja 1.10, which stops there with `Filename longer than 260 characters`. To build on Windows:
+
+1. Install a newer CMake from the SDK manager (`sdkmanager "cmake;3.31.6"`); its ninja 1.12 handles long paths.
+2. Have long paths enabled in Windows (`LongPathsEnabled = 1` under `HKLM\SYSTEM\CurrentControlSet\Control\FileSystem`).
+3. After `npx expo prebuild`, point the build at that CMake in `android/local.properties` (prebuild recreates the folder, so write it again each time):
+
+   ```properties
+   sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk
+   cmake.dir=C:/Users/<you>/AppData/Local/Android/Sdk/cmake/3.31.6
+   ```
+
+Building from a short path such as `C:\qbuild\keta` still helps; a OneDrive path makes every native path longer.
+
 ### Running against the emulator
 
 ```bash
@@ -253,9 +268,11 @@ If a hook dependency warning is intentional, suppress it on the line directly ab
 // biome-ignore lint/correctity/useExhaustiveDependencies: depsKey and nonce are re-run triggers, not values read inside the effect.
 ```
 
+**Upgrading the Expo SDK.** Go one SDK at a time with `npx expo install expo@^<sdk>.0.0 --fix`, and read that SDK's changelog first. `--fix` cannot edit `app.config.ts`; when it stops with "Cannot automatically write to dynamic config", add the plugins it lists to `app.json` and run `npx expo install --fix` again. What the 54 → 58 upgrade needed is in the commit messages (`git log --grep "Upgrade to Expo SDK"`). After each step run the checks below, then a web export (`npx expo export --platform web`) and a native build: neither the typecheck nor the Android bundle shows a page that is served without its scripts, or a native build that no longer compiles.
+
 **After changing dependencies**, run `npm run doctor`, `npx expo install --check` and `npm run bundle:android`. The web preview is not enough: web resolves `react-native` to `react-native-web`, so a broken native dependency tree still bundles there. Use `npm update` for in-range updates and do not run `npm audit fix`: it has nested a second, newer `react-native` inside the installed one to satisfy a peer range, which breaks the Android bundle. The audit findings that remain come from the build tooling of the Expo SDK and go away with an SDK upgrade.
 
-`npm run doctor` runs [expo-doctor](https://docs.expo.dev/workflow/expo-doctor/): 18 checks covering dependency version alignment with the installed Expo SDK, native config sanity in `app.json`, and common misconfigurations. Run it after upgrading Expo, after adding a native dependency, and whenever a build fails for a reason you cannot explain. It is read-only — it reports, it never changes your project.
+`npm run doctor` runs [expo-doctor](https://docs.expo.dev/workflow/expo-doctor/): checks covering dependency version alignment with the installed Expo SDK, native config sanity in `app.json`, and common misconfigurations. Run it after upgrading Expo, after adding a native dependency, and whenever a build fails for a reason you cannot explain. It is read-only — it reports, it never changes your project.
 
 ## End-to-end tests (Maestro)
 
@@ -298,7 +315,7 @@ Without component names you are prompted to select interactively; `--all` instal
 
 ## Analytics (Firebase → GA4)
 
-Usage statistics go to the website's GA4 property through Firebase Analytics (`@react-native-firebase` v26, the line for Expo 54 / React Native 0.81). Event names and parameters match the web (`src/lib/analytics-events.ts`): the exam funnel (`deneme_sayfasi_goruntuleme` … `rapor_paylas`, with `kaynak: mobil-uygulama`), `generate_lead` for tutor contacts, and `screen_view` for every route. Every event also carries `platform: app`.
+Usage statistics go to the website's GA4 property through Firebase Analytics (`@react-native-firebase` v26, chosen for Expo 54; it has not been built against SDK 58 yet, so check for a newer line before turning Firebase on). Event names and parameters match the web (`src/lib/analytics-events.ts`): the exam funnel (`deneme_sayfasi_goruntuleme` … `rapor_paylas`, with `kaynak: mobil-uygulama`), `generate_lead` for tutor contacts, and `screen_view` for every route. Every event also carries `platform: app`.
 
 **Nothing is sent without permission.** `firebase.json` turns collection, every consent signal, the advertising ID, SSAID, IDFV and automatic screen reporting off. After the splash screen, the app asks once (`src/components/shared/analytics-consent.tsx`); "İzin verme" and "İzin ver" have the same weight. The choice is kept for 12 months (`ANALITIK_METNI_SURUMU` in `src/lib/analytics-consent.ts`; bump it when the texts change). Profil → Cihazda Saklananlar has the switch; turning it off also deletes this device's analytics id. Only analytics storage is ever granted, never ad signals. iOS is built without the IDFA (`withoutAdIdSupport`), so no App Tracking Transparency prompt is needed; on Android the advertising-ID permissions that Google's measurement library adds are removed (`blockedPermissions` in `app.config.ts`), so Play's "does your app use an advertising ID?" answer is no.
 

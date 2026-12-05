@@ -1,4 +1,4 @@
-import { ScrollViewStyleReset } from 'expo-router/html';
+import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 
 // This file is web-only and used to configure the root HTML for every
@@ -6,8 +6,12 @@ import type { PropsWithChildren } from 'react';
 // The contents of this function only run in Node.js environments and
 // do not have access to the DOM or browser APIs.
 export default function Root({ children }: PropsWithChildren) {
+	// Since SDK 58 the router hands the page's stylesheets, scripts and metadata to the root
+	// HTML as nodes; a root that leaves them out serves a page with no CSS and no JavaScript.
+	const { htmlAttributes, bodyAttributes, headNodes, bodyNodes } = useServerDocumentContext();
+
 	return (
-		<html lang="en" className="bg-background">
+		<html lang="tr" {...htmlAttributes} className="bg-background">
 			<head>
 				<meta charSet="utf-8" />
 				<meta httpEquiv="X-UA-Compatible" content="IE=edge" />
@@ -19,9 +23,12 @@ export default function Root({ children }: PropsWithChildren) {
         */}
 				<ScrollViewStyleReset />
 
-				{/* Add any additional <head> elements that you want globally available on web... */}
+				{headNodes}
 			</head>
-			<body className="bg-background text-foreground">{children}</body>
+			<body {...bodyAttributes} className="bg-background text-foreground">
+				{children}
+				{bodyNodes}
+			</body>
 		</html>
 	);
 }
