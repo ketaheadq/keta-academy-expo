@@ -10,13 +10,17 @@ type AsyncState<T> = {
 
 /**
  * Small data-loading helper: runs `loader` on mount and whenever a caller-supplied dependency
- * changes, ignoring results that arrive after unmount.
+ * changes, ignoring results that arrive after unmount. While a new request runs, `data` keeps
+ * the last successful result.
  */
 export function useAsync<T>(loader: () => Promise<T>, deps: unknown[] = []): AsyncState<T> {
-	const [data, setData] = useState<T | null>(null);
-	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState<string | null>(null);
 	const [nonce, setNonce] = useState(0);
+	// Callers pass a fresh array literal each render, so serialise it to a stable key.
+	const requestKey = `${JSON.stringify(deps)}#${nonce}`;
+	const [data, setData] = useState<T | null>(null);
+	// Which request finished last, and how. `loading` is derived from it, so starting a request
+	// needs no state update of its own.
+	const [settled, setSettled] = useState<{ key: string; error: string | null } | null>(null);
 	const loaderRef = useRef(loader);
 	// Keep the latest loader without writing a ref during render; this effect is declared
 	// before the loading effect, so it has run by the time that one reads the ref.
@@ -24,30 +28,29 @@ export function useAsync<T>(loader: () => Promise<T>, deps: unknown[] = []): Asy
 		loaderRef.current = loader;
 	});
 
-	// Callers pass a fresh array literal each render, so serialise it to a stable dependency.
-	const depsKey = JSON.stringify(deps);
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: depsKey and nonce are intentional re-run triggers, not values read inside the effect.
 	useEffect(() => {
 		let active = true;
-		setLoading(true);
-		setError(null);
 		loaderRef
 			.current()
 			.then((result) => {
-				if (active) setData(result);
+				if (!active) return;
+				setData(result);
+				setSettled({ key: requestKey, error: null });
 			})
 			.catch((cause) => {
 				console.error('useAsync loader failed:', cause);
-				if (active) setError(describeError(cause));
-			})
-			.finally(() => {
-				if (active) setLoading(false);
+				if (active) setSettled({ key: requestKey, error: describeError(cause) });
 			});
 		return () => {
 			active = false;
 		};
-	}, [depsKey, nonce]);
+	}, [requestKey]);
 
-	return { data, loading, error, reload: () => setNonce((n) => n + 1) };
+	const loading = settled?.key !== requestKey;
+	return {
+		data,
+		loading,
+		error: loading ? null : (settled?.error ?? null),
+		reload: () => setNonce((n) => n + 1),
+	};
 }

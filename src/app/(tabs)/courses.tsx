@@ -16,6 +16,7 @@ import { cn, normalizeTurkish } from '@/lib/utils';
 import { useJWT } from '@/stores/auth-store';
 
 const ALL_GRADES = 'Tüm Sınıflar';
+const NO_PROGRESS: Record<string, number> = {};
 const ALL_SUBJECTS = 'Tüm Konular';
 
 /** "10. Sınıf" sorts after "9. Sınıf": by the number the title starts with. */
@@ -31,7 +32,12 @@ export default function CoursesScreen() {
 	const [loading, setLoading] = useState(true);
 	const [refreshing, setRefreshing] = useState(false);
 	const [failed, setFailed] = useState(false);
-	const [progress, setProgress] = useState<Record<string, number>>({});
+	// Progress belongs to the account that loaded it; another (or no) account sees none.
+	const [progressState, setProgressState] = useState<{
+		jwt: string;
+		values: Record<string, number>;
+	} | null>(null);
+	const progress = jwt && progressState?.jwt === jwt ? progressState.values : NO_PROGRESS;
 	const { q } = useLocalSearchParams<{ q?: string }>();
 	const [query, setQuery] = useState(typeof q === 'string' ? q : '');
 	const [filtersOpen, setFiltersOpen] = useState(false);
@@ -41,16 +47,20 @@ export default function CoursesScreen() {
 	// Tapping the active tab again scrolls back to the top.
 	useScrollToTop(listRef);
 
-	const load = useCallback(async () => {
-		setFailed(false);
-		try {
-			setCourses(await getPublishedCourses());
-		} catch {
-			setFailed(true);
-		} finally {
-			setLoading(false);
-		}
-	}, []);
+	/** Fetches the list; every state update happens once the answer is in. */
+	const load = useCallback(
+		() =>
+			getPublishedCourses()
+				.then(
+					(result) => {
+						setCourses(result);
+						setFailed(false);
+					},
+					() => setFailed(true),
+				)
+				.finally(() => setLoading(false)),
+		[],
+	);
 
 	useEffect(() => {
 		void load();
@@ -58,6 +68,7 @@ export default function CoursesScreen() {
 
 	const retry = useCallback(() => {
 		setLoading(true);
+		setFailed(false);
 		void load();
 	}, [load]);
 
@@ -70,13 +81,15 @@ export default function CoursesScreen() {
 	}, [load]);
 
 	// A search from the home screen arrives as ?q=; apply it even when the tab is already open.
-	useEffect(() => {
+	// Adjusted while rendering (React's pattern for state that follows a prop), not in an effect.
+	const [appliedQ, setAppliedQ] = useState(q);
+	if (q !== appliedQ) {
+		setAppliedQ(q);
 		if (typeof q === 'string') setQuery(q);
-	}, [q]);
+	}
 
 	useEffect(() => {
 		let active = true;
-		setProgress({});
 		if (!jwt || !courses.length) return;
 		void Promise.all(
 			courses.map(async (course) => {
@@ -94,7 +107,11 @@ export default function CoursesScreen() {
 				}
 			}),
 		).then((entries) => {
-			if (active) setProgress(Object.fromEntries(entries.filter(Boolean) as [string, number][]));
+			if (!active) return;
+			setProgressState({
+				jwt,
+				values: Object.fromEntries(entries.filter(Boolean) as [string, number][]),
+			});
 		});
 		return () => {
 			active = false;

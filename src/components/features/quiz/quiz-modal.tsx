@@ -63,9 +63,26 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProp
 		expirySubmitAttemptedRef.current = false;
 	}, [quiz.timeLimit]);
 
+	// Opening the modal starts a fresh attempt. The state is reset while rendering (React's
+	// pattern for state that follows a prop); the refs are reset in an effect, since refs must
+	// not be written during render.
+	const [wasVisible, setWasVisible] = useState(false);
+	if (visible !== wasVisible) {
+		setWasVisible(visible);
+		if (visible) {
+			setCurrentIndex(0);
+			setAnswers({});
+			setResult(null);
+			setIsSubmitting(false);
+			setSubmitError(null);
+			setRemainingSeconds(quiz.timeLimit ? quiz.timeLimit * 60 : null);
+		}
+	}
 	useEffect(() => {
-		if (visible) reset();
-	}, [visible, reset]);
+		if (!visible) return;
+		submissionIdRef.current = null;
+		expirySubmitAttemptedRef.current = false;
+	}, [visible]);
 
 	const questions = quiz.questions;
 	const totalQuestions = questions.length;

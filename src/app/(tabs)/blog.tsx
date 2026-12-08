@@ -24,16 +24,20 @@ export default function BlogScreen() {
 	// Tapping the active tab again scrolls back to the top.
 	useScrollToTop(listRef);
 
-	const load = useCallback(async () => {
-		setFailed(false);
-		try {
-			setBlogs(await getBlogs());
-		} catch {
-			setFailed(true);
-		} finally {
-			setLoading(false);
-		}
-	}, []);
+	/** Fetches the list; every state update happens once the answer is in. */
+	const load = useCallback(
+		() =>
+			getBlogs()
+				.then(
+					(result) => {
+						setBlogs(result);
+						setFailed(false);
+					},
+					() => setFailed(true),
+				)
+				.finally(() => setLoading(false)),
+		[],
+	);
 
 	useEffect(() => {
 		void load();
@@ -41,6 +45,7 @@ export default function BlogScreen() {
 
 	const retry = useCallback(() => {
 		setLoading(true);
+		setFailed(false);
 		void load();
 	}, [load]);
 

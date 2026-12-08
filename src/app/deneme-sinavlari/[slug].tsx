@@ -122,10 +122,13 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 	const [result, setResult] = useState<SonucOzeti | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState<string | null>(null);
-	const [draftReady, setDraftReady] = useState(false);
+	const total = deneme.sorular.length;
+	// The exam whose saved draft has been looked at; until then the screen waits.
+	const draftFor = `${deneme.slug}:${total}`;
+	const [draftCheckedFor, setDraftCheckedFor] = useState<string | null>(null);
+	const draftReady = draftCheckedFor === draftFor;
 	const submittedRef = useRef(false);
 
-	const total = deneme.sorular.length;
 	const limitSeconds = deneme.sureDakika * 60;
 
 	useEffect(() => {
@@ -135,7 +138,7 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 	useEffect(() => {
 		let active = true;
 		const key = examDraftKey(deneme.slug);
-		setDraftReady(false);
+		const checking = `${deneme.slug}:${total}`;
 		void (async () => {
 			try {
 				const stored = await secureStorage.getItem(key);
@@ -153,7 +156,7 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 			} catch (error) {
 				console.error('Failed to restore exam draft:', error);
 			} finally {
-				if (active) setDraftReady(true);
+				if (active) setDraftCheckedFor(checking);
 			}
 		})();
 		return () => {
@@ -206,11 +209,8 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 	// whole exam screen from re-rendering every second; only <ExamClock> ticks.
 	useEffect(() => {
 		if (stage !== 'running' || startedAt === null) return;
-		const msLeft = startedAt + limitSeconds * 1000 - Date.now();
-		if (msLeft <= 0) {
-			void finish();
-			return;
-		}
+		// Already over (a restored draft): submit on the next tick, never inside the effect itself.
+		const msLeft = Math.max(0, startedAt + limitSeconds * 1000 - Date.now());
 		const timer = setTimeout(() => void finish(), msLeft);
 		return () => clearTimeout(timer);
 	}, [stage, startedAt, limitSeconds, finish]);
@@ -381,7 +381,8 @@ function RunningStage({
 					</Text>
 					<Text className="text-sm text-muted-foreground">{answered} cevaplandı</Text>
 				</View>
-				<ExamClock startedAt={startedAt} limitSeconds={limitSeconds} />
+				{/* Keyed by the start time: a new attempt mounts a fresh clock with its own state. */}
+				<ExamClock key={startedAt ?? 'idle'} startedAt={startedAt} limitSeconds={limitSeconds} />
 			</View>
 
 			{question ? (
@@ -587,7 +588,6 @@ function ExamClock({
 	const [remaining, setRemaining] = useState(() => remainingSeconds(startedAt, limitSeconds));
 
 	useEffect(() => {
-		setRemaining(remainingSeconds(startedAt, limitSeconds));
 		if (startedAt === null) return;
 		const timer = setInterval(() => {
 			const next = remainingSeconds(startedAt, limitSeconds);

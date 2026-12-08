@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { Star } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { RatingStars } from '@/components/shared/rating-stars';
 import { useAsync } from '@/hooks/use-async';
@@ -74,18 +74,16 @@ export function TutorReviews({
 		[tutor.documentId, jwt],
 	);
 
-	useEffect(() => {
-		if (myReview.loading || myReview.error) return;
-		const mine = myReview.data;
-		setHasReview(Boolean(mine));
-		if (mine) {
-			setRating(mine.rating);
-			setComment(mine.comment);
-		} else {
-			setRating(0);
-			setComment('');
-		}
-	}, [myReview.data, myReview.loading, myReview.error]);
+	// Fill the form from the student's saved review each time a new answer arrives. Adjusted
+	// while rendering (React's pattern for state that follows other data), not in an effect.
+	const loadedReview = myReview.loading || myReview.error ? undefined : myReview.data;
+	const [formFilledFrom, setFormFilledFrom] = useState<typeof loadedReview>(undefined);
+	if (loadedReview !== undefined && loadedReview !== formFilledFrom) {
+		setFormFilledFrom(loadedReview);
+		setHasReview(Boolean(loadedReview));
+		setRating(loadedReview?.rating ?? 0);
+		setComment(loadedReview?.comment ?? '');
+	}
 
 	const summary = publicReviews.data?.meta ?? EMPTY_RATING;
 	const reviews = publicReviews.data?.data ?? [];

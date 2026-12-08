@@ -3,10 +3,10 @@
   "main": "expo-router/entry",
   "version": "0.1.0",
   "scripts": {
-    "dev": "expo start -c",
+    "dev": "node --max-old-space-size=8192 node_modules/expo/bin/cli start -c",
     "android": "expo start -c --android",
     "ios": "expo start -c --ios",
-    "web": "expo start -c --web",
+    "web": "node --max-old-space-size=8192 node_modules/expo/bin/cli start -c --web",
     "lint": "biome check --write ./src --css-parse-tailwind-directives=true",
     "lint:eslint": "eslint .",
     "lint:ci": "biome check ./src --css-parse-tailwind-directives=true && eslint .",

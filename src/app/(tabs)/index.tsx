@@ -55,6 +55,7 @@ import { cn } from '@/lib/utils';
 import { useJWT } from '@/stores/auth-store';
 
 const CARD_GAP = 14;
+const NO_PROGRESS: Record<string, number> = {};
 const SIDE_INSET = 20;
 
 /** Card colors, in turn: light, blue, ink (the web hero's tones). */
@@ -233,7 +234,12 @@ export default function HomeScreen() {
 	const [courses, setCourses] = useState<StrapiCourse[]>([]);
 	const [subjects, setSubjects] = useState<StrapiSubject[]>([]);
 	const [coursesFailed, setCoursesFailed] = useState(false);
-	const [progress, setProgress] = useState<Record<string, number>>({});
+	// Progress belongs to the account that loaded it; another (or no) account sees none.
+	const [progressState, setProgressState] = useState<{
+		jwt: string;
+		values: Record<string, number>;
+	} | null>(null);
+	const progress = jwt && progressState?.jwt === jwt ? progressState.values : NO_PROGRESS;
 	const [loaded, setLoaded] = useState(false);
 	const [refreshing, setRefreshing] = useState(false);
 	const mounted = useRef(true);
@@ -241,8 +247,8 @@ export default function HomeScreen() {
 	// Tapping the active tab again scrolls back to the top.
 	useScrollToTop(scrollRef);
 
+	/** Fetches every section; each state update happens once its answer is in. */
 	const load = useCallback(async () => {
-		setCoursesFailed(false);
 		await Promise.all([
 			getHomeSlides().then((result) => {
 				if (mounted.current) setSlides(result);
@@ -259,7 +265,9 @@ export default function HomeScreen() {
 				.catch(() => {}),
 			getPublishedCourses(3)
 				.then((result) => {
-					if (mounted.current) setCourses(result);
+					if (!mounted.current) return;
+					setCourses(result);
+					setCoursesFailed(false);
 				})
 				.catch(() => {
 					if (mounted.current) setCoursesFailed(true);
@@ -286,7 +294,6 @@ export default function HomeScreen() {
 
 	useEffect(() => {
 		let active = true;
-		setProgress({});
 		if (!jwt || !courses.length) return;
 		void Promise.all(
 			courses.map(async (course) => {
@@ -305,7 +312,10 @@ export default function HomeScreen() {
 			}),
 		).then((entries) => {
 			if (!active) return;
-			setProgress(Object.fromEntries(entries.filter(Boolean) as [string, number][]));
+			setProgressState({
+				jwt,
+				values: Object.fromEntries(entries.filter(Boolean) as [string, number][]),
+			});
 		});
 		return () => {
 			active = false;
@@ -376,7 +386,11 @@ export default function HomeScreen() {
 								Dersler şu anda yüklenemiyor. Bağlantını kontrol edip tekrar dene.
 							</Text>
 							<Pressable
-								onPress={() => void load()}
+								onPress={() => {
+									setCoursesFailed(false);
+									setLoaded(false);
+									void load();
+								}}
 								accessibilityRole="button"
 								className="flex-row items-center gap-2 rounded-full bg-primary px-4 py-2.5 active:bg-primary/90"
 							>

@@ -13,7 +13,7 @@ cp .env.example .env   # then edit if you need a non-default API URL
 npm run dev
 ```
 
-`npm run dev` starts Metro and prints a QR code plus a menu. From there:
+`npm run dev` starts Metro (with an 8 GB Node heap: the static web rendering bundles per request on a cold cache) and prints a QR code plus a menu. From there:
 
 - press `w` to open the app in a browser — no emulator needed, the fastest way to check routing and rendering
 - press `a` to launch on an Android emulator or connected device
@@ -163,16 +163,12 @@ adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do 
 
 ### Building on Windows: path length
 
-`react-native-gesture-handler` 3 generates C++ object files whose path is longer than 260 characters. The CMake that the Android Gradle plugin picks by default (3.22.1) ships ninja 1.10, which stops there with `Filename longer than 260 characters`. To build on Windows:
+`react-native-gesture-handler` 3 generates C++ object files whose path is longer than 260 characters. The CMake that the Android Gradle plugin picks by default (3.22.1) ships ninja 1.10, which stops there with `Filename longer than 260 characters`; ninja 1.12 (CMake 3.31) handles such paths. What a Windows machine needs once:
 
-1. Install a newer CMake from the SDK manager (`sdkmanager "cmake;3.31.6"`); its ninja 1.12 handles long paths.
-2. Have long paths enabled in Windows (`LongPathsEnabled = 1` under `HKLM\SYSTEM\CurrentControlSet\Control\FileSystem`).
-3. After `npx expo prebuild`, point the build at that CMake in `android/local.properties` (prebuild recreates the folder, so write it again each time):
+1. A newer CMake in the Android SDK: `sdkmanager "cmake;3.31.6"` (or Android Studio → SDK Manager → SDK Tools → CMake).
+2. Long paths enabled in Windows (`LongPathsEnabled = 1` under `HKLM\SYSTEM\CurrentControlSet\Control\FileSystem`).
 
-   ```properties
-   sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk
-   cmake.dir=C:/Users/<you>/AppData/Local/Android/Sdk/cmake/3.31.6
-   ```
+The rest is automatic: the config plugin `plugins/with-windows-cmake.js` runs on every `expo prebuild` on Windows and writes the newest CMake in the SDK into `android/local.properties` (`cmake.dir`). It does nothing on macOS, Linux or EAS. If no CMake 3.24+ is installed, prebuild prints a warning with the `sdkmanager` command.
 
 Building from a short path such as `C:\qbuild\keta` still helps; a OneDrive path makes every native path longer.
 
@@ -315,7 +311,7 @@ Without component names you are prompted to select interactively; `--all` instal
 
 ## Analytics (Firebase → GA4)
 
-Usage statistics go to the website's GA4 property through Firebase Analytics (`@react-native-firebase` v26, chosen for Expo 54; it has not been built against SDK 58 yet, so check for a newer line before turning Firebase on). Event names and parameters match the web (`src/lib/analytics-events.ts`): the exam funnel (`deneme_sayfasi_goruntuleme` … `rapor_paylas`, with `kaynak: mobil-uygulama`), `generate_lead` for tutor contacts, and `screen_view` for every route. Every event also carries `platform: app`.
+Usage statistics go to the website's GA4 property through Firebase Analytics (`@react-native-firebase` v26; on SDK 58 it compiles into a release build, checked with placeholder config files). Event names and parameters match the web (`src/lib/analytics-events.ts`): the exam funnel (`deneme_sayfasi_goruntuleme` … `rapor_paylas`, with `kaynak: mobil-uygulama`), `generate_lead` for tutor contacts, and `screen_view` for every route. Every event also carries `platform: app`.
 
 **Nothing is sent without permission.** `firebase.json` turns collection, every consent signal, the advertising ID, SSAID, IDFV and automatic screen reporting off. After the splash screen, the app asks once (`src/components/shared/analytics-consent.tsx`); "İzin verme" and "İzin ver" have the same weight. The choice is kept for 12 months (`ANALITIK_METNI_SURUMU` in `src/lib/analytics-consent.ts`; bump it when the texts change). Profil → Cihazda Saklananlar has the switch; turning it off also deletes this device's analytics id. Only analytics storage is ever granted, never ad signals. iOS is built without the IDFA (`withoutAdIdSupport`), so no App Tracking Transparency prompt is needed; on Android the advertising-ID permissions that Google's measurement library adds are removed (`blockedPermissions` in `app.config.ts`), so Play's "does your app use an advertising ID?" answer is no.
 
