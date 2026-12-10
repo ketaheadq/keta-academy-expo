@@ -429,7 +429,7 @@ export type MyTutorReview = { rating: number; comment: string };
 
 export const EMPTY_RATING: TutorRatingSummary = { count: 0, average: 0, satisfaction: null };
 
-export const STRAPI_URL = process.env.EXPO_PUBLIC_STRAPI_URL || 'https://admin.ketalearn.cloud';
+export const STRAPI_URL = process.env.EXPO_PUBLIC_STRAPI_URL || 'https://ketalearn.cloud';
 
 let authExpiredHandler: (() => void) | null = null;
 
