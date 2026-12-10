@@ -5,14 +5,14 @@ import { CourseCard } from '@/components/shared/course-card';
 import { Reveal } from '@/components/shared/motion';
 import { EmptyState, ErrorState, LoadingState, SectionHeading } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
-import { getCourseIcon } from '@/lib/icons';
 import {
+	type ApiCourse,
 	type CourseProgress,
 	getCourseProgress,
 	getCoursesBySubject,
 	getSubjectBySlug,
-	type StrapiCourse,
-} from '@/lib/strapi';
+} from '@/lib/api';
+import { getCourseIcon } from '@/lib/icons';
 import { useThemeColors } from '@/lib/theme';
 import { normalizeTurkish } from '@/lib/utils';
 import { useJWT } from '@/stores/auth-store';
@@ -96,7 +96,7 @@ export default function SubjectScreen() {
 	const popularSet = new Set(popular);
 	const rest = filtered.filter((course) => !popularSet.has(course));
 
-	const openCourse = (course: StrapiCourse) => router.push(`/courses/${course.slug}`);
+	const openCourse = (course: ApiCourse) => router.push(`/courses/${course.slug}`);
 
 	return (
 		<>

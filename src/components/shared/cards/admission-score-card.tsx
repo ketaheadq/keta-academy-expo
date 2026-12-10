@@ -1,6 +1,6 @@
 import { Award, Calendar, FileText, TrendingUp, Users } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
-import type { StrapiAdmissionScore } from '@/lib/strapi';
+import type { ApiAdmissionScore } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { formatDateTR } from '@/lib/utils';
 
@@ -8,7 +8,7 @@ export function AdmissionScoreCard({
 	item,
 	onPress,
 }: {
-	item: StrapiAdmissionScore;
+	item: ApiAdmissionScore;
 	onPress: () => void;
 }) {
 	const colors = useThemeColors();

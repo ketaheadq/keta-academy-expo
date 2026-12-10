@@ -1,5 +1,5 @@
 # Home leads to the free exam list.
-appId: com.anonymous.ketaakademi
+appId: cloud.ketalearn.app
 name: Exam list
 ---
 - runFlow: subflows/launch.yaml

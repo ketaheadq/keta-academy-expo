@@ -18,17 +18,17 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states
 import { YouTubePlayer } from '@/components/shared/youtube-player';
 import { Image } from '@/components/ui/image';
 import { useAsync } from '@/hooks/use-async';
-import { getLessonExams } from '@/lib/deneme';
-import { openExternalUrl, withAppReturn } from '@/lib/routes';
 import {
+	type ApiQuiz,
 	getCourse,
-	getLessonsByCourseId,
+	getCourseLessons,
 	getUserLessonProgress,
 	mediaUrl,
-	type StrapiQuiz,
 	startCourse,
 	updateLessonProgress,
-} from '@/lib/strapi';
+} from '@/lib/api';
+import { getLessonExams } from '@/lib/deneme';
+import { openExternalUrl, withAppReturn } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import { cn, formatDuration } from '@/lib/utils';
 import { useJWT } from '@/stores/auth-store';
@@ -39,7 +39,7 @@ export default function CourseDetailScreen() {
 	const jwt = useJWT();
 	const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 	const [extraCompleted, setExtraCompleted] = useState<string[]>([]);
-	const [activeQuiz, setActiveQuiz] = useState<StrapiQuiz | null>(null);
+	const [activeQuiz, setActiveQuiz] = useState<ApiQuiz | null>(null);
 	const [completingId, setCompletingId] = useState<string | null>(null);
 	const [progressError, setProgressError] = useState(false);
 	const colors = useThemeColors();
@@ -50,7 +50,7 @@ export default function CourseDetailScreen() {
 		setActiveQuiz(null);
 		const course = await getCourse(slug);
 		if (!course) return null;
-		const links = await getLessonsByCourseId(course.id);
+		const links = await getCourseLessons(course.slug);
 		const exams = await getLessonExams(links.map((link) => link.lesson.documentId));
 		let completed: string[] = [];
 		if (jwt) {
@@ -137,7 +137,7 @@ export default function CourseDetailScreen() {
 		}
 	};
 
-	const openQuiz = (quiz: StrapiQuiz) => {
+	const openQuiz = (quiz: ApiQuiz) => {
 		if (!jwt) {
 			router.push(loginHref);
 			return;
@@ -254,7 +254,7 @@ export default function CourseDetailScreen() {
 
 										{current.quiz?.questions?.length ? (
 											<Pressable
-												onPress={() => openQuiz(current.quiz as StrapiQuiz)}
+												onPress={() => openQuiz(current.quiz as ApiQuiz)}
 												className="flex-row items-center gap-2 rounded-xl border border-input bg-secondary px-5 py-2.5 active:bg-primary/10"
 											>
 												<Target size={16} color={colors.secondaryForeground} />

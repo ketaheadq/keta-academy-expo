@@ -8,24 +8,24 @@ import { VideoCard } from '@/components/shared/cards/video-card';
 import { EmptyState, ErrorState, LoadingState, SectionHeading } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import {
+	type ApiAdmissionScore,
+	type ApiBlog,
+	type ApiPage,
+	type ApiVideo,
 	getAdmissionScoresByPage,
 	getBlogsByPage,
 	getPageBySlug,
 	getVideosByPage,
-	type StrapiAdmissionScore,
-	type StrapiBlog,
-	type StrapiPage,
-	type StrapiVideo,
-} from '@/lib/strapi';
+} from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { normalizeTurkish } from '@/lib/utils';
 
 type ListingData =
-	| { kind: 'admission'; page: StrapiPage; items: StrapiAdmissionScore[] }
-	| { kind: 'video'; page: StrapiPage; items: StrapiVideo[] }
-	| { kind: 'blog'; page: StrapiPage; items: StrapiBlog[] }
-	| { kind: 'tools'; page: StrapiPage }
-	| { kind: 'unknown'; page: StrapiPage }
+	| { kind: 'admission'; page: ApiPage; items: ApiAdmissionScore[] }
+	| { kind: 'video'; page: ApiPage; items: ApiVideo[] }
+	| { kind: 'blog'; page: ApiPage; items: ApiBlog[] }
+	| { kind: 'tools'; page: ApiPage }
+	| { kind: 'unknown'; page: ApiPage }
 	| null;
 
 type ListableItem = { id: number; slug: string; title: string; isPopular: boolean };

@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import type * as React from 'react';
 import { Alert, Linking, Text, type TextStyle, View } from 'react-native';
 import { Image } from '@/components/ui/image';
+import { type ApiBlock, mediaUrl } from '@/lib/api';
 import { appHref, toAppRoute } from '@/lib/routes';
-import { mediaUrl, type StrapiBlock } from '@/lib/strapi';
 import { type AppTheme, CODE_FONT, useThemeColors } from '@/lib/theme';
 
 type InlineChild = {
@@ -111,7 +111,7 @@ const HEADING_CLASS: Record<number, string> = {
 	6: 'mb-2 font-semibold text-sm text-foreground',
 };
 
-function Block({ block, index }: { block: StrapiBlock; index: number }) {
+function Block({ block, index }: { block: ApiBlock; index: number }) {
 	const colors = useThemeColors();
 	const children = block.children as InlineChild[] | undefined;
 	const key = `block-${index}`;
@@ -205,10 +205,10 @@ function Block({ block, index }: { block: StrapiBlock; index: number }) {
 }
 
 /**
- * Renders Strapi rich-text blocks with native components, mirroring the web app's
+ * Renders the API's rich-text blocks with native components, mirroring the web app's
  * `BlocksRenderer` configuration (paragraph, heading, list, quote, code, image, link).
  */
-export function RichText({ blocks }: { blocks?: StrapiBlock[] | null }) {
+export function RichText({ blocks }: { blocks?: ApiBlock[] | null }) {
 	if (!blocks?.length) return null;
 	return (
 		<View>

@@ -1,5 +1,5 @@
 # Cold start with empty storage: system theme, signed out, no saved choices.
-appId: com.anonymous.ketaakademi
+appId: cloud.ketalearn.app
 ---
 - launchApp:
     clearState: true

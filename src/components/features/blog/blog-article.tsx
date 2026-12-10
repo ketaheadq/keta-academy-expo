@@ -4,11 +4,11 @@ import { Calendar, ChevronRight, Clock, Link2, Share2, User } from 'lucide-react
 import { Alert, Pressable, Share, Text, View } from 'react-native';
 import { RichText } from '@/components/shared/rich-text';
 import { SectionHeading } from '@/components/shared/states';
-import type { StrapiBlog } from '@/lib/strapi';
+import type { ApiBlog } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { extractTextFromBlocks, formatDateTR } from '@/lib/utils';
 
-export function BlogArticle({ blog }: { blog: StrapiBlog }) {
+export function BlogArticle({ blog }: { blog: ApiBlog }) {
 	const colors = useThemeColors();
 	const webUrl = `https://ketalearn.cloud/sayfalar/${blog.page?.slug ?? ''}/${blog.slug}`;
 	const wordCount = extractTextFromBlocks(blog.content).split(/\s+/).filter(Boolean).length;

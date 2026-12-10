@@ -1,5 +1,5 @@
 # Smoke test: the app starts and each of the four tabs shows its screen.
-appId: com.anonymous.ketaakademi
+appId: cloud.ketalearn.app
 name: Tabs open
 tags:
   - smoke

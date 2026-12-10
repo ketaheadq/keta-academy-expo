@@ -1,5 +1,5 @@
 # A search typed on the home screen opens Dersler with the same query.
-appId: com.anonymous.ketaakademi
+appId: cloud.ketalearn.app
 name: Search from home
 ---
 - runFlow: subflows/launch.yaml

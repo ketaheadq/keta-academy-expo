@@ -4,8 +4,8 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { LoadingState } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
+import { getPrivacyPolicy } from '@/lib/api';
 import { openExternalUrl } from '@/lib/routes';
-import { getPrivacyPolicy } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
 import { extractTextFromBlocks, formatDateTR } from '@/lib/utils';
 

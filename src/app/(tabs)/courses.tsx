@@ -8,9 +8,9 @@ import { Reveal } from '@/components/shared/motion';
 import { SearchField } from '@/components/shared/search-field';
 import { CardSkeletonList } from '@/components/shared/skeleton';
 import { EmptyState } from '@/components/shared/states';
+import { type ApiCourse, getCourseProgress, getPublishedCourses } from '@/lib/api';
 import { selectionFeedback } from '@/lib/haptics';
 import { invalidateRequestCache } from '@/lib/request-cache';
-import { getCourseProgress, getPublishedCourses, type StrapiCourse } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
 import { cn, normalizeTurkish } from '@/lib/utils';
 import { useJWT } from '@/stores/auth-store';
@@ -28,7 +28,7 @@ export default function CoursesScreen() {
 	const router = useRouter();
 	const colors = useThemeColors();
 	const jwt = useJWT();
-	const [courses, setCourses] = useState<StrapiCourse[]>([]);
+	const [courses, setCourses] = useState<ApiCourse[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [refreshing, setRefreshing] = useState(false);
 	const [failed, setFailed] = useState(false);
@@ -43,7 +43,7 @@ export default function CoursesScreen() {
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	const [grade, setGrade] = useState(ALL_GRADES);
 	const [subject, setSubject] = useState(ALL_SUBJECTS);
-	const listRef = useRef<FlatList<StrapiCourse>>(null);
+	const listRef = useRef<FlatList<ApiCourse>>(null);
 	// Tapping the active tab again scrolls back to the top.
 	useScrollToTop(listRef);
 

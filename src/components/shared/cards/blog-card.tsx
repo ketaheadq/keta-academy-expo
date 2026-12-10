@@ -1,11 +1,11 @@
 import { ArrowRight, Calendar, FileText } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { Image } from '@/components/ui/image';
-import { mediaUrl, type StrapiBlog } from '@/lib/strapi';
+import { type ApiBlog, mediaUrl } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { extractTextFromBlocks, formatDateTR } from '@/lib/utils';
 
-export function BlogCard({ blog, onPress }: { blog: StrapiBlog; onPress: () => void }) {
+export function BlogCard({ blog, onPress }: { blog: ApiBlog; onPress: () => void }) {
 	const colors = useThemeColors();
 	const imageUri = mediaUrl(blog.image?.url);
 	const preview =

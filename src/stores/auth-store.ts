@@ -1,15 +1,15 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { setAuthExpiredHandler } from '@/lib/api';
 import {
+	type ApiUser,
 	clearPendingGoogleAuth,
 	completeGoogleSignIn,
-	convertStrapiUser,
 	getCurrentUser,
 	signInWithGoogle as googleSignIn,
-	type StrapiUser,
+	toAppUser,
 } from '@/lib/auth';
 import { secureStorage } from '@/lib/storage';
-import { setAuthExpiredHandler } from '@/lib/strapi';
 
 interface User {
 	id: string;
@@ -34,7 +34,7 @@ interface AuthActions {
 	signOut: () => Promise<void>;
 	clearError: () => void;
 	setLoading: (loading: boolean) => void;
-	setAuth: (jwt: string, strapiUser: StrapiUser, returnTo?: string | null) => void;
+	setAuth: (jwt: string, apiUser: ApiUser, returnTo?: string | null) => void;
 	refreshUser: () => Promise<void>;
 	setHydrated: (hydrated: boolean) => void;
 }
@@ -97,10 +97,10 @@ export const useAuthStore = create<AuthStore>()(
 				}
 			},
 
-			setAuth: (jwt: string, strapiUser: StrapiUser, returnTo: string | null = null) => {
+			setAuth: (jwt: string, apiUser: ApiUser, returnTo: string | null = null) => {
 				set({
 					jwt,
-					user: convertStrapiUser(strapiUser),
+					user: toAppUser(apiUser),
 					isAuthenticated: true,
 					isLoading: false,
 					error: null,
@@ -116,13 +116,13 @@ export const useAuthStore = create<AuthStore>()(
 				}
 
 				try {
-					const strapiUser = await getCurrentUser(jwt);
+					const apiUser = await getCurrentUser(jwt);
 					if (get().jwt !== jwt) return;
-					if (!strapiUser) {
+					if (!apiUser) {
 						await get().signOut();
 						return;
 					}
-					set({ user: convertStrapiUser(strapiUser), isAuthenticated: true });
+					set({ user: toAppUser(apiUser), isAuthenticated: true });
 				} catch (error) {
 					console.error('Failed to refresh user:', error);
 				}

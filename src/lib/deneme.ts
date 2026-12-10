@@ -1,5 +1,5 @@
+import { API_URL, type ApiBlock } from '@/lib/api';
 import { cachedRequest } from '@/lib/request-cache';
-import { STRAPI_URL, type StrapiBlock } from '@/lib/strapi';
 
 /** Free mock exams ("deneme sınavları"): types and API calls. */
 
@@ -29,7 +29,7 @@ export type DenemeSummary = {
 
 export type Soru = {
 	no: number;
-	metin: StrapiBlock[];
+	metin: ApiBlock[];
 	gorsel: Media;
 	secenekler: { harf: string; metin: string; gorsel: Media }[];
 };
@@ -68,7 +68,7 @@ export const SINAV_TURU_LABEL: Record<DenemeSummary['sinavTuru'], string> = {
 export function resolveMedia(media: Media): Media {
 	if (!media?.url) return media;
 	if (/^https?:\/\//.test(media.url)) return media;
-	return { ...media, url: `${STRAPI_URL}${media.url}` };
+	return { ...media, url: `${API_URL}${media.url}` };
 }
 
 export function getDenemeler(): Promise<DenemeSummary[]> {
@@ -76,7 +76,7 @@ export function getDenemeler(): Promise<DenemeSummary[]> {
 }
 
 async function requestDenemeler(): Promise<DenemeSummary[]> {
-	const response = await fetch(`${STRAPI_URL}/api/denemeler`, {
+	const response = await fetch(`${API_URL}/api/denemeler`, {
 		headers: { 'Content-Type': 'application/json' },
 	});
 	if (!response.ok) throw new Error(`Denemeler yüklenemedi (${response.status})`);
@@ -89,7 +89,7 @@ export function getDeneme(slug: string): Promise<DenemeDetail | null> {
 }
 
 async function requestDeneme(slug: string): Promise<DenemeDetail | null> {
-	const response = await fetch(`${STRAPI_URL}/api/denemeler/${encodeURIComponent(slug)}`, {
+	const response = await fetch(`${API_URL}/api/denemeler/${encodeURIComponent(slug)}`, {
 		headers: { 'Content-Type': 'application/json' },
 	});
 	if (response.status === 404) return null;
@@ -105,7 +105,7 @@ export async function getLessonExams(
 	if (!lessonDocumentIds.length) return {};
 	try {
 		const response = await fetch(
-			`${STRAPI_URL}/api/denemeler/ders-eslesme?dersler=${lessonDocumentIds
+			`${API_URL}/api/denemeler/ders-eslesme?dersler=${lessonDocumentIds
 				.map(encodeURIComponent)
 				.join(',')}`,
 			{ headers: { 'Content-Type': 'application/json' } },
@@ -128,7 +128,7 @@ export class DenemeApiError extends Error {
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {
-	const response = await fetch(`${STRAPI_URL}/api/${path}`, {
+	const response = await fetch(`${API_URL}/api/${path}`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(body),
@@ -177,7 +177,7 @@ export function addParentNumber(raporAnahtari: string, input: Omit<RaporTalebiIn
 }
 
 export async function getRaporOzeti(key: string): Promise<RaporOzeti | null> {
-	const response = await fetch(`${STRAPI_URL}/api/raporlar/${encodeURIComponent(key)}`, {
+	const response = await fetch(`${API_URL}/api/raporlar/${encodeURIComponent(key)}`, {
 		headers: { 'Content-Type': 'application/json' },
 	});
 	if (response.status === 404) return null;
@@ -187,7 +187,7 @@ export async function getRaporOzeti(key: string): Promise<RaporOzeti | null> {
 
 /** Direct link to the generated PDF report; opened in the system browser. */
 export function raporPdfUrl(key: string) {
-	return `${STRAPI_URL}/api/raporlar/${encodeURIComponent(key)}/pdf`;
+	return `${API_URL}/api/raporlar/${encodeURIComponent(key)}/pdf`;
 }
 
 /** Every "why we ask for your number" bullet in the report request form. */

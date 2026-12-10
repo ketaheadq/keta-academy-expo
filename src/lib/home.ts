@@ -1,5 +1,5 @@
+import { API_URL, mediaUrl } from '@/lib/api';
 import { cachedRequest } from '@/lib/request-cache';
-import { STRAPI_URL } from '@/lib/strapi';
 
 export type Slide = {
 	id: string | number;
@@ -8,15 +8,6 @@ export type Slide = {
 	butonYazisi: string | null;
 	link: string | null;
 	gorselUrl: string | null;
-};
-
-type StrapiSlide = {
-	id: number;
-	baslik: string;
-	altMetin: string | null;
-	butonYazisi: string | null;
-	link: string | null;
-	gorsel: { url: string } | null;
 };
 
 /** The hero cards used when no slide is set up in the panel ("Anasayfa Slaytı") yet. */
@@ -53,23 +44,9 @@ export function getHomeSlides(): Promise<Slide[]> {
 }
 
 async function requestHomeSlides(): Promise<Slide[]> {
-	const response = await fetch(
-		`${STRAPI_URL}/api/anasayfa-slaytlari?filters[aktif][$eq]=true&sort[0]=sira:asc&populate[gorsel][fields][0]=url&pagination[pageSize]=10`,
-		{ headers: { 'Content-Type': 'application/json' } },
-	);
+	const response = await fetch(`${API_URL}/api/mobile/slides`);
 	if (!response.ok) throw new Error(`Slaytlar yüklenemedi (${response.status})`);
-	const json = (await response.json()) as { data?: StrapiSlide[] };
-	const slides: Slide[] = (json.data ?? []).map((s) => ({
-		id: s.id,
-		baslik: s.baslik,
-		altMetin: s.altMetin,
-		butonYazisi: s.butonYazisi,
-		link: s.link,
-		gorselUrl: s.gorsel?.url
-			? s.gorsel.url.startsWith('/')
-				? `${STRAPI_URL}${s.gorsel.url}`
-				: s.gorsel.url
-			: null,
-	}));
+	const { data } = (await response.json()) as { data?: Slide[] };
+	const slides = (data ?? []).map((slide) => ({ ...slide, gorselUrl: mediaUrl(slide.gorselUrl) }));
 	return slides.length ? slides : DEFAULT_SLIDES;
 }

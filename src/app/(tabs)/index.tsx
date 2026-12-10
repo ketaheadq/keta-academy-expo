@@ -38,17 +38,17 @@ import { SearchField } from '@/components/shared/search-field';
 import { CardSkeletonList } from '@/components/shared/skeleton';
 import { SectionHeading } from '@/components/shared/states';
 import { Image } from '@/components/ui/image';
+import {
+	type ApiCourse,
+	type ApiSubject,
+	getCourseProgress,
+	getPublishedCourses,
+	getSubjects,
+} from '@/lib/api';
 import { type DenemeSummary, getDenemeler } from '@/lib/deneme';
 import { DEFAULT_SLIDES, getHomeSlides, type Slide } from '@/lib/home';
 import { invalidateRequestCache } from '@/lib/request-cache';
 import { openExternalUrl, SITE_ORIGIN, toAppRoute } from '@/lib/routes';
-import {
-	getCourseProgress,
-	getPublishedCourses,
-	getSubjects,
-	type StrapiCourse,
-	type StrapiSubject,
-} from '@/lib/strapi';
 import { subjectColor } from '@/lib/subject-style';
 import { BRAND, useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
@@ -165,7 +165,7 @@ function SlideCard({
 }
 
 /**
- * Home hero: one question with a search box, then the slides from Strapi
+ * Home hero: one question with a search box, then the slides from the admin panel
  * ("Anasayfa Slaytı") as a row of cards that scrolls sideways.
  */
 function HomeHero({ slides }: { slides: Slide[] }) {
@@ -231,8 +231,8 @@ export default function HomeScreen() {
 	const jwt = useJWT();
 	const [slides, setSlides] = useState<Slide[]>(DEFAULT_SLIDES);
 	const [denemeler, setDenemeler] = useState<DenemeSummary[]>([]);
-	const [courses, setCourses] = useState<StrapiCourse[]>([]);
-	const [subjects, setSubjects] = useState<StrapiSubject[]>([]);
+	const [courses, setCourses] = useState<ApiCourse[]>([]);
+	const [subjects, setSubjects] = useState<ApiSubject[]>([]);
 	const [coursesFailed, setCoursesFailed] = useState(false);
 	// Progress belongs to the account that loaded it; another (or no) account sees none.
 	const [progressState, setProgressState] = useState<{

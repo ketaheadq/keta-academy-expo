@@ -1,13 +1,13 @@
 import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
+import { API_URL } from '@/lib/api';
 import { safeAppReturnPath } from '@/lib/routes';
 import { secureStorage } from '@/lib/storage';
-import { STRAPI_URL } from '@/lib/strapi';
 
 WebBrowser.maybeCompleteAuthSession();
 
-export interface StrapiUser {
+export interface ApiUser {
 	id: number;
 	documentId?: string;
 	username: string;
@@ -19,9 +19,9 @@ export interface StrapiUser {
 	updatedAt: string;
 }
 
-export interface StrapiAuthResponse {
+export interface ApiAuthResponse {
 	jwt: string;
-	user: StrapiUser;
+	user: ApiUser;
 }
 
 export interface AuthError {
@@ -40,7 +40,7 @@ interface PendingGoogleAuth {
 }
 
 export type GoogleAuthCallback =
-	| { jwt: string; user: StrapiUser; returnTo: string | null }
+	| { jwt: string; user: ApiUser; returnTo: string | null }
 	| { error: string };
 
 const PENDING_GOOGLE_AUTH_KEY = 'keta-google-auth-state';
@@ -55,7 +55,7 @@ export async function clearPendingGoogleAuth(): Promise<void> {
 }
 
 /**
- * `onay`: the account-text version the student agreed to (`HESAP_METNI_SURUMU`). Strapi stores
+ * `onay`: the account-text version the student agreed to (`HESAP_METNI_SURUMU`). The backend stores
  * it on the account with its own timestamp.
  */
 export async function signInWithGoogle(returnTo?: string | null, onay?: string) {
@@ -73,7 +73,7 @@ export async function signInWithGoogle(returnTo?: string | null, onay?: string) 
 		} satisfies PendingGoogleAuth),
 	);
 
-	const authUrl = `${STRAPI_URL}/api/auth/google?mobile=true&redirect=${encodeURIComponent(redirectUri)}${
+	const authUrl = `${API_URL}/api/auth/google?mobile=true&redirect=${encodeURIComponent(redirectUri)}${
 		onay ? `&onay=${encodeURIComponent(onay)}` : ''
 	}`;
 	try {
@@ -84,9 +84,9 @@ export async function signInWithGoogle(returnTo?: string | null, onay?: string) 
 	}
 }
 
-function isStrapiUser(value: unknown): value is StrapiUser {
+function isApiUser(value: unknown): value is ApiUser {
 	if (!value || typeof value !== 'object') return false;
-	const user = value as Partial<StrapiUser>;
+	const user = value as Partial<ApiUser>;
 	return (
 		typeof user.id === 'number' &&
 		typeof user.username === 'string' &&
@@ -134,15 +134,15 @@ export async function completeGoogleSignIn(url: string): Promise<GoogleAuthCallb
 
 	try {
 		const user: unknown = JSON.parse(serializedUser);
-		if (!isStrapiUser(user)) return { error: 'Google kullanıcı bilgileri geçersiz.' };
+		if (!isApiUser(user)) return { error: 'Google kullanıcı bilgileri geçersiz.' };
 		return { jwt: token, user, returnTo: safeAppReturnPath(pending.returnTo) };
 	} catch {
 		return { error: 'Google kullanıcı bilgileri okunamadı.' };
 	}
 }
 
-export async function getCurrentUser(jwt: string): Promise<StrapiUser | null> {
-	const response = await fetch(`${STRAPI_URL}/api/users/me`, {
+export async function getCurrentUser(jwt: string): Promise<ApiUser | null> {
+	const response = await fetch(`${API_URL}/api/users/me`, {
 		headers: {
 			Authorization: `Bearer ${jwt}`,
 			'Content-Type': 'application/json',
@@ -153,10 +153,10 @@ export async function getCurrentUser(jwt: string): Promise<StrapiUser | null> {
 	if (!response.ok) {
 		throw new Error('Oturum bilgisi alınamadı.');
 	}
-	return (await response.json()) as StrapiUser;
+	return (await response.json()) as ApiUser;
 }
 
-export function convertStrapiUser(strapiUser: StrapiUser): {
+export function toAppUser(apiUser: ApiUser): {
 	id: string;
 	email: string;
 	name: string;
@@ -164,10 +164,10 @@ export function convertStrapiUser(strapiUser: StrapiUser): {
 	verified: boolean;
 } {
 	return {
-		email: strapiUser.email,
-		name: strapiUser.username,
-		verified: strapiUser.confirmed,
-		id: strapiUser.id.toString(),
+		email: apiUser.email,
+		name: apiUser.username,
+		verified: apiUser.confirmed,
+		id: apiUser.id.toString(),
 		picture: undefined,
 	};
 }

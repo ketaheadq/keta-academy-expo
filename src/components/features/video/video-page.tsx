@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, Share, Text, View } from 'react-native';
 import { YouTubePlayer } from '@/components/shared/youtube-player';
 import { Image } from '@/components/ui/image';
-import type { StrapiVideo } from '@/lib/strapi';
+import type { ApiVideo } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { cn, extractYouTubeVideoId, formatDateTR } from '@/lib/utils';
 
@@ -12,7 +12,7 @@ function youtubeThumbnail(href: string): string | null {
 	return id ? `https://img.youtube.com/vi/${id}/mqdefault.jpg` : null;
 }
 
-export function VideoPage({ video }: { video: StrapiVideo }) {
+export function VideoPage({ video }: { video: ApiVideo }) {
 	const colors = useThemeColors();
 	const allVideos = useMemo(() => [video, ...(video.related_datas ?? [])], [video]);
 	const [currentIndex, setCurrentIndex] = useState(0);

@@ -4,15 +4,15 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { RatingStars } from '@/components/shared/rating-stars';
 import { useAsync } from '@/hooks/use-async';
-import { withAppReturn } from '@/lib/routes';
 import {
+	type ApiTutoringProfile,
 	deleteTutorReview,
 	EMPTY_RATING,
 	getMyTutorReview,
 	getTutorReviews,
-	type StrapiTutoringProfile,
 	saveTutorReview,
-} from '@/lib/strapi';
+} from '@/lib/api';
+import { withAppReturn } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import { cn, formatDateTR, formatNumberTR } from '@/lib/utils';
 import { useIsAuthenticated, useJWT } from '@/stores/auth-store';
@@ -56,7 +56,7 @@ export function TutorReviews({
 	tutor,
 	returnPath,
 }: {
-	tutor: StrapiTutoringProfile;
+	tutor: ApiTutoringProfile;
 	returnPath?: string;
 }) {
 	const jwt = useJWT();

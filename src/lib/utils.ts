@@ -1,6 +1,6 @@
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import type { StrapiBlock } from '@/lib/strapi';
+import type { ApiBlock } from '@/lib/api';
 
 export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
@@ -24,7 +24,7 @@ function extractNodeText(node: any): string {
 	return node.children.map(extractNodeText).join('');
 }
 
-export const extractTextFromBlocks = (blocks?: StrapiBlock[] | null): string => {
+export const extractTextFromBlocks = (blocks?: ApiBlock[] | null): string => {
 	if (!blocks || !Array.isArray(blocks)) return '';
 	return blocks.map((block) => extractNodeText(block)).join('\n\n');
 };
@@ -178,7 +178,7 @@ export function formatClock(totalSeconds: number): string {
 }
 
 /**
- * Turns a phone number as typed in Strapi ("0555 123 45 67", "+90 555…", "555-123-45-67")
+ * Turns a phone number as typed in the admin panel ("0555 123 45 67", "+90 555…", "555-123-45-67")
  * into international digits ("905551234567"). Returns null when it isn't a usable number.
  */
 export function toInternationalDigits(phone?: string | null): string | null {

@@ -4,13 +4,13 @@ import { CourseCard } from '@/components/shared/course-card';
 import { Reveal } from '@/components/shared/motion';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
-import { withAppReturn } from '@/lib/routes';
 import {
+	type ApiCourse,
 	getCourseProgress,
 	getCoursesByDocumentIds,
 	getMyCourses,
-	type StrapiCourse,
-} from '@/lib/strapi';
+} from '@/lib/api';
+import { withAppReturn } from '@/lib/routes';
 import { useJWT } from '@/stores/auth-store';
 
 export default function DerslerimScreen() {
@@ -18,7 +18,7 @@ export default function DerslerimScreen() {
 	const jwt = useJWT();
 
 	const { data, loading, error, reload } = useAsync(async () => {
-		if (!jwt) return { courses: [] as StrapiCourse[], progress: new Map<string, number>() };
+		if (!jwt) return { courses: [] as ApiCourse[], progress: new Map<string, number>() };
 		const mine = await getMyCourses(jwt);
 		const courses = await getCoursesByDocumentIds(mine.map((item) => item.documentId));
 		const progress = new Map<string, number>();

@@ -14,14 +14,14 @@ import { TutorCard } from '@/components/features/tutoring/tutor-card';
 import { EmptyState, ErrorState, LoadingState, PageTitle } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import {
+	type ApiTutoringProfile,
 	EMPTY_RATING,
 	getContactPage,
 	getTutoringProfiles,
 	getTutorRatingSummaries,
-	type StrapiTutoringProfile,
 	type TutorRatingSummary,
 	tutorPath,
-} from '@/lib/strapi';
+} from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { cn, normalizeTurkish } from '@/lib/utils';
 
@@ -74,7 +74,7 @@ const STEPS = [
 ];
 
 // Stable identity so the memoised lists below don't recompute on every render while loading.
-const NO_TUTORS: StrapiTutoringProfile[] = [];
+const NO_TUTORS: ApiTutoringProfile[] = [];
 
 export default function TutoringListScreen() {
 	const router = useRouter();
@@ -100,7 +100,7 @@ export default function TutoringListScreen() {
 	const ratings = data?.ratings;
 	const fallbackPhone = data?.fallbackPhone ?? null;
 
-	const ratingOf = (tutor: StrapiTutoringProfile): TutorRatingSummary =>
+	const ratingOf = (tutor: ApiTutoringProfile): TutorRatingSummary =>
 		ratings?.[tutor.documentId] ?? EMPTY_RATING;
 
 	const subjectFilters = useMemo(() => {
@@ -116,7 +116,7 @@ export default function TutoringListScreen() {
 	}, [tutors]);
 
 	const filteredTutors = useMemo(() => {
-		const rating = (tutor: StrapiTutoringProfile): TutorRatingSummary =>
+		const rating = (tutor: ApiTutoringProfile): TutorRatingSummary =>
 			ratings?.[tutor.documentId] ?? EMPTY_RATING;
 		const query = normalizeTurkish(searchQuery.trim());
 		return tutors

@@ -31,7 +31,7 @@ Run the project’s full verification gates, preserve a working phone build, and
    - For timing-sensitive UI, require a visible browser or awake physical device.
    - Inspect device logs for `FATAL EXCEPTION`, `ReactNoCrashSoftException`, `CppException`, and unhandled Worklets errors.
 4. Verify project-specific flows when relevant:
-   - App package: `com.anonymous.ketaakademi`
+   - App package: `cloud.ketalearn.app`
    - Metro port: `8081`; run `adb reverse tcp:8081 tcp:8081` for USB.
    - Check Home, Dersler, Blog, Profil, authentication gates, theme persistence, API-backed content, and the complete exam submission/result flow.
 5. Confirm the final installed APK matches the current source and dependencies. Repeat startup after a cold launch and keep the app in the foreground during touch tests.

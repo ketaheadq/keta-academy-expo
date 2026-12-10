@@ -9,33 +9,33 @@ import { RichText } from '@/components/shared/rich-text';
 import { EmptyState, ErrorState, LoadingState, SectionHeading } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import {
+	type ApiAdmissionScore,
+	type ApiBlock,
+	type ApiBlog,
+	type ApiPage,
+	type ApiVideo,
 	getAdmissionScoreBySlug,
 	getAdmissionScoreTableDataBySlug,
 	getBlogBySlug,
 	getPageBySlug,
 	getVideoBySlug,
-	type StrapiAdmissionScore,
-	type StrapiBlock,
-	type StrapiBlog,
-	type StrapiPage,
-	type StrapiVideo,
-} from '@/lib/strapi';
+} from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 
 type DetailData =
 	| { kind: 'missing-page' }
 	| {
 			kind: 'admission';
-			page: StrapiPage;
-			item: StrapiAdmissionScore | null;
+			page: ApiPage;
+			item: ApiAdmissionScore | null;
 			tableData: string | null;
 	  }
-	| { kind: 'video'; page: StrapiPage; item: StrapiVideo | null }
-	| { kind: 'blog'; page: StrapiPage; item: StrapiBlog | null }
-	| { kind: 'unsupported'; page: StrapiPage };
+	| { kind: 'video'; page: ApiPage; item: ApiVideo | null }
+	| { kind: 'blog'; page: ApiPage; item: ApiBlog | null }
+	| { kind: 'unsupported'; page: ApiPage };
 
-function buildPreviewBlocks(blocks: StrapiBlock[]): StrapiBlock[] {
-	const preview: StrapiBlock[] = [];
+function buildPreviewBlocks(blocks: ApiBlock[]): ApiBlock[] {
+	const preview: ApiBlock[] = [];
 	for (const block of blocks) {
 		if (block.type !== 'paragraph') {
 			preview.push(block);
@@ -60,7 +60,7 @@ function buildPreviewBlocks(blocks: StrapiBlock[]): StrapiBlock[] {
 	return preview;
 }
 
-function ExpandableDetailsCard({ title, blocks }: { title: string; blocks: StrapiBlock[] }) {
+function ExpandableDetailsCard({ title, blocks }: { title: string; blocks: ApiBlock[] }) {
 	const [expanded, setExpanded] = useState(false);
 	const colors = useThemeColors();
 	const preview = useMemo(() => buildPreviewBlocks(blocks), [blocks]);

@@ -14,7 +14,8 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "cloud.ketalearn.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -22,7 +23,7 @@
         "monochromeImage": "./src/assets/images/adaptive-icon-monochrome.png",
         "backgroundColor": "#2952E3"
       },
-      "package": "com.anonymous.ketaakademi"
+      "package": "cloud.ketalearn.app"
     },
     "web": {
       "bundler": "metro",

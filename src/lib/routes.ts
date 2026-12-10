@@ -27,7 +27,7 @@ export function withAppReturn(path: string, returnTo?: string | null): Href {
 }
 
 /**
- * Maps a web-app path (what Strapi editors type into `link` fields) onto the equivalent
+ * Maps a web-app path (what editors type in the admin panel into `link` fields) onto the equivalent
  * expo-router route. The course listing is a tab named `courses`, so `/kurslar` needs rewriting;
  * every other web path has a native screen at the same path.
  */

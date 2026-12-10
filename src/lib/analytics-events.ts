@@ -3,7 +3,7 @@ import { trackEvent } from '@/lib/analytics';
 /**
  * The website's GA4 events (frontend/src/lib/deneme-tracking.ts and contact.ts), with the
  * same names and parameters so app and web land in the same reports. `kaynak` matches what
- * the app sends to Strapi with each exam.
+ * the app sends to the backend with each exam.
  */
 type DenemeEvent =
 	| 'deneme_sayfasi_goruntuleme'

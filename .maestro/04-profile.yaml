@@ -1,5 +1,5 @@
 # Profil: the theme choice sticks after a restart, and the menu rows open their screens.
-appId: com.anonymous.ketaakademi
+appId: cloud.ketalearn.app
 name: Profile theme and menu
 ---
 - runFlow: subflows/launch.yaml

@@ -4,7 +4,7 @@ import { secureStorage } from '@/lib/storage';
  * The account texts a student agrees to before Google creates their account (same wording and
  * version as the web, `HESAP_METNI_SURUMU` in frontend/src/lib/consent.ts): "Hizmet Şartları'nı
  * okudum ve kabul ediyorum" and "aydınlatma metnini okudum ve anladım" (KVKK decision
- * 2026/347). The version goes to Strapi with the sign-in, which stores it with its own time.
+ * 2026/347). The version goes to the backend with the sign-in, which stores it with its own time.
  *
  * Bump it together with the web whenever either text changes.
  */
@@ -35,6 +35,6 @@ export async function saveAccountConsent(): Promise<void> {
 			JSON.stringify({ surum: HESAP_METNI_SURUMU, tarih: new Date().toISOString() }),
 		);
 	} catch {
-		// Not remembered on this device; Strapi still records it with the sign-in.
+		// Not remembered on this device; the backend still records it with the sign-in.
 	}
 }

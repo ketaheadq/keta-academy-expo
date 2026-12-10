@@ -1,6 +1,6 @@
 # Keta Akademi — mobil
 
-The [KetaLearn](https://ketalearn.cloud) web app ported to React Native with [Expo](https://expo.dev/) (SDK 58, React Native 0.88) and [Expo Router](https://expo.dev/router). Every user-facing page of the Next.js frontend (`../frontend`) has a native screen here, backed by the same Strapi API.
+The [KetaLearn](https://ketalearn.cloud) web app ported to React Native with [Expo](https://expo.dev/) (SDK 58, React Native 0.88) and [Expo Router](https://expo.dev/router). Every user-facing page of the Next.js frontend (`../frontend`) has a native screen here, backed by the same backend (see [Backend](#backend)).
 
 Styled with [Tailwind CSS](https://tailwindcss.com/) via [Uniwind](https://uniwind.dev/); UI primitives from [React Native Reusables](https://reactnativereusables.com).
 The design system is described in [DESIGN.md](DESIGN.md); what each screen must do follows the web spec, `../frontend/SPEC.md`.
@@ -24,7 +24,7 @@ npm run dev
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `EXPO_PUBLIC_STRAPI_URL` | `https://ketalearn.cloud` | Strapi API base URL |
+| `EXPO_PUBLIC_API_URL` | `https://ketalearn.cloud` | Address of the site, which is also the API (no `/api` at the end) |
 
 Only `EXPO_PUBLIC_`-prefixed variables are inlined into the bundle, and they are baked in at build time — after changing `.env` you must restart Metro with `npm run dev` (the `-c` flag also clears the cache).
 
@@ -224,15 +224,32 @@ src/
     shared/       # cross-screen components (rich-text, course-card, cards, states, …)
     ui/           # React Native Reusables primitives
   hooks/          # use-async
-  lib/            # strapi + deneme API clients, formatting, icons, routes
+  lib/            # API clients (api, auth, deneme), formatting, icons, routes
   stores/         # zustand auth store (persisted to SecureStore)
 ```
 
-`src/lib/strapi.ts` mirrors the web app's data layer: same endpoints, `populate`/`filters`/`fields` params, pagination walking and Bearer-token handling. Strapi media URLs come back relative, so resolve them with `mediaUrl()`.
-
-Several API field names are misspelled upstream and are reproduced deliberately: `StrapiDepartment.titile`, `StrapiTutoringProfile.experties`, `StrapiTutoringProfile.exprienceYears`.
+Several API field names are misspelled upstream and are reproduced deliberately: `ApiDepartment.titile`, `ApiTutoringProfile.experties`, `ApiTutoringProfile.exprienceYears`.
 
 Turkish dates and numbers are formatted by hand in `src/lib/utils.ts` — Hermes' `Intl` coverage is partial, and `toLocaleDateString('tr-TR')` silently falls back to an English layout.
+
+## Backend
+
+There is no separate backend server: the website (`../frontend`, Next.js on Vercel) is the backend too, and Strapi is gone. Setup, the admin panel, every endpoint and the content scripts are described in [`../frontend/BACKEND.md`](../frontend/BACKEND.md). What the app uses:
+
+| What | Address | Code |
+| --- | --- | --- |
+| Public content: courses, lessons, subjects, pages, blog, tutors, home slides, legal texts | `GET /api/mobile/…` | `src/lib/api.ts`, `src/lib/home.ts` |
+| Google sign-in and the signed-in user | `GET /api/auth/google`, `GET /api/users/me` | `src/lib/auth.ts` |
+| Lesson progress, started courses, quiz attempts | `/api/learning/…` | `src/lib/api.ts` |
+| Mock exams and reports | `/api/denemeler/…`, `/api/raporlar/…` | `src/lib/deneme.ts` |
+| Tutor reviews | `/api/tutor-reviews/…` | `src/lib/api.ts` |
+
+- Answers are `{ data }`, or `{ error: { status, name, message } }`. Per-user calls send `Authorization: Bearer <jwt>`; the token comes from Google sign-in and lasts 30 days.
+- **Sign-in:** the app opens `/api/auth/google?mobile=true&redirect=ketaakademi://auth-callback/<state>` in the browser. After Google, the site returns to that address with `token` and `user`. The site accepts only `ketaakademi://` addresses, so the first entry of `scheme` in `app.json` must stay `ketaakademi`.
+- Public content is cached in memory for 5 minutes (`src/lib/request-cache.ts`; pull-to-refresh drops it) and for a minute on Vercel, so an edit in the admin panel reaches the app within a few minutes.
+- The app must never hold a secret. `/api/icerik` (the content API for scripts) needs one, so anything new the app should read goes into `../frontend/src/server/mobile-api.ts`.
+
+To use a local backend, run the site (`pnpm dev` in `../frontend`) and set `EXPO_PUBLIC_API_URL=http://localhost:3000` in `.env`. On a phone connected by USB, also run `adb reverse tcp:3000 tcp:3000`.
 
 ## Tooling
 
@@ -291,10 +308,10 @@ maestro test --include-tags smoke .maestro
 
 What they need:
 
-- A device or emulator visible in `adb devices`, with the app (`com.anonymous.ketaakademi`) installed. Use a **release** build, or a debug build with Metro running: the flows start from cleared app storage (`subflows/launch.yaml`), so they never depend on an earlier run.
+- A device or emulator visible in `adb devices`, with the app (`cloud.ketalearn.app`) installed. Use a **release** build, or a debug build with Metro running: the flows start from cleared app storage (`subflows/launch.yaml`), so they never depend on an earlier run.
 - The device unlocked with its screen on for the whole run. With a short screen timeout the phone locks while a flow waits and every later step fails on a black screen; turn on *Stay awake* in the developer options, or keep the screen on yourself.
 - Starting from cleared storage also means the app on that device ends up signed out, with its saved choices gone.
-- A network connection: lists come from the live Strapi API. The flows assert on the app's own text and on `testID`s (`tab-*`, `*-search`, `courses-count`, …), not on course or blog titles, so content changes do not break them.
+- A network connection: lists come from the live site. The flows assert on the app's own text and on `testID`s (`tab-*`, `*-search`, `courses-count`, …), not on course or blog titles, so content changes do not break them.
 - On Windows, Maestro installs to `%USERPROFILE%\.maestro\bin`; add it to `PATH` or call `maestro.bat` from there.
 
 Typed text is ASCII on purpose: Maestro cannot type Turkish letters on Android. When a selector matters to a flow, give the element a `testID` rather than matching Turkish copy that may be reworded.
@@ -319,12 +336,11 @@ Usage statistics go to the website's GA4 property through Firebase Analytics (`@
 
 Setting it up:
 
-1. Give the app its real identifiers first in `app.json`: `android.package` is still Expo's placeholder (`com.anonymous.ketaakademi`) and there is no `ios.bundleIdentifier`. Firebase apps are tied to them.
-2. In the [Firebase console](https://console.firebase.google.com), create a project and link it to the website's existing Google Analytics property (Project settings → Integrations → Google Analytics), so app and web share one property.
-3. Add an Android app and an iOS app with those identifiers; download `google-services.json` and `GoogleService-Info.plist`.
-4. Local builds: put both files in this folder (they are git-ignored). EAS: upload them as file environment variables named `GOOGLE_SERVICES_JSON` and `GOOGLE_SERVICE_INFO_PLIST` (`eas env:create --type file …`).
-5. Build a development build (`eas build --profile development`); Firebase needs native code, so Expo Go cannot test it. Check events with GA4 DebugView: on Android `adb shell setprop debug.firebase.analytics.app <package>`, on iOS the `-FIRDebugEnabled` launch argument.
-6. Declare analytics in the App Store privacy labels and the Google Play data safety form (usage data and an app-instance identifier, for analytics, not linked to the user's identity, not used for tracking).
+1. In the [Firebase console](https://console.firebase.google.com), create a project and link it to the website's existing Google Analytics property (Project settings → Integrations → Google Analytics), so app and web share one property.
+2. Add an Android app and an iOS app, both with the identifier `cloud.ketalearn.app` (`android.package` and `ios.bundleIdentifier` in `app.json`; Firebase apps are tied to it); download `google-services.json` and `GoogleService-Info.plist`.
+3. Local builds: put both files in this folder (they are git-ignored). EAS: upload them as file environment variables named `GOOGLE_SERVICES_JSON` and `GOOGLE_SERVICE_INFO_PLIST` (`eas env:create --type file …`).
+4. Build a development build (`eas build --profile development`); Firebase needs native code, so Expo Go cannot test it. Check events with GA4 DebugView: on Android `adb shell setprop debug.firebase.analytics.app cloud.ketalearn.app`, on iOS the `-FIRDebugEnabled` launch argument.
+5. Declare analytics in the App Store privacy labels and the Google Play data safety form (usage data and an app-instance identifier, for analytics, not linked to the user's identity, not used for tracking).
 
 ## Deploy with EAS
 

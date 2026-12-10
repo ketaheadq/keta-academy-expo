@@ -1,8 +1,8 @@
 import { MessageCircle, Phone } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { trackTutorLead } from '@/lib/analytics-events';
+import type { ApiTutoringProfile } from '@/lib/api';
 import { openExternalUrl } from '@/lib/routes';
-import type { StrapiTutoringProfile } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
 import { cn, telUrl, tutorWhatsappMessage, whatsappUrl } from '@/lib/utils';
 
@@ -12,7 +12,7 @@ export function TutorContactButtons({
 	fallbackPhone = null,
 	compact = false,
 }: {
-	tutor: StrapiTutoringProfile;
+	tutor: ApiTutoringProfile;
 	fallbackPhone?: string | null;
 	compact?: boolean;
 }) {

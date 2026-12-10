@@ -1,5 +1,5 @@
 # Sign-in asks for the two account texts before it goes to Google.
-appId: com.anonymous.ketaakademi
+appId: cloud.ketalearn.app
 name: Sign-in consent gate
 ---
 - runFlow: subflows/launch.yaml

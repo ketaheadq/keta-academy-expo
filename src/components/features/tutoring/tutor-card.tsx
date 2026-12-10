@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { TutorContactButtons } from '@/components/features/tutoring/tutor-contact-buttons';
 import { RatingStars } from '@/components/shared/rating-stars';
 import { Image } from '@/components/ui/image';
-import { mediaUrl, type StrapiTutoringProfile, type TutorRatingSummary } from '@/lib/strapi';
+import { type ApiTutoringProfile, mediaUrl, type TutorRatingSummary } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { formatNumberTR } from '@/lib/utils';
 
@@ -22,7 +22,7 @@ export function TutorCard({
 	fallbackPhone = null,
 	onPress,
 }: {
-	tutor: StrapiTutoringProfile;
+	tutor: ApiTutoringProfile;
 	summary: TutorRatingSummary;
 	fallbackPhone?: string | null;
 	onPress: () => void;

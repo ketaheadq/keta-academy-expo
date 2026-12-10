@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { SHADOW_FLOAT } from '@/components/shared/fx';
 import { AnimatedProgress, Reveal } from '@/components/shared/motion';
 import { Image } from '@/components/ui/image';
-import { mediaUrl, type StrapiCourse, type StrapiImage } from '@/lib/strapi';
+import { type ApiCourse, type ApiImage, mediaUrl } from '@/lib/api';
 import { courseGradeNumbers, schoolLevel, subjectColor } from '@/lib/subject-style';
 import { useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
@@ -16,8 +16,8 @@ export function courseButtonLabel(progress: number | null, hasJwt: boolean): str
 	return 'Kursa başla';
 }
 
-/** A card-sized version of a Strapi upload: the medium/small format when there is one. */
-function coverUrl(image?: StrapiImage | null): string | null {
+/** A card-sized version of an uploaded image: the medium/small format when there is one. */
+function coverUrl(image?: ApiImage | null): string | null {
 	if (!image) return null;
 	const formats = image.formats as Record<string, { url?: string } | undefined> | null;
 	return mediaUrl(formats?.medium?.url ?? formats?.small?.url ?? image.url);
@@ -34,7 +34,7 @@ export function CourseCard({
 	onPress,
 	className,
 }: {
-	course: StrapiCourse;
+	course: ApiCourse;
 	/** 0-100, or null when progress hasn't loaded / the user is signed out. */
 	progress?: number | null;
 	hasJwt?: boolean;

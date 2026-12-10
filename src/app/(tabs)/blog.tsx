@@ -7,20 +7,20 @@ import { BlogCard } from '@/components/shared/cards/blog-card';
 import { SearchField } from '@/components/shared/search-field';
 import { CardSkeletonList } from '@/components/shared/skeleton';
 import { EmptyState } from '@/components/shared/states';
+import { type ApiBlog, getBlogs } from '@/lib/api';
 import { invalidateRequestCache } from '@/lib/request-cache';
-import { getBlogs, type StrapiBlog } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
 import { normalizeTurkish } from '@/lib/utils';
 
 export default function BlogScreen() {
 	const router = useRouter();
 	const colors = useThemeColors();
-	const [blogs, setBlogs] = useState<StrapiBlog[]>([]);
+	const [blogs, setBlogs] = useState<ApiBlog[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [refreshing, setRefreshing] = useState(false);
 	const [failed, setFailed] = useState(false);
 	const [query, setQuery] = useState('');
-	const listRef = useRef<FlatList<StrapiBlog>>(null);
+	const listRef = useRef<FlatList<ApiBlog>>(null);
 	// Tapping the active tab again scrolls back to the top.
 	useScrollToTop(listRef);
 

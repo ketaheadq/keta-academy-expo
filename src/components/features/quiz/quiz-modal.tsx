@@ -23,18 +23,18 @@ import Animated, {
 import { AnimatedProgress, Celebration, Reveal } from '@/components/shared/motion';
 import { RichText } from '@/components/shared/rich-text';
 import {
+	type ApiAnswerOption,
+	type ApiQuestion,
+	type ApiQuiz,
 	type QuizResult,
-	type StrapiAnswerOption,
-	type StrapiQuestion,
-	type StrapiQuiz,
 	submitQuiz,
-} from '@/lib/strapi';
+} from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { cn, formatClock, generateUuid } from '@/lib/utils';
 
 interface QuizModalProps {
 	visible: boolean;
-	quiz: StrapiQuiz;
+	quiz: ApiQuiz;
 	jwt: string;
 	onClose: () => void;
 }
@@ -335,7 +335,7 @@ function OptionRow({
 	disabled,
 	onSelect,
 }: {
-	option: StrapiAnswerOption;
+	option: ApiAnswerOption;
 	selected: boolean;
 	disabled: boolean;
 	onSelect: () => void;
@@ -396,7 +396,7 @@ function ResultScreen({
 	onRetake,
 	onClose,
 }: {
-	questions: StrapiQuestion[];
+	questions: ApiQuestion[];
 	result: QuizResult;
 	onRetake: () => void;
 	onClose: () => void;
@@ -538,7 +538,7 @@ function AttemptRow({
 	questions,
 }: {
 	attempt: QuizResult['attempts'][number];
-	questions: StrapiQuestion[];
+	questions: ApiQuestion[];
 }) {
 	const colors = useThemeColors();
 	const index = questions.findIndex((q) => q.id === attempt.questionId);

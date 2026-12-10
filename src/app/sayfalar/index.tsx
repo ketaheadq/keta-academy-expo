@@ -3,7 +3,7 @@ import { ChevronRight, Files } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
-import { getPageCategories } from '@/lib/strapi';
+import { getPageCategories } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 
 export default function SayfalarScreen() {

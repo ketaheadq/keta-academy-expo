@@ -14,8 +14,8 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { PageTitle } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
+import { getContactPage } from '@/lib/api';
 import { openExternalUrl } from '@/lib/routes';
-import { getContactPage } from '@/lib/strapi';
 import { useThemeColors } from '@/lib/theme';
 import { cn, telUrl } from '@/lib/utils';
 

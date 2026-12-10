@@ -1,5 +1,5 @@
 # Dersler: the list loads, the filters open, an empty search offers a way back.
-appId: com.anonymous.ketaakademi
+appId: cloud.ketalearn.app
 name: Course search and filters
 ---
 - runFlow: subflows/launch.yaml

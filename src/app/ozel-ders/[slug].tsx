@@ -15,7 +15,7 @@ import {
 	getTutoringProfile,
 	getTutorRatingSummaries,
 	mediaUrl,
-} from '@/lib/strapi';
+} from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { formatNumberTR } from '@/lib/utils';
 

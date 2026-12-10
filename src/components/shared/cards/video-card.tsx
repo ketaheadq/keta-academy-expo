@@ -1,11 +1,11 @@
 import { Calendar, Play, Star } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { Image } from '@/components/ui/image';
-import type { StrapiVideo } from '@/lib/strapi';
+import type { ApiVideo } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { extractYouTubeVideoId, formatDateTR } from '@/lib/utils';
 
-export function VideoCard({ video, onPress }: { video: StrapiVideo; onPress: () => void }) {
+export function VideoCard({ video, onPress }: { video: ApiVideo; onPress: () => void }) {
 	const colors = useThemeColors();
 	const videoId = extractYouTubeVideoId(video.href);
 
