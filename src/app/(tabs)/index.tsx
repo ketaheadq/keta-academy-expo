@@ -190,7 +190,7 @@ function HomeHero({ slides }: { slides: Slide[] }) {
 		<View className="mb-10">
 			<View className="items-center px-5">
 				<Text className="text-center font-display-bold text-[32px] leading-[36px] tracking-tight text-foreground">
-					Bugün ne yapmak istersin?
+					Ders izle, deneme çöz, eksiğini gör.
 				</Text>
 				<Text className="mt-3 text-center text-base leading-relaxed text-muted-foreground">
 					5–12. sınıf için ücretsiz dersler ve denemeler. Kayıt gerekmez.

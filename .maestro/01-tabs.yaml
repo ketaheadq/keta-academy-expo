@@ -5,7 +5,7 @@ tags:
   - smoke
 ---
 - runFlow: subflows/launch.yaml
-- assertVisible: 'Bugün ne yapmak istersin\?'
+- assertVisible: 'Ders izle, deneme çöz, eksiğini gör\.'
 - assertVisible:
     id: "home-search"
 
@@ -26,4 +26,4 @@ tags:
 
 - tapOn:
     id: "tab-index"
-- assertVisible: 'Bugün ne yapmak istersin\?'
+- assertVisible: 'Ders izle, deneme çöz, eksiğini gör\.'
