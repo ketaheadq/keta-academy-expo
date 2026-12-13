@@ -234,7 +234,7 @@ Turkish dates and numbers are formatted by hand in `src/lib/utils.ts` — Hermes
 
 ## Backend
 
-There is no separate backend server: the website (`../frontend`, Next.js on Vercel) is the backend too, and Strapi is gone. Setup, the admin panel, every endpoint and the content scripts are described in [`../frontend/BACKEND.md`](../frontend/BACKEND.md). What the app uses:
+There is no separate backend server: the website (`../frontend`, Next.js on Vercel) is the backend too. Setup, the admin panel, every endpoint and the content scripts are described in [`../frontend/BACKEND.md`](../frontend/BACKEND.md). What the app uses:
 
 | What | Address | Code |
 | --- | --- | --- |
