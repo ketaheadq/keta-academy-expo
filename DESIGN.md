@@ -68,8 +68,8 @@ mode works for free.
 | `success` | `#2b8a3e` | `#4ade80` |
 | `warning` | `#b45309` | `#fbbf24` |
 | `info` | `#2952e3` | `#8fa8ff` |
-| `border` | `#e3e7f0` | `#243049` |
-| `input` | `#d5dbe7` | `#2c3a57` |
+| `border` | `#d8deea` | `#2b3955` |
+| `input` | `#b9c2d4` | `#3b4b6e` |
 | `ring` | `#2952e3` | `#8fa8ff` |
 | `chart-1…5` | blue, amber, ink, slate `#8792a8`, `#e8eeff` | `#6b8cff`, `#fbbf24`, `#e2e8f0`, `#8792a8`, `#243049` |
 
