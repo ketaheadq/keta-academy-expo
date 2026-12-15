@@ -174,9 +174,12 @@ export default function CourseDetailScreen() {
 								/>
 								<View className="gap-4 p-4">
 									<View>
-										<Text className="font-display text-lg tracking-tight text-foreground">
-											{current.title}
-										</Text>
+										{/* The video's cover already shows the title. */}
+										{current.videoURL ? null : (
+											<Text className="font-display text-lg tracking-tight text-foreground">
+												{current.title}
+											</Text>
+										)}
 										<Text className="mt-1 text-muted-foreground">{current.description}</Text>
 										{current.videoURL ? (
 											<Text className="mt-2 text-xs text-muted-foreground">
