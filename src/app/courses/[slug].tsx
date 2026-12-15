@@ -71,8 +71,8 @@ export default function CourseDetailScreen() {
 	if (loading) {
 		return (
 			<>
-				<Stack.Screen options={{ title: 'Kurs' }} />
-				<LoadingState label="Kurs yükleniyor..." />
+				<Stack.Screen options={{ title: 'Ders' }} />
+				<LoadingState label="Ders yükleniyor..." />
 			</>
 		);
 	}
@@ -80,7 +80,7 @@ export default function CourseDetailScreen() {
 	if (error) {
 		return (
 			<>
-				<Stack.Screen options={{ title: 'Kurs' }} />
+				<Stack.Screen options={{ title: 'Ders' }} />
 				<ErrorState message={error} onRetry={reload} />
 			</>
 		);
@@ -89,10 +89,10 @@ export default function CourseDetailScreen() {
 	if (!data) {
 		return (
 			<>
-				<Stack.Screen options={{ title: 'Kurs' }} />
+				<Stack.Screen options={{ title: 'Ders' }} />
 				<View className="flex-1 justify-center">
 					<EmptyState
-						title="Aradığınız kurs bulunamadı."
+						title="Aradığınız ders bulunamadı."
 						actionLabel="Ana Sayfaya Dön"
 						onAction={() => router.replace('/')}
 					/>
@@ -281,9 +281,9 @@ export default function CourseDetailScreen() {
 						<View className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5">
 							<View className="mb-3 flex-row items-center gap-2">
 								<BookOpen size={20} color={colors.foreground} />
-								<Text className="text-lg font-bold text-foreground">Bu Kurs Hakkında</Text>
+								<Text className="text-lg font-bold text-foreground">Bu Ders Hakkında</Text>
 							</View>
-							<Text className="mb-2 font-semibold text-foreground">Kurs Açıklaması</Text>
+							<Text className="mb-2 font-semibold text-foreground">Açıklama</Text>
 							<Text className="mb-4 text-muted-foreground">{course.description}</Text>
 							<View className="gap-2">
 								<InfoRow icon={Target} text={`Konu: ${course.subject?.title ?? ''}`} />
@@ -307,7 +307,7 @@ export default function CourseDetailScreen() {
 					<Reveal delay={160}>
 						<View className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5">
 							<View className="flex-row items-center justify-between">
-								<Text className="text-lg font-bold text-foreground">Kurs Dersleri</Text>
+								<Text className="text-lg font-bold text-foreground">Konular</Text>
 								<View className="rounded-full bg-muted px-2.5 py-1">
 									<Text className="text-xs font-semibold text-muted-foreground">
 										{completedLessons}/{totalLessons}
@@ -315,7 +315,7 @@ export default function CourseDetailScreen() {
 								</View>
 							</View>
 							<Text className="mt-1 mb-3 text-sm text-muted-foreground">
-								Kurstaki ilerlemenizi takip edin
+								Dersteki ilerlemenizi takip edin
 							</Text>
 							<View className="gap-2">
 								{links.map((link, index) => {

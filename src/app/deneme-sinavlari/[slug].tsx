@@ -657,7 +657,7 @@ function ResultStage({
 							Geniş analiz raporunu ister misin?
 						</Text>
 						<Text className="mt-1 text-sm text-muted-foreground">
-							Ücretsiz. Sonuçlarını Çağlar Hoca'nın gözünden inceleyip PDF olarak hemen burada
+							Ücretsiz. Sonuçlarını konu konu inceleyip raporunu PDF olarak hemen burada
 							hazırlıyoruz.
 						</Text>
 						<View className="mt-3 gap-1.5">

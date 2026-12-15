@@ -12,8 +12,8 @@ import { cn } from '@/lib/utils';
 export function courseButtonLabel(progress: number | null, hasJwt: boolean): string {
 	if (progress === 100) return 'Bitti';
 	if (progress && progress > 0) return 'Devam et';
-	if (hasJwt && progress === null) return 'Kursu aç';
-	return 'Kursa başla';
+	if (hasJwt && progress === null) return 'Dersleri aç';
+	return 'Derslere başla';
 }
 
 /** A card-sized version of an uploaded image: the medium/small format when there is one. */

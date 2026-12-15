@@ -27,8 +27,8 @@ const FALLBACK_CONTACT = {
 
 const HERO_CHIPS = [
 	{ icon: Clock, label: '24 saat içinde yanıt' },
-	{ icon: Users, label: 'Uzman destek ekibi' },
-	{ icon: BookOpen, label: 'Eğitim danışmanlığı' },
+	{ icon: Users, label: 'Teknik destek' },
+	{ icon: BookOpen, label: 'Dersler ve denemeler hakkında bilgi' },
 ];
 
 const FAQ_ITEMS = [

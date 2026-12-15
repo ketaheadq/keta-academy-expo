@@ -11,13 +11,13 @@ import { useAuthError, useAuthLoading, useAuthStore } from '@/stores/auth-store'
 const FEATURES = [
 	{
 		icon: GraduationCap,
-		title: '1000+ Kursa Erişim',
-		description: 'YKS, AYT, LGS, KPSS, DGS ve daha fazlası için hazırlanmış kurslar',
+		title: 'Ücretsiz Dersler',
+		description: '5–12. sınıf konu anlatımları ve deneme sınavları',
 	},
 	{
 		icon: Trophy,
 		title: 'İlerlemenizi Takip Edin',
-		description: 'Başarılar kazanın ve sertifikalar alın',
+		description: 'İzlediğiniz dersler ve sonuçlarınız hesabınızda saklanır',
 	},
 	{
 		icon: HelpCircle,
@@ -26,15 +26,15 @@ const FEATURES = [
 	},
 	{
 		icon: Users,
-		title: 'Topluluk Oluşturun',
-		description: 'Diğer öğrencilerle birlikte öğrenme deneyimi yaşayın',
+		title: 'Veliye Rapor',
+		description: 'Deneme sonrası konu konu raporu velinizle paylaşın',
 	},
 ];
 
 const BENEFITS = [
-	'Tüm kurslara ücretsiz erişim',
+	'Tüm derslere ücretsiz erişim',
 	'İlerleme takibi',
-	'Topluluk desteği ve etkileşim',
+	'Deneme sonuçlarınız tek yerde',
 ];
 
 export default function SignUpScreen() {

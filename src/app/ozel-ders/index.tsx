@@ -34,8 +34,8 @@ const HIGHLIGHTS = [
 	},
 	{
 		icon: Award,
-		title: 'Uzman öğretmenler',
-		text: 'Profillerde branş, verdiği dersler ve öğrenci yorumları.',
+		title: 'Öğretmen profilleri',
+		text: 'Her profilde branş, deneyim ve verdiği dersler.',
 	},
 	{
 		icon: CalendarCheck,
@@ -60,8 +60,7 @@ type SortBy = (typeof SORT_OPTIONS)[number]['id'];
 const STEPS = [
 	{
 		title: 'Öğretmeni seç',
-		description:
-			'Öğretmen profillerini, verdiği dersleri ve öğrenci değerlendirmelerini inceleyin.',
+		description: 'Öğretmen profillerini ve verdiği dersleri inceleyin.',
 	},
 	{
 		title: "WhatsApp'tan yaz",
@@ -163,7 +162,7 @@ export default function TutoringListScreen() {
 			) : (
 				<ScrollView ref={scrollRef} className="flex-1" showsVerticalScrollIndicator={false}>
 					<PageTitle
-						title="Uzman öğretmenlerle"
+						title="Öğretmeninizle"
 						highlight="birebir özel ders"
 						description="Öğretmeninizi seçin, ücretsiz deneme dersinizi planlayın, hedefinize göre çalışın."
 					>

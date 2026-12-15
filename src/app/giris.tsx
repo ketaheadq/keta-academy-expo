@@ -80,7 +80,7 @@ export default function SignInScreen() {
 								KetaLearn'e Giriş
 							</Text>
 							<Text className="mt-1 mb-5 text-center text-sm text-muted-foreground">
-								Kurslarınıza erişin, ilerlemenizi takip edin ve öğrenmeye devam edin
+								Derslerinize erişin, ilerlemenizi takip edin ve öğrenmeye devam edin
 							</Text>
 
 							{error ? (

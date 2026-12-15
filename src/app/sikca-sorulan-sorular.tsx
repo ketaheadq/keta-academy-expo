@@ -10,32 +10,32 @@ const FAQ_ITEMS = [
 	{
 		question: 'KetaLearn nedir?',
 		answer:
-			'KetaLearn, üniversite sınavlarına (YKS, TYT, AYT) hazırlanan öğrencilere kapsamlı bir eğitim platformu sunar. Binlerce ücretsiz ders videosu, güncel taban puanları, blog yazıları ve interaktif içeriklerle öğrencilerin başarıya ulaşmasını hedefliyoruz.',
+			'KetaLearn, 5–12. sınıf öğrencileri için ücretsiz konu anlatımı videoları, konu quizleri ve deneme sınavları sunan bir eğitim sitesidir. İsteyen veliler öğretmenlerimizden birebir özel ders de alabilir.',
 	},
 	{
-		question: 'Koçluk sistemi nasıl çalışır?',
+		question: 'Deneme sınavları nasıl çalışır?',
 		answer:
-			'KetaLearn bünyesinde yer alan uzman rehberler ve eğitim koçları ile öğrencilerimizi birebir buluşturuyoruz. Kişiye özel çalışma programları, hedef belirleme ve motivasyon desteği ile sınav sürecini en verimli şekilde yönetmenizi sağlıyoruz.',
+			'Denemeyi kayıt olmadan başlatırsınız, süre siz başlayınca işler. Bitirince doğru, yanlış ve boş sayınızı hemen görürsünüz. İsterseniz hangi konularda eksik olduğunuzu gösteren PDF raporunu da ücretsiz alabilirsiniz.',
 	},
 	{
-		question: 'Eğitim videolarına nasıl ulaşabilirim?',
+		question: 'Ders videolarına nasıl ulaşabilirim?',
 		answer:
-			"Platformumuzda yer alan 'Konular' sekmesinden istediğiniz dersi seçebilir, binlerce ücretsiz videoyu izleyerek eksiklerinizi tamamlayabilirsiniz. Ayrıca 'Videolar' sayfamızdan en güncel içeriklerimize kolayca erişebilirsiniz.",
+			'Dersler sekmesinden sınıfınızı ve dersinizi seçin. Seçtiğiniz dersin konu anlatımı videoları sırayla listelenir; videoları izlemek için üyelik gerekmez.',
 	},
 	{
-		question: 'Hocalarla nasıl iletişim kurabilirim?',
+		question: 'Özel ders nasıl alabilirim?',
 		answer:
-			'Platformumuz üzerinden dilediğiniz branşta uzman hocalarımızla online görüşmeler planlayabilir, sorularınızı soraiblir ve konu anlatımı desteği alabilirsiniz. Canlı yayınlar ve interaktif soru-cevap seansları ile hocalarımız her zaman yanınızda.',
+			"Özel Ders sayfasından bir öğretmen seçip WhatsApp'tan yazabilir ya da arayabilirsiniz. İlk ders ücretsizdir. Deneme raporunuz varsa öğretmeninize gönderin; ders doğrudan eksik konulardan başlasın.",
 	},
 	{
-		question: 'KetaLearn tamamen ücretsiz mi?',
+		question: 'KetaLearn ücretsiz mi?',
 		answer:
-			'Platformumuzdaki ders videoları, taban puanları ve blog içerikleri tamamen ücretsizdir. Özel koçluk ve birebir canlı görüşmeler gibi bazı premium servislerimiz ek hizmet olarak sunulmaktadır.',
+			'Ders videoları, quizler, deneme sınavları, analiz raporu ve blog yazıları ücretsizdir. Yalnızca birebir özel dersler ücretlidir; saat ücreti her öğretmenin profilinde yazar.',
 	},
 	{
-		question: 'Sistemdeki ilerlememi nasıl takip edebilirim?',
+		question: 'İlerlememi nasıl takip edebilirim?',
 		answer:
-			"Üye girişi yaptıktan sonra izlediğiniz videoları ve çözdüğünüz quizleri profiliniz üzerinden takip edebilirsiniz. 'Kaldığım Yerden Devam Et' özelliği sayesinde öğrenme süreciniz asla bölünmez.",
+			'Ücretsiz üye olduğunuzda izlediğiniz dersler, quiz sonuçlarınız ve denemeleriniz Derslerim sayfasında saklanır.',
 	},
 ];
 
@@ -108,8 +108,7 @@ export default function FaqScreen() {
 						Size daha fazla yardımcı olabiliriz
 					</Text>
 					<Text className="mt-2 text-center text-sm leading-relaxed text-muted-foreground">
-						Hocalarımızla görüşmek veya koçluk sistemi hakkında daha fazla bilgi almak için
-						tıklayın.
+						Özel ders ya da site hakkında sormak istedikleriniz için tıklayın.
 					</Text>
 					<View className="mt-6 w-full gap-3">
 						<Pressable

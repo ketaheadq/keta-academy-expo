@@ -192,8 +192,8 @@ export function raporPdfUrl(key: string) {
 
 /** Every "why we ask for your number" bullet in the report request form. */
 export const ANALIZ_MADDELERI = [
-	'Yanlış ve boş bıraktığın her soru: doğru cevap, çözüm ve hocanın ipucu',
+	'Yanlış ve boş bıraktığın her soru: doğru cevap, çözüm ve ipucu',
 	'Konu konu başarı oranın',
 	'Eksik konuların için izlemen gereken dersler',
-	"Çağlar Hoca'nın yorumu ve bir haftalık çalışma planı",
+	'Yapay zekâ ile hazırlanan konu yorumları ve bir haftalık çalışma planı',
 ];

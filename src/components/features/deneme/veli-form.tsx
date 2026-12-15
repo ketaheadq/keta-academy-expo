@@ -117,13 +117,13 @@ export function VeliForm({
 					>
 						KVKK aydınlatma metnini
 					</Text>{' '}
-					okudum, onaylıyorum.
+					okudum ve anladım.
 				</Text>
 			</Pressable>
 
 			<Pressable
 				accessibilityRole="checkbox"
-				accessibilityLabel="Rapor hakkında bilgi ve kampanya iletişimi izni"
+				accessibilityLabel="Raporu değerlendirmek için arama izni"
 				accessibilityState={{ checked: aramaIzni }}
 				aria-checked={aramaIzni}
 				onPress={() => setAramaIzni((value) => !value)}
@@ -131,8 +131,7 @@ export function VeliForm({
 			>
 				<CheckBox checked={aramaIzni} />
 				<Text className="flex-1 text-sm leading-5 text-foreground">
-					Rapor hakkında bilgi verilmesi ve kampanyalar için bu numaradan aranmak ve mesaj almak
-					istiyorum.
+					Raporun benimle birlikte değerlendirilmesi için bu numaradan aranmak istiyorum.
 				</Text>
 			</Pressable>
 
