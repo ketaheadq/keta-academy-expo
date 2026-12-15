@@ -397,6 +397,9 @@ export type TutorRatingSummary = {
 export type TutorReview = { rating: number; comment: string; author: string; updatedAt: string };
 export type MyTutorReview = { rating: number; comment: string };
 
+/** The member has no paid lesson with this tutor on record, or the lesson code was refused. */
+export class LessonCodeError extends Error {}
+
 export const EMPTY_RATING: TutorRatingSummary = { count: 0, average: 0, satisfaction: null };
 
 /**
@@ -626,6 +629,12 @@ async function reviewRequest<T>(
 		},
 	});
 	if (token && (response.status === 401 || response.status === 403)) handleAuthExpired();
+	if (response.status === 422) {
+		const answer = await response.json().catch(() => null);
+		throw new LessonCodeError(
+			answer?.error?.message || 'Değerlendirme için ders sonrasında verilen kodu yazın.',
+		);
+	}
 	if (!response.ok) throw new Error(`Yorumlar işlenemedi (${response.status})`);
 	return (await response.json()) as T;
 }
@@ -637,15 +646,20 @@ export function getTutorReviews(tutorDocumentId: string) {
 }
 
 export async function getMyTutorReview(tutorDocumentId: string, token: string) {
-	const response = await reviewRequest<{ data: MyTutorReview | null }>(
-		`${encodeURIComponent(tutorDocumentId)}/mine`,
-		{},
-		token,
-	);
-	return response.data;
+	const response = await reviewRequest<{
+		data: MyTutorReview | null;
+		meta?: { hasLessonRecord: boolean };
+	}>(`${encodeURIComponent(tutorDocumentId)}/mine`, {}, token);
+	// A site version without lesson records sends no `meta` and asks for no code.
+	return { review: response.data, hasLessonRecord: response.meta?.hasLessonRecord ?? true };
 }
 
-export function saveTutorReview(tutorDocumentId: string, review: MyTutorReview, token: string) {
+/** `code` is the one-time code given after a paid lesson; not needed once it has been used. */
+export function saveTutorReview(
+	tutorDocumentId: string,
+	review: MyTutorReview & { code?: string },
+	token: string,
+) {
 	return reviewRequest(
 		encodeURIComponent(tutorDocumentId),
 		{ method: 'PUT', body: JSON.stringify(review) },

@@ -10,6 +10,7 @@ import {
 	EMPTY_RATING,
 	getMyTutorReview,
 	getTutorReviews,
+	LessonCodeError,
 	saveTutorReview,
 } from '@/lib/api';
 import { withAppReturn } from '@/lib/routes';
@@ -18,6 +19,7 @@ import { cn, formatDateTR, formatNumberTR } from '@/lib/utils';
 import { useIsAuthenticated, useJWT } from '@/stores/auth-store';
 
 const RATING_LABELS = ['', 'Çok kötü', 'Kötü', 'Orta', 'İyi', 'Mükemmel'];
+const GENERIC_ERROR = 'Bir sorun oluştu, lütfen tekrar deneyin.';
 
 function StarInput({ value, onChange }: { value: number; onChange: (value: number) => void }) {
 	const colors = useThemeColors();
@@ -65,6 +67,9 @@ export function TutorReviews({
 	const [rating, setRating] = useState(0);
 	const [comment, setComment] = useState('');
 	const [hasReview, setHasReview] = useState(false);
+	const [code, setCode] = useState('');
+	const [needsCode, setNeedsCode] = useState(false);
+	const [errorText, setErrorText] = useState(GENERIC_ERROR);
 	const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
 	const publicReviews = useAsync(() => getTutorReviews(tutor.documentId), [tutor.documentId]);
@@ -80,9 +85,10 @@ export function TutorReviews({
 	const [formFilledFrom, setFormFilledFrom] = useState<typeof loadedReview>(undefined);
 	if (loadedReview !== undefined && loadedReview !== formFilledFrom) {
 		setFormFilledFrom(loadedReview);
-		setHasReview(Boolean(loadedReview));
-		setRating(loadedReview?.rating ?? 0);
-		setComment(loadedReview?.comment ?? '');
+		setHasReview(Boolean(loadedReview?.review));
+		setRating(loadedReview?.review?.rating ?? 0);
+		setComment(loadedReview?.review?.comment ?? '');
+		setNeedsCode(loadedReview?.hasLessonRecord === false);
 	}
 
 	const summary = publicReviews.data?.meta ?? EMPTY_RATING;
@@ -93,15 +99,25 @@ export function TutorReviews({
 		myReview.reload();
 	};
 
+	const canSubmit =
+		Boolean(jwt && rating && (!needsCode || code.trim())) &&
+		status !== 'saving' &&
+		!myReview.loading &&
+		!myReview.error;
+
 	const submit = async () => {
-		if (!jwt || !rating || status === 'saving' || myReview.loading || myReview.error) return;
+		if (!canSubmit || !jwt) return;
 		setStatus('saving');
 		try {
-			await saveTutorReview(tutor.documentId, { rating, comment }, jwt);
+			await saveTutorReview(tutor.documentId, { rating, comment, ...(needsCode && { code }) }, jwt);
 			setHasReview(true);
+			setNeedsCode(false);
 			setStatus('saved');
 			refreshAfterMutation();
-		} catch {
+		} catch (error) {
+			const refused = error instanceof LessonCodeError;
+			setErrorText(refused ? error.message : GENERIC_ERROR);
+			if (refused) setNeedsCode(true);
 			setStatus('error');
 		}
 	};
@@ -117,6 +133,7 @@ export function TutorReviews({
 			setStatus('idle');
 			refreshAfterMutation();
 		} catch {
+			setErrorText(GENERIC_ERROR);
 			setStatus('error');
 		}
 	};
@@ -190,16 +207,35 @@ export function TutorReviews({
 							className="mt-3 rounded-lg border border-input bg-card p-3 text-sm text-foreground"
 							style={{ minHeight: 80, textAlignVertical: 'top' }}
 						/>
+						{needsCode ? (
+							<View className="mt-3">
+								<TextInput
+									accessibilityLabel="Değerlendirme kodu"
+									value={code}
+									onChangeText={(text) => {
+										setCode(text);
+										setStatus('idle');
+									}}
+									maxLength={20}
+									autoCapitalize="characters"
+									autoCorrect={false}
+									placeholder="Değerlendirme kodu (XXXX-XXXX-XXXX)"
+									placeholderTextColor={colors.mutedForeground}
+									className="rounded-lg border border-input bg-card p-3 text-sm text-foreground"
+								/>
+								<Text className="mt-2 text-sm text-muted-foreground">
+									Ücretli dersinizden sonra size verilen tek kullanımlık kod.
+									{hasReview ? ' Kodu girene kadar değerlendirmeniz görünmez.' : ''}
+								</Text>
+							</View>
+						) : null}
 						<View className="mt-3 flex-row flex-wrap items-center gap-3">
 							<Pressable
 								onPress={submit}
-								disabled={
-									!rating || status === 'saving' || myReview.loading || Boolean(myReview.error)
-								}
+								disabled={!canSubmit}
 								className={cn(
 									'rounded-full bg-primary px-6 py-3 active:opacity-80',
-									(!rating || status === 'saving' || myReview.loading || Boolean(myReview.error)) &&
-										'opacity-50',
+									!canSubmit && 'opacity-50',
 								)}
 							>
 								<Text className="text-sm font-bold text-primary-foreground">
@@ -224,9 +260,7 @@ export function TutorReviews({
 							</Text>
 						) : null}
 						{status === 'error' ? (
-							<Text className="mt-3 text-sm text-destructive">
-								Bir sorun oluştu, lütfen tekrar deneyin.
-							</Text>
+							<Text className="mt-3 text-sm text-destructive">{errorText}</Text>
 						) : null}
 					</View>
 				)
