@@ -39,7 +39,8 @@ const FAQ_ITEMS = [
 	},
 	{
 		question: 'Ders içerikleri ücretsiz mi?',
-		answer: 'Temel ders içeriklerimiz ücretsizdir. Özel dersler için ücretlendirme yapılmaktadır.',
+		answer:
+			'Sitedeki ders videoları, quizler, denemeler ve yazılar ücretsizdir. Yalnızca birebir özel dersler ücretlidir.',
 	},
 	{
 		question: 'Teknik destek nasıl alabilirim?',

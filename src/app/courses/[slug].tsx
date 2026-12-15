@@ -168,6 +168,7 @@ export default function CourseDetailScreen() {
 								<YouTubePlayer
 									key={current.documentId}
 									videoURL={current.videoURL}
+									title={current.title}
 									height={220}
 									onEnded={() => void markComplete(current.documentId)}
 								/>
@@ -177,6 +178,12 @@ export default function CourseDetailScreen() {
 											{current.title}
 										</Text>
 										<Text className="mt-1 text-muted-foreground">{current.description}</Text>
+										{current.videoURL ? (
+											<Text className="mt-2 text-xs text-muted-foreground">
+												Video, yayınlandığı YouTube kanalından gösterilir; hakları kanal sahibine
+												aittir.
+											</Text>
+										) : null}
 									</View>
 
 									<RichText blocks={current.content} />

@@ -3,7 +3,6 @@ import * as React from 'react';
 import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { Image } from '@/components/ui/image';
 import { useThemeColors } from '@/lib/theme';
 import { extractYouTubeVideoId } from '@/lib/utils';
 
@@ -118,10 +117,13 @@ function WebYouTubePlayer({
 
 export function YouTubePlayer({
 	videoURL,
+	title,
 	height = 220,
 	onEnded,
 }: {
 	videoURL?: string | null;
+	/** Shown on our own cover: YouTube's thumbnail belongs to the channel. */
+	title?: string;
 	height?: number;
 	onEnded?: () => void;
 }) {
@@ -160,15 +162,18 @@ export function YouTubePlayer({
 			<Pressable
 				onPress={() => setPlaying(true)}
 				accessibilityRole="button"
-				accessibilityLabel="Videoyu oynat"
+				accessibilityLabel={title ? `Videoyu oynat: ${title}` : 'Videoyu oynat'}
 				style={{ height }}
 				className="items-center justify-center overflow-hidden rounded-2xl border border-bone/10 bg-hero"
 			>
-				<Image
-					source={{ uri: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` }}
-					style={{ width: '100%', height, position: 'absolute', opacity: 0.55 }}
-				/>
-				<View className="absolute inset-0 bg-black/40" />
+				{title ? (
+					<Text
+						numberOfLines={2}
+						className="mb-4 px-5 text-center font-display text-lg leading-snug text-white"
+					>
+						{title}
+					</Text>
+				) : null}
 				<View className="size-16 items-center justify-center rounded-full bg-primary">
 					<Play size={30} color={colors.primaryForeground} />
 				</View>

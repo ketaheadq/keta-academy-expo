@@ -10,7 +10,7 @@ const FAQ_ITEMS = [
 	{
 		question: 'KetaLearn nedir?',
 		answer:
-			'KetaLearn, 5–12. sınıf öğrencileri için ücretsiz konu anlatımı videoları, konu quizleri ve deneme sınavları sunan bir eğitim sitesidir. İsteyen veliler öğretmenlerimizden birebir özel ders de alabilir.',
+			"KetaLearn, 5–12. sınıf öğrencileri için YouTube'daki konu anlatımı videolarını sınıf ve konu sırasıyla bir araya getiren, ücretsiz konu quizleri ve deneme sınavları sunan bir eğitim sitesidir. İsteyen veliler öğretmenlerimizden birebir özel ders de alabilir.",
 	},
 	{
 		question: 'Deneme sınavları nasıl çalışır?',
@@ -20,7 +20,7 @@ const FAQ_ITEMS = [
 	{
 		question: 'Ders videolarına nasıl ulaşabilirim?',
 		answer:
-			'Dersler sekmesinden sınıfınızı ve dersinizi seçin. Seçtiğiniz dersin konu anlatımı videoları sırayla listelenir; videoları izlemek için üyelik gerekmez.',
+			'Dersler sekmesinden sınıfınızı ve dersinizi seçin. Seçtiğiniz dersin konu anlatımı videoları sırayla listelenir; videoları izlemek için üyelik gerekmez. Videolar bize ait değildir: yayınlandıkları YouTube kanalından gösterilir, hakları kanal sahiplerine aittir.',
 	},
 	{
 		question: 'Özel ders nasıl alabilirim?',

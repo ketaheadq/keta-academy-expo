@@ -2,15 +2,9 @@ import { BookOpen, Eye, Play, Share2, Target, Video as VideoIcon } from 'lucide-
 import { useMemo, useState } from 'react';
 import { Pressable, Share, Text, View } from 'react-native';
 import { YouTubePlayer } from '@/components/shared/youtube-player';
-import { Image } from '@/components/ui/image';
 import type { ApiVideo } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { cn, extractYouTubeVideoId, formatDateTR } from '@/lib/utils';
-
-function youtubeThumbnail(href: string): string | null {
-	const id = extractYouTubeVideoId(href);
-	return id ? `https://img.youtube.com/vi/${id}/mqdefault.jpg` : null;
-}
 
 export function VideoPage({ video }: { video: ApiVideo }) {
 	const colors = useThemeColors();
@@ -26,7 +20,6 @@ export function VideoPage({ video }: { video: ApiVideo }) {
 
 	const current = allVideos[Math.min(currentIndex, allVideos.length - 1)] ?? video;
 	const youtubeId = extractYouTubeVideoId(current.href);
-	const currentThumb = youtubeThumbnail(current.href);
 	const webUrl = `https://ketalearn.cloud/sayfalar/${video.page?.slug ?? ''}/${current.slug}`;
 
 	const share = () => {
@@ -36,7 +29,7 @@ export function VideoPage({ video }: { video: ApiVideo }) {
 	return (
 		<View className="px-4 py-6">
 			{youtubeId ? (
-				<YouTubePlayer key={current.id} videoURL={current.href} />
+				<YouTubePlayer key={current.id} videoURL={current.href} title={current.title} />
 			) : (
 				<View className="h-52 items-center justify-center rounded-2xl border border-bone/10 bg-hero px-4">
 					<Text className="text-lg font-semibold text-white">Video yüklenemedi</Text>
@@ -48,6 +41,9 @@ export function VideoPage({ video }: { video: ApiVideo }) {
 
 			<Text className="mt-4 font-display text-xl tracking-tight text-foreground">
 				{current.title}
+			</Text>
+			<Text className="mt-1 text-xs text-muted-foreground">
+				Video, yayınlandığı YouTube kanalından gösterilir; hakları kanal sahibine aittir.
 			</Text>
 			{current.isPopular ? (
 				<View className="mt-2 self-start rounded-full bg-primary px-3 py-1">
@@ -140,17 +136,6 @@ export function VideoPage({ video }: { video: ApiVideo }) {
 						</View>
 					) : null}
 				</View>
-				{currentThumb ? (
-					<Image
-						source={{ uri: currentThumb }}
-						className="mt-4 h-44 w-full rounded-xl bg-muted"
-						accessibilityLabel={current.title}
-					/>
-				) : (
-					<View className="mt-4 h-44 w-full items-center justify-center rounded-xl bg-muted">
-						<Play size={28} color={colors.mutedForeground} />
-					</View>
-				)}
 			</View>
 
 			<View className="mt-6 rounded-3xl border border-border bg-card p-4">
@@ -165,7 +150,6 @@ export function VideoPage({ video }: { video: ApiVideo }) {
 				</Text>
 				<View className="mt-3 gap-2">
 					{allVideos.map((videoItem, index) => {
-						const thumb = youtubeThumbnail(videoItem.href);
 						const isCurrent = current.id === videoItem.id;
 						return (
 							<Pressable
@@ -177,13 +161,6 @@ export function VideoPage({ video }: { video: ApiVideo }) {
 								)}
 							>
 								<View className="h-12 w-16 shrink-0 justify-center overflow-hidden rounded-lg bg-muted">
-									{thumb ? (
-										<Image
-											source={{ uri: thumb }}
-											className="h-12 w-16"
-											accessibilityLabel={videoItem.title}
-										/>
-									) : null}
 									<View className="absolute inset-0 items-center justify-center bg-black/50">
 										<Play size={16} color="#ffffff" />
 									</View>

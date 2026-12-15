@@ -1,6 +1,5 @@
 import { Calendar, Play, Star } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
-import { Image } from '@/components/ui/image';
 import type { ApiVideo } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { extractYouTubeVideoId, formatDateTR } from '@/lib/utils';
@@ -18,11 +17,9 @@ export function VideoCard({ video, onPress }: { video: ApiVideo; onPress: () => 
 		>
 			{videoId ? (
 				<View>
-					<Image
-						source={{ uri: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` }}
-						className="h-44 w-full bg-muted"
-						accessibilityLabel={video.title}
-					/>
+					<View className="h-44 w-full items-center justify-center bg-hero">
+						<Play size={36} color="#ffffff" />
+					</View>
 					<View className="absolute top-2 left-2 flex-row items-center gap-1 rounded-full bg-black/60 px-2.5 py-1">
 						<Calendar size={11} color="#ffffff" />
 						<Text className="text-xs font-medium text-white">
