@@ -8,7 +8,7 @@ import { secureStorage } from '@/lib/storage';
  *
  * Bump it together with the web whenever either text changes.
  */
-export const HESAP_METNI_SURUMU = '2026-12';
+export const HESAP_METNI_SURUMU = '2026-12-15';
 
 const KEY = 'keta-hesap-onayi';
 const YIL_MS = 365 * 24 * 60 * 60 * 1000;
