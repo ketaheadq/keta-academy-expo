@@ -32,6 +32,7 @@ import {
 import { secureStorage } from '@/lib/storage';
 import { useThemeColors } from '@/lib/theme';
 import { cn, formatClock, formatNumberTR, generateUuid } from '@/lib/utils';
+import { useJWT } from '@/stores/auth-store';
 
 type Stage = 'intro' | 'running' | 'result';
 
@@ -114,6 +115,7 @@ export default function DenemeScreen() {
 }
 
 function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
+	const jwt = useJWT();
 	const [oturumId, setOturumId] = useState(generateUuid);
 	const [stage, setStage] = useState<Stage>('intro');
 	const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -292,7 +294,7 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 									className="mt-6 items-center rounded-full bg-primary px-6 py-3.5 active:bg-primary/90"
 								>
 									<Text className="text-sm font-bold text-primary-foreground">
-										Kayıt gerekmez, hemen başla
+										{jwt ? 'Hemen başla' : 'Kayıt gerekmez, hemen başla'}
 									</Text>
 								</Pressable>
 								<Text className="mt-2 text-sm text-muted-foreground">
