@@ -659,8 +659,8 @@ function ResultStage({
 							Geniş analiz raporunu ister misin?
 						</Text>
 						<Text className="mt-1 text-sm text-muted-foreground">
-							Ücretsiz. Sonuçlarını konu konu inceleyip raporunu PDF olarak hemen burada
-							hazırlıyoruz.
+							Ücretsiz. Sonuçlarını konu konu gösteren PDF raporu açmak için ad ve telefon numarası
+							istenir.
 						</Text>
 						<View className="mt-3 gap-1.5">
 							{ANALIZ_MADDELERI.map((item) => (
