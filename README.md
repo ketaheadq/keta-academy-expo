@@ -214,6 +214,51 @@ Four tabs (`Ana Sayfa`, `Dersler`, `Blog`, `Profil`) plus a stack screen per web
 
 Not ported, because they are web-only: `sitemap.ts`, `robots.ts`, `/api/*` route handlers and `/auth/callback` (native Google sign-in uses the deep-link handler in `src/app/_layout.tsx` instead). JSON-LD structured data is omitted. Analytics uses Firebase instead of the web's GA4 tag; see [Analytics](#analytics-firebase--ga4).
 
+## Roadmap
+
+What to build next in the app, in order. It follows the website's [feature roadmap](../frontend/README.md#-feature-roadmap) and the marketing roadmap of 2026-12-27; last matched on 2026-12-28. Before changing any text a user reads, read "Positioning and claims rules" in `../../marketing-mastermind/projects/ketalearn/profile.md`.
+
+### 🟢 Now: say the same things as the website
+
+- [ ] **One name: KetaLearn.** The app still says "Keta Akademi" in `app.json` (`name`), the splash (`animated-splash.tsx`), the profile footer, `modal.tsx` and this file's title. The `ketaakademi://` scheme stays: sign-in depends on it.
+- [ ] **Rewrite the text in `modal.tsx`.** "En kaliteli eğitim materyalleri" is a claim nobody can prove. Say what the app is: free lessons, free exams with the net at once, a report the student can send to a parent.
+- [ ] **Say only what the exam shows.** The start screen (`deneme-sinavlari/[slug].tsx`) and the list in `lib/deneme.ts` promise the topic-by-topic result; it is behind the phone form. Until the report opens without a form, say only "netin hemen".
+- [ ] **Tutor ratings and reviews.** The website took them off on 2026-12-15. The app still imports `TutorReviews` and `RatingStars`, sorts tutors "Puana göre" by default and calls `getTutorRatingSummaries()`. Check what a user sees today, then remove the stars, the sort option, the review list and form, and the "reviews" entries in the tables above and below.
+- [ ] **The tutor screens describe the listing as it is:** independent teachers who set their own price; KetaLearn does not give the lessons and takes no fee. Same wording as `/ozel-ders` on the website.
+- [ ] **Open the topic report right after the exam,** in the same release as the website. A number is asked only when someone wants the report kept or wants a call; sharing asks for nothing.
+- [ ] **"Bu soruda hata var" button** in the exam runner and on the result screen: question number and a short note only. Same endpoint as the website.
+- [ ] **Share the report from the system share sheet,** with the site's name and short address in the shared text.
+
+### 🟡 Next
+
+- [ ] **LGS first on the home tab.** The chosen group is 8th-grade students and their parents; the LGS exam comes before the other exams and the slider.
+- [ ] **The 12-question short test,** once the website has it: no form, a net range labelled as an estimate, weak topics, three lines of plan.
+- [ ] **The eight calculators as screens.** They run on the device and store nothing. Until then, link to `/hesaplama` on the website from the profile hub.
+- [ ] **The written-exam pages** (`/yazili-sorulari`): grade → subject → exam, opening the exam runner.
+- [ ] **Solve your wrong answers again,** kept on the device, with no account.
+- [ ] **Links to `ketalearn.cloud` open the app** when it is installed (Android App Links, iOS Universal Links) for the exam and report addresses, so a report sent on WhatsApp opens in the app.
+- [ ] **Resume an exam after the app is closed,** and submit when the connection returns. The website resumes after a refresh; check the app does the same.
+- [ ] **A Maestro flow for the exam:** start → answer → finish → net → report.
+
+### 🔵 Later
+
+- [ ] **The store release.** Deferred on purpose until analytics show that most visitors come by phone; the time goes to the website's search work and to more LGS exams. Before it:
+  - the listing under the name KetaLearn, written for parents, with no "kurs", "dershane" or "etüt", no promised score or rank, and screenshots that show no student's name or result;
+  - the stores' rules for apps used by children (Google Play Families policy, Apple's Kids and privacy rules) read first;
+  - the data-safety form and the privacy labels match the privacy policy: Firebase analytics behind its switch, exam answers sent to an AI service, the transfer abroad (open in the legal notes);
+  - nothing in the app takes payment or advertises paid lessons.
+- [ ] **An exam downloaded to solve without a connection.**
+- [ ] **Exam dates and a countdown,** from the website's page of nationwide mock-exam dates, each date with the day it was checked.
+- [ ] **A progress chart across exams,** after the website has three or four LGS exams.
+- [ ] **A separate small app per exam** (name, icon and listing of its own). Only after the first app is in a store and has reviews; a store may reject copies of one app.
+
+### ⏸️ Not doing
+
+- **Push notifications and reminders** until there is a consent of their own for them. Never a promotion.
+- **Duels, leagues, chat, friend lists, a public leaderboard.** The users are minors; no names and no results in public.
+- **Buying installs or reviews, asking for a rating in exchange for anything.**
+- **In-app purchases.** Nothing is sold anywhere in KetaLearn today.
+
 ## Layout
 
 ```
