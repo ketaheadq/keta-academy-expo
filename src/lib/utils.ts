@@ -29,6 +29,12 @@ export const extractTextFromBlocks = (blocks?: ApiBlock[] | null): string => {
 	return blocks.map((block) => extractNodeText(block)).join('\n\n');
 };
 
+/** Minutes it takes to read a post, at 200 words a minute. */
+export function readingMinutes(blocks?: ApiBlock[] | null): number {
+	const words = extractTextFromBlocks(blocks).split(/\s+/).filter(Boolean).length;
+	return Math.max(1, Math.round(words / 200));
+}
+
 export function extractYouTubeVideoId(url?: string | null): string | null {
 	if (!url) return null;
 	if (/^[a-zA-Z0-9_-]{11}$/.test(url)) return url;
@@ -106,14 +112,14 @@ export function generateUuid(): string {
 	});
 }
 
-/** Course duration in minutes rendered the way the web app does ("1h 30m" / "45m"). */
+/** Course duration in minutes in Turkish ("1 sa 30 dk" / "45 dk"). */
 export function formatDuration(minutes?: number | null): string {
 	const total = Math.max(0, Math.round(minutes ?? 0));
-	if (!total) return '0m';
+	if (!total) return '0 dk';
 	const hours = Math.floor(total / 60);
 	const mins = total % 60;
-	if (!hours) return `${mins}m`;
-	return mins ? `${hours}h ${mins}m` : `${hours}h`;
+	if (!hours) return `${mins} dk`;
+	return mins ? `${hours} sa ${mins} dk` : `${hours} sa`;
 }
 
 const TR_MONTHS = [

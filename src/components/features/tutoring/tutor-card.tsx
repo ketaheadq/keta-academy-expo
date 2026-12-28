@@ -1,11 +1,9 @@
 import { ArrowRight, User } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { TutorContactButtons } from '@/components/features/tutoring/tutor-contact-buttons';
-import { RatingStars } from '@/components/shared/rating-stars';
 import { Image } from '@/components/ui/image';
-import { type ApiTutoringProfile, mediaUrl, type TutorRatingSummary } from '@/lib/api';
+import { type ApiTutoringProfile, mediaUrl } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
-import { formatNumberTR } from '@/lib/utils';
 
 function StatTile({ value, label }: { value: string; label: string }) {
 	return (
@@ -18,12 +16,10 @@ function StatTile({ value, label }: { value: string; label: string }) {
 
 export function TutorCard({
 	tutor,
-	summary,
 	fallbackPhone = null,
 	onPress,
 }: {
 	tutor: ApiTutoringProfile;
-	summary: TutorRatingSummary;
 	fallbackPhone?: string | null;
 	onPress: () => void;
 }) {
@@ -33,6 +29,7 @@ export function TutorCard({
 
 	return (
 		<Pressable
+			testID="tutor-card"
 			onPress={onPress}
 			className="overflow-hidden rounded-3xl border border-border bg-card active:bg-muted"
 		>
@@ -49,20 +46,7 @@ export function TutorCard({
 				)}
 				<View className="min-w-0 flex-1">
 					<Text className="font-display text-lg tracking-tight text-foreground">{tutor.name}</Text>
-					<Text className="mb-1.5 text-sm font-medium text-primary">{tutor.title}</Text>
-					<View className="flex-row flex-wrap items-center gap-2">
-						{summary.count > 0 ? (
-							<>
-								<RatingStars rating={summary.average} />
-								<Text className="text-sm font-semibold text-foreground">
-									{formatNumberTR(summary.average)}
-								</Text>
-								<Text className="text-sm text-muted-foreground">({summary.count})</Text>
-							</>
-						) : (
-							<Text className="text-sm text-muted-foreground">Henüz değerlendirme yok</Text>
-						)}
-					</View>
+					<Text className="text-sm font-medium text-primary">{tutor.title}</Text>
 				</View>
 			</View>
 
@@ -76,7 +60,7 @@ export function TutorCard({
 					{subjects.length > 3 ? (
 						<View className="rounded-full bg-muted px-2.5 py-1">
 							<Text className="text-xs font-medium text-muted-foreground">
-								+{subjects.length - 3} daha
+								+{subjects.length - 3} ders
 							</Text>
 						</View>
 					) : null}
@@ -84,12 +68,8 @@ export function TutorCard({
 			) : null}
 
 			<View className="flex-row gap-2 px-5 pb-4">
-				<StatTile
-					value={summary.satisfaction !== null ? `%${summary.satisfaction}` : '—'}
-					label="Memnuniyet"
-				/>
 				<StatTile value={`${tutor.studentCount}`} label="Öğrenci" />
-				<StatTile value={`${tutor.exprienceYears}`} label="Yıl Deneyim" />
+				<StatTile value={`${tutor.exprienceYears}`} label="Yıl deneyim" />
 			</View>
 
 			<View className="px-5 pb-5">

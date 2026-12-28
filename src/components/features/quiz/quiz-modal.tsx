@@ -22,6 +22,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { AnimatedProgress, Celebration, Reveal } from '@/components/shared/motion';
 import { RichText } from '@/components/shared/rich-text';
+import { VideoSolutionLink } from '@/components/shared/video-solution-link';
 import {
 	type ApiAnswerOption,
 	type ApiQuestion,
@@ -456,6 +457,15 @@ function ResultScreen({
 				/>
 			</View>
 
+			{result.videoCozum ? (
+				<View className="gap-3 rounded-xl border border-border bg-card p-4">
+					<Text className="text-sm text-muted-foreground">
+						Soruların çözümünü videodan adım adım izle.
+					</Text>
+					<VideoSolutionLink url={result.videoCozum} label="Videolu çözümü izle" primary />
+				</View>
+			) : null}
+
 			<Reveal delay={220}>
 				<View className="gap-3">
 					<Text className="text-lg font-bold text-foreground">Soru İncelemesi</Text>
@@ -586,6 +596,11 @@ function AttemptRow({
 						<View className="mt-2 rounded-lg bg-muted p-3">
 							<Text className="text-sm font-bold text-primary">Açıklama:</Text>
 							<RichText blocks={attempt.explanation} />
+						</View>
+					) : null}
+					{attempt.videoCozum ? (
+						<View className="mt-2">
+							<VideoSolutionLink url={attempt.videoCozum} label="Çözümü izle" />
 						</View>
 					) : null}
 				</View>

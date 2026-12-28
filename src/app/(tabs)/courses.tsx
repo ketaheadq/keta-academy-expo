@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useScrollToTop } from 'expo-router/react-navigation';
-import { BookOpen, SlidersHorizontal } from 'lucide-react-native';
+import { BookOpen, GraduationCap, SlidersHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { CourseCard } from '@/components/shared/course-card';
@@ -11,9 +11,10 @@ import { EmptyState } from '@/components/shared/states';
 import { type ApiCourse, getCourseProgress, getPublishedCourses } from '@/lib/api';
 import { selectionFeedback } from '@/lib/haptics';
 import { invalidateRequestCache } from '@/lib/request-cache';
+import { gradeNumber } from '@/lib/subject-style';
 import { useThemeColors } from '@/lib/theme';
 import { cn, normalizeTurkish } from '@/lib/utils';
-import { useJWT } from '@/stores/auth-store';
+import { useJWT, useUser } from '@/stores/auth-store';
 
 const ALL_GRADES = 'Tüm Sınıflar';
 const NO_PROGRESS: Record<string, number> = {};
@@ -38,10 +39,11 @@ export default function CoursesScreen() {
 		values: Record<string, number>;
 	} | null>(null);
 	const progress = jwt && progressState?.jwt === jwt ? progressState.values : NO_PROGRESS;
-	const { q } = useLocalSearchParams<{ q?: string }>();
+	const { q, sinif } = useLocalSearchParams<{ q?: string; sinif?: string }>();
 	const [query, setQuery] = useState(typeof q === 'string' ? q : '');
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	const [grade, setGrade] = useState(ALL_GRADES);
+	const ownGrade = useUser()?.sinif ?? null;
 	const [subject, setSubject] = useState(ALL_SUBJECTS);
 	const listRef = useRef<FlatList<ApiCourse>>(null);
 	// Tapping the active tab again scrolls back to the top.
@@ -125,6 +127,17 @@ export default function CoursesScreen() {
 			),
 		[courses],
 	);
+	/** "8" → the grade's title in the filter ("8. Sınıf"), once the courses are in. */
+	const gradeTitle = (number: string | number | null | undefined) =>
+		grades.find((title) => gradeNumber(title) === Number(number)) ?? null;
+	// ?sinif= comes from the shortcuts to the student's own grade; applied like ?q= above.
+	const [appliedSinif, setAppliedSinif] = useState<string>();
+	const requestedGrade = sinif && sinif !== appliedSinif ? gradeTitle(sinif) : null;
+	if (requestedGrade) {
+		setAppliedSinif(sinif);
+		setGrade(requestedGrade);
+	}
+	const suggestedGrade = grade === ALL_GRADES ? gradeTitle(ownGrade) : null;
 	const subjects = useMemo(
 		() => [...new Set(courses.map((course) => course.subject?.title).filter(Boolean))],
 		[courses],
@@ -226,6 +239,22 @@ export default function CoursesScreen() {
 								/>
 							</View>
 						</Reveal>
+					) : null}
+
+					{suggestedGrade ? (
+						<View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-1">
+							<GraduationCap size={16} color={colors.primary} />
+							<Text className="text-sm text-muted-foreground">{ownGrade}. sınıftasın.</Text>
+							<Pressable
+								onPress={() => setGrade(suggestedGrade)}
+								accessibilityRole="button"
+								hitSlop={8}
+							>
+								<Text className="text-sm font-semibold text-primary">
+									Sadece {ownGrade}. sınıf derslerini göster
+								</Text>
+							</Pressable>
+						</View>
 					) : null}
 
 					{loading || failed ? null : (

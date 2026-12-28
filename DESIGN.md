@@ -1,4 +1,4 @@
-# Design — Keta Akademi mobil
+# Design — KetaLearn mobil
 
 The mobile app shares its visual language, palette **"Gece Mavisi"** (night blue), with the
 Next.js web frontend (`../frontend`, see its `DESIGN.md` and `SPEC.md`). A screen here should look like the matching web page,
@@ -14,8 +14,8 @@ All user-facing copy is Turkish.
 - **Blue acts, amber highlights.** Primary blue is for actions, links and the active state.
   Amber is for highlights only (a "Popüler" badge, a status dot, an emphasised number) and is
   never a button color.
-- **Ink for emphasis.** The few blocks that must stand out (hero, parents' section) use the
-  always-dark ink panel, `Console`, in both themes.
+- **Ink for emphasis.** The few blocks that must stand out (the profile header) use the always-dark
+  ink panel, `Console`, in both themes.
 - **Subjects carry color.** Course covers, chips and section markers are colored by subject,
   so a course is recognisable at a glance.
 - **Respect the platform.** Safe areas, reduced motion, accessibility roles and labels on every

@@ -1,28 +1,17 @@
 import { Stack } from 'expo-router';
-import {
-	BookOpen,
-	ChevronDown,
-	ChevronUp,
-	Clock,
-	Mail,
-	MapPin,
-	MessageCircle,
-	Phone,
-	Users,
-} from 'lucide-react-native';
-import { useState } from 'react';
+import { BookOpen, Clock, Mail, MessageCircle, Phone, Users } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { FaqAccordion } from '@/components/shared/faq-accordion';
 import { PageTitle } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import { getContactPage } from '@/lib/api';
 import { openExternalUrl } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
-import { cn, telUrl } from '@/lib/utils';
+import { telUrl } from '@/lib/utils';
 
 const FALLBACK_CONTACT = {
 	phone: '05451304287',
 	email: 'caglar_yildiz@outlook.com.tr',
-	address: 'Keklikpınarı Mah. 913. sok.',
 };
 
 const HERO_CHIPS = [
@@ -53,7 +42,6 @@ const FAQ_ITEMS = [
 ];
 
 export default function ContactScreen() {
-	const [openIndex, setOpenIndex] = useState(-1);
 	const colors = useThemeColors();
 
 	const { data } = useAsync(async () => {
@@ -68,7 +56,6 @@ export default function ContactScreen() {
 	const contact = {
 		phone: data?.phone || FALLBACK_CONTACT.phone,
 		email: data?.email || FALLBACK_CONTACT.email,
-		address: data?.address || FALLBACK_CONTACT.address,
 	};
 
 	return (
@@ -141,19 +128,6 @@ export default function ContactScreen() {
 									</Text>
 								</View>
 							</View>
-
-							<View className="flex-row items-start gap-4 rounded-xl bg-secondary p-4">
-								<View className="rounded-lg bg-primary p-2">
-									<MapPin size={18} color={colors.primaryForeground} />
-								</View>
-								<View className="flex-1">
-									<Text className="font-semibold text-foreground">Adres</Text>
-									<Text className="font-medium text-primary">{contact.address}</Text>
-									<Text className="mt-1 text-sm text-muted-foreground">
-										Ofis ziyaretleri randevu ile
-									</Text>
-								</View>
-							</View>
 						</View>
 					</View>
 
@@ -164,42 +138,7 @@ export default function ContactScreen() {
 						<Text className="mt-1 mb-4 text-center text-sm text-muted-foreground">
 							En çok merak edilen sorular ve yanıtları
 						</Text>
-						<View className="gap-2">
-							{FAQ_ITEMS.map((item, index) => {
-								const open = openIndex === index;
-								return (
-									<View
-										key={item.question}
-										className={cn(
-											'overflow-hidden rounded-xl border bg-card',
-											open ? 'border-primary' : 'border-input',
-										)}
-									>
-										<Pressable
-											accessibilityState={{ expanded: open }}
-											onPress={() => setOpenIndex(open ? -1 : index)}
-											className="flex-row items-center justify-between gap-3 p-4 active:bg-muted"
-										>
-											<Text className="flex-1 text-sm font-semibold text-foreground">
-												{item.question}
-											</Text>
-											{open ? (
-												<ChevronUp size={18} color={colors.primary} />
-											) : (
-												<ChevronDown size={18} color={colors.mutedForeground} />
-											)}
-										</Pressable>
-										{open ? (
-											<View className="border-t border-border px-4 py-3">
-												<Text className="text-sm leading-relaxed text-muted-foreground">
-													{item.answer}
-												</Text>
-											</View>
-										) : null}
-									</View>
-								);
-							})}
-						</View>
+						<FaqAccordion items={FAQ_ITEMS} />
 					</View>
 				</View>
 			</ScrollView>

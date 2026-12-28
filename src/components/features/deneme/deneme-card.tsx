@@ -11,6 +11,7 @@ export function DenemeCard({ deneme, onPress }: { deneme: DenemeSummary; onPress
 	return (
 		<Reveal>
 			<Pressable
+				testID="exam-card"
 				onPress={onPress}
 				accessibilityRole="button"
 				accessibilityLabel={`${deneme.baslik}. Ücretsiz çöz`}

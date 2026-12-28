@@ -1,6 +1,6 @@
-# Home leads to the free exam list.
+# Home leads to the free exam list, whose filters narrow it and can be cleared again.
 appId: cloud.ketalearn.app
-name: Exam list
+name: Exam list and filters
 ---
 - runFlow: subflows/launch.yaml
 - scrollUntilVisible:
@@ -9,8 +9,27 @@ name: Exam list
     timeout: 30000
 - tapOn: "Tüm denemeler"
 - extendedWaitUntil:
-    visible: "Ücretsiz Deneme Sınavları"
+    visible:
+      id: "exam-type-all"
     timeout: 20000
+- assertVisible:
+    id: "exam-type-all"
+    checked: true
+
+- tapOn:
+    id: "exam-type-lgs"
+- assertVisible:
+    id: "exam-type-lgs"
+    checked: true
+- assertVisible:
+    id: "exam-type-all"
+    checked: false
+- tapOn:
+    id: "exam-type-all"
+- scrollUntilVisible:
+    element:
+      id: "exam-card"
+    direction: DOWN
 - back
 - assertVisible:
     id: "tab-index"

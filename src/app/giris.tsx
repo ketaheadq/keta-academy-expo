@@ -2,9 +2,11 @@ import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { BookOpen, Shield, Users } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { EmailSignIn } from '@/components/features/auth/email-sign-in';
 import { AccountConsentFields, useAccountConsent } from '@/components/shared/account-consent';
 import { BrandMark } from '@/components/shared/brand-mark';
 import { HESAP_METNI_SURUMU } from '@/lib/account-consent';
+import { afterSignInPath } from '@/lib/onboarding';
 import { appHref, safeAppReturnPath, withAppReturn } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import {
@@ -34,17 +36,25 @@ export default function SignInScreen() {
 		clearError();
 	}, [clearError]);
 
+	const leave = () => {
+		const auth = useAuthStore.getState();
+		router.replace(appHref(afterSignInPath(auth.user, auth.returnTo ?? returnTo)));
+	};
+
 	const handleGoogleSignIn = async () => {
 		if (!(await consent.require())) return;
-		if (await signInWithGoogle(returnTo, HESAP_METNI_SURUMU)) {
-			router.replace(appHref(useAuthStore.getState().returnTo ?? returnTo ?? '/'));
-		}
+		if (await signInWithGoogle(returnTo, HESAP_METNI_SURUMU)) leave();
 	};
 
 	return (
 		<View className="flex-1">
 			<Stack.Screen options={{ title: 'Giriş Yap' }} />
-			<ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
+			<ScrollView
+				testID="sign-in-scroll"
+				className="flex-1"
+				contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+				keyboardShouldPersistTaps="handled"
+			>
 				{isAuthenticated ? (
 					<View className="flex-1 items-center gap-4 py-16">
 						<BrandMark size={64} />
@@ -68,10 +78,10 @@ export default function SignInScreen() {
 								<BrandMark size={72} />
 							</View>
 							<Text className="font-display text-2xl tracking-tight text-foreground">
-								Tekrar Hoşgeldiniz!
+								Tekrar hoş geldin.
 							</Text>
 							<Text className="mt-2 text-center text-muted-foreground">
-								Öğrenme yolculuğunuza devam etmek için giriş yapın
+								Kaldığın yerden devam etmek için giriş yap
 							</Text>
 						</View>
 
@@ -80,7 +90,7 @@ export default function SignInScreen() {
 								KetaLearn'e Giriş
 							</Text>
 							<Text className="mt-1 mb-5 text-center text-sm text-muted-foreground">
-								Derslerinize erişin, ilerlemenizi takip edin ve öğrenmeye devam edin
+								Derslerine eriş, ilerlemeni takip et
 							</Text>
 
 							{error ? (
@@ -115,7 +125,15 @@ export default function SignInScreen() {
 
 							<View className="my-5 flex-row items-center gap-2">
 								<View className="h-px flex-1 bg-border" />
-								<Text className="text-sm text-muted-foreground">Neden Google Girişi?</Text>
+								<Text className="text-sm text-muted-foreground">ya da</Text>
+								<View className="h-px flex-1 bg-border" />
+							</View>
+
+							<EmailSignIn onSignedIn={leave} />
+
+							<View className="my-5 flex-row items-center gap-2">
+								<View className="h-px flex-1 bg-border" />
+								<Text className="text-sm text-muted-foreground">Neden üye olmalı?</Text>
 								<View className="h-px flex-1 bg-border" />
 							</View>
 
@@ -129,22 +147,22 @@ export default function SignInScreen() {
 								<View className="flex-row items-center gap-3">
 									<Users size={16} color={colors.primary} />
 									<Text className="flex-1 text-sm text-muted-foreground">
-										Şifre hatırlamadan hızlı erişim
+										Google ile tek tıkla ya da e-postanla giriş
 									</Text>
 								</View>
 								<View className="flex-row items-center gap-3">
 									<BookOpen size={16} color={colors.primary} />
 									<Text className="flex-1 text-sm text-muted-foreground">
-										İlerlemenizi tüm cihazlarda senkronize edin
+										İlerlemen ve deneme sonuçların tüm cihazlarında
 									</Text>
 								</View>
 							</View>
 
 							<View className="mt-5 border-t border-border pt-4">
 								<Text className="text-center text-sm text-muted-foreground">
-									Hesabınız yok mu?{' '}
+									Hesabın yok mu?{' '}
 									<Link href={withAppReturn('/kayit-ol', returnTo)}>
-										<Text className="font-medium text-primary">Buradan kayıt olun</Text>
+										<Text className="font-medium text-primary">Buradan kayıt ol</Text>
 									</Link>
 								</Text>
 							</View>

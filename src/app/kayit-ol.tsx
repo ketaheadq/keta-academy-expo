@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { AccountConsentFields, useAccountConsent } from '@/components/shared/account-consent';
 import { BrandMark } from '@/components/shared/brand-mark';
 import { HESAP_METNI_SURUMU } from '@/lib/account-consent';
+import { afterSignInPath } from '@/lib/onboarding';
 import { appHref, safeAppReturnPath, withAppReturn } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import { useAuthError, useAuthLoading, useAuthStore } from '@/stores/auth-store';
@@ -51,7 +52,8 @@ export default function SignUpScreen() {
 	const handleGoogleSignIn = async () => {
 		if (!(await consent.require())) return;
 		if (await signInWithGoogle(returnTo, HESAP_METNI_SURUMU)) {
-			router.replace(appHref(useAuthStore.getState().returnTo ?? returnTo ?? '/'));
+			const auth = useAuthStore.getState();
+			router.replace(appHref(afterSignInPath(auth.user, auth.returnTo ?? returnTo)));
 		}
 	};
 

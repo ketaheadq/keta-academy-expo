@@ -1,12 +1,25 @@
 import { useRouter } from 'expo-router';
-import { Check, CheckCircle2 } from 'lucide-react-native';
+import { CheckCircle2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
+import {
+	consentPayload,
+	NO_CONSENTS,
+	ReportConsentFields,
+} from '@/components/features/deneme/consent-checkbox';
 import { RaporHazir } from '@/components/features/deneme/rapor-hazir';
 import { trackDeneme } from '@/lib/analytics-events';
-import { DenemeApiError, requestReport, type Yakinlik } from '@/lib/deneme';
+import {
+	DenemeApiError,
+	type DenemeDetail,
+	requestReport,
+	type SonucOzeti,
+	type Yakinlik,
+} from '@/lib/deneme';
+import { saveReport } from '@/lib/saved-reports';
 import { useThemeColors } from '@/lib/theme';
 import { cn, toInternationalDigits } from '@/lib/utils';
+import { useJWT } from '@/stores/auth-store';
 
 const YAKINLIK_OPTIONS: { value: Yakinlik; label: string }[] = [
 	{ value: 'Veli', label: 'Veli' },
@@ -18,21 +31,21 @@ const INPUT_CLASS = 'rounded-lg border border-input bg-card px-3 py-2.5 text-bas
 
 /** Collects the phone number the report link is sent to, then shows the waiting/ready panel. */
 export function ReportRequestForm({
-	sonucAnahtari,
-	denemeBaslik,
+	deneme,
+	result,
 	kaynak,
 }: {
-	sonucAnahtari: string;
-	denemeBaslik: string;
+	deneme: Pick<DenemeDetail, 'slug' | 'baslik'>;
+	result: SonucOzeti;
 	kaynak: string;
 }) {
 	const router = useRouter();
 	const colors = useThemeColors();
+	const jwt = useJWT();
 	const [adSoyad, setAdSoyad] = useState('');
 	const [telefon, setTelefon] = useState('');
 	const [yakinlik, setYakinlik] = useState<Yakinlik | null>(null);
-	const [raporIzni, setRaporIzni] = useState(false);
-	const [aramaIzni, setAramaIzni] = useState(false);
+	const [consents, setConsents] = useState(NO_CONSENTS);
 	const [sending, setSending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [raporKey, setRaporKey] = useState<string | null>(null);
@@ -47,7 +60,7 @@ export function ReportRequestForm({
 			setError('Lütfen geçerli bir cep telefonu numarası yazın (05xx xxx xx xx).');
 			return;
 		}
-		if (!raporIzni) {
+		if (!consents.raporIzni) {
 			setError('Devam etmek için KVKK onayı gerekiyor.');
 			return;
 		}
@@ -58,24 +71,34 @@ export function ReportRequestForm({
 		setSending(true);
 		setError(null);
 		try {
-			const response = await requestReport(sonucAnahtari, {
-				adSoyad: adSoyad.trim(),
-				telefon: telefon.trim(),
-				yakinlik,
-				raporIzni,
-				aramaIzni,
-				kaynak,
-			});
+			const response = await requestReport(
+				result.sonucAnahtari,
+				{
+					adSoyad: adSoyad.trim(),
+					telefon: telefon.trim(),
+					yakinlik,
+					...consentPayload(consents),
+					kaynak,
+				},
+				jwt,
+			);
 			setRaporKey(response.raporAnahtari);
-			trackDeneme('rapor_talebi', denemeBaslik, {
-				yakinlik: yakinlik ?? '',
-				arama_izni: aramaIzni,
+			trackDeneme('rapor_talebi', deneme.baslik, {
+				yakinlik,
+				arama_izni: consents.aramaIzni,
+				pazarlama_izni: consents.pazarlamaIzni,
+			});
+			// Keep the link on this device so the home screen can show it again later.
+			void saveReport({
+				raporKey: response.raporAnahtari,
+				denemeSlug: deneme.slug,
+				denemeBaslik: deneme.baslik,
+				net: result.net,
+				soruSayisi: result.soruSayisi,
 			});
 		} catch (cause) {
 			setError(
-				cause instanceof DenemeApiError
-					? cause.message
-					: 'Bir sorun oluştu, lütfen tekrar deneyin.',
+				cause instanceof DenemeApiError ? cause.message : 'Bağlantı sorunu, lütfen tekrar deneyin.',
 			);
 		} finally {
 			setSending(false);
@@ -89,7 +112,7 @@ export function ReportRequestForm({
 				<Text className="mt-2 mb-2 font-display text-lg tracking-tight text-foreground">
 					Analiz raporun
 				</Text>
-				<RaporHazir raporKey={raporKey} denemeBaslik={denemeBaslik} />
+				<RaporHazir raporKey={raporKey} denemeBaslik={deneme.baslik} />
 				<Pressable
 					onPress={() => router.push('/courses')}
 					className="mt-4 self-start active:opacity-70"
@@ -173,40 +196,7 @@ export function ReportRequestForm({
 					</View>
 				</View>
 
-				<Pressable
-					accessibilityRole="checkbox"
-					accessibilityLabel="Rapor ve değerlendirme için KVKK onayı"
-					accessibilityState={{ checked: raporIzni }}
-					aria-checked={raporIzni}
-					onPress={() => setRaporIzni((value) => !value)}
-					className="flex-row items-start gap-2.5"
-				>
-					<CheckBox checked={raporIzni} />
-					<Text className="flex-1 text-sm leading-5 text-foreground">
-						Bilgilerimin rapor ve değerlendirme için işlenmesine ilişkin{' '}
-						<Text
-							className="text-primary underline"
-							onPress={() => router.push('/gizlilik-politikasi')}
-						>
-							KVKK aydınlatma metnini
-						</Text>{' '}
-						okudum ve anladım.
-					</Text>
-				</Pressable>
-
-				<Pressable
-					accessibilityRole="checkbox"
-					accessibilityLabel="Raporu değerlendirmek için arama izni"
-					accessibilityState={{ checked: aramaIzni }}
-					aria-checked={aramaIzni}
-					onPress={() => setAramaIzni((value) => !value)}
-					className="flex-row items-start gap-2.5"
-				>
-					<CheckBox checked={aramaIzni} />
-					<Text className="flex-1 text-sm leading-5 text-foreground">
-						Raporun benimle birlikte değerlendirilmesi için bu numaradan aranmak istiyorum.
-					</Text>
-				</Pressable>
+				<ReportConsentFields value={consents} onChange={setConsents} subject="Bilgilerimin" />
 
 				{error ? <Text className="text-sm text-destructive">{error}</Text> : null}
 
@@ -228,21 +218,6 @@ export function ReportRequestForm({
 					</Text>
 				</Pressable>
 			</View>
-		</View>
-	);
-}
-
-function CheckBox({ checked }: { checked: boolean }) {
-	const colors = useThemeColors();
-
-	return (
-		<View
-			className={cn(
-				'mt-0.5 size-5 shrink-0 items-center justify-center rounded border-2',
-				checked ? 'border-primary bg-primary' : 'border-input bg-card',
-			)}
-		>
-			{checked ? <Check size={14} color={colors.primaryForeground} strokeWidth={3} /> : null}
 		</View>
 	);
 }

@@ -7,7 +7,13 @@ import { secureStorage } from '@/lib/storage';
 
 WebBrowser.maybeCompleteAuthSession();
 
-export interface ApiUser {
+/** What the student is preparing for. */
+export type Hedef = 'okul' | 'lgs' | 'yks';
+
+/** Null: not chosen yet. Missing: an answer from before the field existed. */
+export type StudentProfile = { sinif?: number | null; hedef?: Hedef | null };
+
+export interface ApiUser extends StudentProfile {
 	id: number;
 	documentId?: string;
 	username: string;
@@ -156,7 +162,7 @@ export async function getCurrentUser(jwt: string): Promise<ApiUser | null> {
 	return (await response.json()) as ApiUser;
 }
 
-export function toAppUser(apiUser: ApiUser): {
+export function toAppUser(apiUser: ApiUser): StudentProfile & {
 	id: string;
 	email: string;
 	name: string;
@@ -169,5 +175,77 @@ export function toAppUser(apiUser: ApiUser): {
 		verified: apiUser.confirmed,
 		id: apiUser.id.toString(),
 		picture: undefined,
+		sinif: apiUser.sinif,
+		hedef: apiUser.hedef,
 	};
+}
+
+/** Saves the grade and goal the student picked and returns what the account now holds. */
+export async function updateProfile(
+	jwt: string,
+	profile: { sinif: number; hedef: Hedef },
+): Promise<StudentProfile> {
+	const response = await fetch(`${API_URL}/api/profil`, {
+		method: 'PUT',
+		headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+		body: JSON.stringify(profile),
+	});
+	if (!response.ok) throw new Error(`Profil kaydedilemedi (${response.status})`);
+	const saved = (await response.json()) as StudentProfile;
+	return { sinif: saved.sinif ?? profile.sinif, hedef: saved.hedef ?? profile.hedef };
+}
+
+export type EmailSignInProblem = { message: string; unconfirmed?: boolean };
+
+/** The API's English sign-in errors, in Turkish. */
+function emailSignInProblem(status: number, message = ''): EmailSignInProblem {
+	if (status === 429) {
+		return { message: 'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.' };
+	}
+	if (/not confirmed/i.test(message)) {
+		return {
+			message: 'E-posta adresini henüz doğrulamadın. Gelen kutundaki bağlantıya tıkla.',
+			unconfirmed: true,
+		};
+	}
+	if (/blocked/i.test(message)) {
+		return { message: 'Bu hesap kullanıma kapatılmış. Bize iletişim sayfasından ulaş.' };
+	}
+	if (status >= 500) return { message: 'Giriş şu anda yapılamıyor. Biraz sonra tekrar dene.' };
+	return { message: 'E-posta, kullanıcı adı ya da şifre hatalı.' };
+}
+
+/** Sign-in for accounts made with an e-mail address and a password on the website. */
+export async function signInWithEmail(
+	identifier: string,
+	password: string,
+): Promise<ApiAuthResponse | EmailSignInProblem> {
+	try {
+		const response = await fetch(`${API_URL}/api/auth/local`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ identifier: identifier.trim(), password }),
+		});
+		const body = (await response.json().catch(() => ({}))) as Partial<ApiAuthResponse> & {
+			error?: { message?: string };
+		};
+		if (response.ok && body.jwt && isApiUser(body.user)) return { jwt: body.jwt, user: body.user };
+		return emailSignInProblem(response.status, body.error?.message);
+	} catch {
+		return { message: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.' };
+	}
+}
+
+/** Sends the confirmation e-mail again; false when it could not be sent. */
+export async function resendConfirmationEmail(email: string): Promise<boolean> {
+	try {
+		const response = await fetch(`${API_URL}/api/auth/send-email-confirmation`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ email: email.trim() }),
+		});
+		return response.ok;
+	} catch {
+		return false;
+	}
 }

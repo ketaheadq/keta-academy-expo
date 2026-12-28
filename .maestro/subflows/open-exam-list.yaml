@@ -1,0 +1,17 @@
+# From the home screen to the exam list, scrolled to its first exam.
+appId: cloud.ketalearn.app
+---
+- scrollUntilVisible:
+    element: "Tüm denemeler"
+    direction: DOWN
+    timeout: 30000
+- tapOn: "Tüm denemeler"
+- extendedWaitUntil:
+    visible:
+      id: "exam-type-all"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "exam-card"
+    direction: DOWN
+    centerElement: true

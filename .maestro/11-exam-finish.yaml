@@ -1,0 +1,38 @@
+# Hands in an exam and sees the net, then starts over. It saves an anonymous result on the
+# server in EXPO_PUBLIC_API_URL, so it is left out of the normal run (see config.yaml). Use it
+# with a build that points at a test server, and never send the phone form from a flow.
+appId: cloud.ketalearn.app
+name: Exam finish and net
+tags:
+  - writes-result
+---
+- runFlow: subflows/launch.yaml
+- runFlow: subflows/open-first-exam.yaml
+- tapOn:
+    id: "exam-option-A"
+- scrollUntilVisible:
+    element:
+      id: "exam-finish"
+    direction: DOWN
+- tapOn:
+    id: "exam-finish"
+# With blank answers left, the app asks once more.
+- runFlow:
+    when:
+      visible: "Bitir"
+    commands:
+      - tapOn: "Bitir"
+- extendedWaitUntil:
+    visible:
+      id: "exam-net"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "exam-restart"
+    direction: DOWN
+- tapOn:
+    id: "exam-restart"
+- scrollUntilVisible:
+    element:
+      id: "exam-start"
+    direction: DOWN

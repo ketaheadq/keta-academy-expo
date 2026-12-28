@@ -4,6 +4,7 @@ import { useScrollToTop } from 'expo-router/react-navigation';
 import type { LucideIcon } from 'lucide-react-native';
 import {
 	BookOpen,
+	Calculator,
 	Check,
 	ChevronRight,
 	FileText,
@@ -14,6 +15,7 @@ import {
 	Monitor,
 	Moon,
 	NotebookPen,
+	PencilLine,
 	ShieldCheck,
 	Smartphone,
 	Sun,
@@ -35,6 +37,7 @@ import { Console } from '@/components/shared/fx';
 import { Reveal } from '@/components/shared/motion';
 import { HESAP_METNI_SURUMU, hasAccountConsent } from '@/lib/account-consent';
 import { selectionFeedback } from '@/lib/haptics';
+import { appHref, openExternalUrl } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth-store';
@@ -45,6 +48,8 @@ type MenuEntry = { icon: LucideIcon; label: string; href: Href };
 const LEARNING: MenuEntry[] = [
 	{ icon: GraduationCap, label: 'Derslerim', href: '/derslerim' },
 	{ icon: NotebookPen, label: 'Deneme Sınavları', href: '/deneme-sinavlari' },
+	{ icon: PencilLine, label: 'Yazılı Soruları', href: appHref('/yazili-sorulari') },
+	{ icon: Calculator, label: 'Hesaplama Araçları', href: appHref('/hesaplama') },
 	{ icon: Users, label: 'Özel Ders', href: '/ozel-ders' },
 	{ icon: BookOpen, label: 'Tüm Sayfalar', href: '/sayfalar' },
 ];
@@ -58,6 +63,11 @@ const LEGAL: MenuEntry[] = [
 	{ icon: ShieldCheck, label: 'Gizlilik Politikası', href: '/gizlilik-politikasi' },
 	{ icon: FileText, label: 'Hizmet Şartları', href: '/hizmet-sartlari' },
 	{ icon: Smartphone, label: 'Cihazda Saklananlar', href: '/cihazda-saklananlar' },
+];
+
+const SOCIAL = [
+	{ label: 'Instagram', url: 'https://www.instagram.com/ketalearn' },
+	{ label: 'YouTube', url: 'https://youtube.com/@ketalearn' },
 ];
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
@@ -229,9 +239,29 @@ export default function ProfileScreen() {
 			<MenuSection entries={SUPPORT} onNavigate={router.push} delay={200} />
 			<MenuSection entries={LEGAL} onNavigate={router.push} delay={260} />
 
-			<View className="mt-8 mb-4 flex-row items-center justify-center gap-2">
-				<BrandMark size={28} />
-				<Text className="text-xs text-muted-foreground">Keta Akademi v{APP_VERSION}</Text>
+			<View className="mt-8 mb-4 items-center gap-4 px-8">
+				<View className="flex-row gap-6">
+					{SOCIAL.map((account) => (
+						<Pressable
+							key={account.label}
+							onPress={() => openExternalUrl(account.url)}
+							accessibilityRole="link"
+							accessibilityLabel={`KetaLearn ${account.label} hesabı`}
+							hitSlop={10}
+							className="active:opacity-70"
+						>
+							<Text className="text-sm font-semibold text-primary">{account.label}</Text>
+						</Pressable>
+					))}
+				</View>
+				<Text className="text-center text-xs leading-relaxed text-muted-foreground">
+					KetaLearn ücretsizdir; sitede hiçbir şey için ödeme alınmaz. Özel dersi, sitede listelenen
+					bağımsız öğretmenler kendi ücretleriyle verir.
+				</Text>
+				<View className="flex-row items-center gap-2">
+					<BrandMark size={28} />
+					<Text className="text-xs text-muted-foreground">KetaLearn v{APP_VERSION}</Text>
+				</View>
 			</View>
 		</ScrollView>
 	);

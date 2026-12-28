@@ -1,37 +1,32 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
-import {
-	CheckCircle2,
-	ChevronLeft,
-	ChevronRight,
-	Clock,
-	FileQuestion,
-	Users,
-} from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Clock, FileQuestion, Users } from 'lucide-react-native';
 import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { ReportRequestForm } from '@/components/features/deneme/report-request-form';
+import { DenemeResult } from '@/components/features/deneme/deneme-result';
+import { MediaImage } from '@/components/features/deneme/media-image';
 import { SampleReport } from '@/components/features/deneme/sample-report';
+import { SavedReportNotice } from '@/components/features/deneme/saved-reports';
 import { Reveal } from '@/components/shared/motion';
+import { PrintablePdfButton } from '@/components/shared/printable-pdf-button';
 import { RichText } from '@/components/shared/rich-text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
-import { Image } from '@/components/ui/image';
 import { useAsync } from '@/hooks/use-async';
 import { trackDeneme } from '@/lib/analytics-events';
 import {
-	ANALIZ_MADDELERI,
 	DenemeApiError,
 	type DenemeDetail,
 	getDeneme,
-	type Media,
-	resolveMedia,
 	SINAV_TURU_LABEL,
 	type SonucOzeti,
 	submitDeneme,
 } from '@/lib/deneme';
+import { hesaplamaLinkFor } from '@/lib/exam-links';
+import { appHref } from '@/lib/routes';
 import { secureStorage } from '@/lib/storage';
 import { useThemeColors } from '@/lib/theme';
 import { cn, formatClock, formatNumberTR, generateUuid } from '@/lib/utils';
+import { parseYazili, yaziliFullLabel, yaziliPath } from '@/lib/yazili';
 import { useJWT } from '@/stores/auth-store';
 
 type Stage = 'intro' | 'running' | 'result';
@@ -45,7 +40,36 @@ type ExamDraft = {
 
 // expo-secure-store rejects keys outside /^[\w.-]+$/, so the colon and
 // percent-encoding that slugs used to need would throw on every read and write.
-const examDraftKey = (slug: string) => `deneme-draft-${slug.replace(/[^\w.-]/g, '-')}`;
+const storageSlug = (slug: string) => slug.replace(/[^\w.-]/g, '-');
+const examDraftKey = (slug: string) => `deneme-draft-${storageSlug(slug)}`;
+/** The finished sitting's result, so leaving the screen does not lose it or the report request. */
+const examResultKey = (slug: string) => `deneme-sonuc-${storageSlug(slug)}`;
+const RESULT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+function parseExamResult(value: string | null): SonucOzeti | null {
+	try {
+		const saved = JSON.parse(value ?? 'null') as { tarih?: number; sonuc?: SonucOzeti } | null;
+		const fresh = Date.now() - (saved?.tarih ?? 0) < RESULT_MAX_AGE_MS;
+		const sound =
+			typeof saved?.sonuc?.sonucAnahtari === 'string' && typeof saved.sonuc.net === 'number';
+		return fresh && sound ? (saved?.sonuc ?? null) : null;
+	} catch {
+		return null;
+	}
+}
+
+/** A sitting in progress wins over the last finished one; what no longer fits is removed. */
+async function restoreExam(slug: string, questionCount: number) {
+	const [storedDraft, storedResult] = await Promise.all([
+		secureStorage.getItem(examDraftKey(slug)),
+		secureStorage.getItem(examResultKey(slug)),
+	]);
+	const draft = parseExamDraft(storedDraft, questionCount);
+	const result = parseExamResult(storedResult);
+	if (storedDraft && !draft) await secureStorage.removeItem(examDraftKey(slug));
+	if (storedResult && !result) await secureStorage.removeItem(examResultKey(slug));
+	return { draft, result };
+}
 
 function parseExamDraft(value: string | null, questionCount: number): ExamDraft | null {
 	if (!value || !questionCount) return null;
@@ -139,12 +163,10 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 
 	useEffect(() => {
 		let active = true;
-		const key = examDraftKey(deneme.slug);
 		const checking = `${deneme.slug}:${total}`;
 		void (async () => {
 			try {
-				const stored = await secureStorage.getItem(key);
-				const draft = parseExamDraft(stored, total);
+				const { draft, result: finished } = await restoreExam(deneme.slug, total);
 				if (!active) return;
 				if (draft) {
 					setOturumId(draft.oturumId);
@@ -152,8 +174,9 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 					setCurrent(draft.current);
 					setAnswers(draft.answers);
 					setStage('running');
-				} else if (stored) {
-					await secureStorage.removeItem(key);
+				} else if (finished) {
+					setResult(finished);
+					setStage('result');
 				}
 			} catch (error) {
 				console.error('Failed to restore exam draft:', error);
@@ -182,17 +205,26 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 		setSubmitting(true);
 		setSubmitError(null);
 		try {
-			const response = await submitDeneme(deneme.slug, {
-				cevaplar: answers,
-				oturumId,
-				sureSaniye: Math.min(limitSeconds, Math.floor((Date.now() - startedAt) / 1000)),
-				kaynak: 'mobil-uygulama',
-				utm: null,
-			});
+			// Signed-in members get the result saved to their account.
+			const response = await submitDeneme(
+				deneme.slug,
+				{
+					cevaplar: answers,
+					oturumId,
+					sureSaniye: Math.min(limitSeconds, Math.floor((Date.now() - startedAt) / 1000)),
+					kaynak: 'mobil-uygulama',
+					utm: null,
+				},
+				jwt,
+			);
 			try {
 				await secureStorage.removeItem(examDraftKey(deneme.slug));
+				await secureStorage.setItem(
+					examResultKey(deneme.slug),
+					JSON.stringify({ tarih: Date.now(), sonuc: response }),
+				);
 			} catch (error) {
-				console.error('Failed to clear exam draft:', error);
+				console.error('Failed to store the exam result:', error);
 			}
 			setResult(response);
 			setStage('result');
@@ -205,7 +237,7 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 		} finally {
 			setSubmitting(false);
 		}
-	}, [answers, deneme.baslik, deneme.slug, limitSeconds, oturumId, startedAt]);
+	}, [answers, deneme.baslik, deneme.slug, jwt, limitSeconds, oturumId, startedAt]);
 
 	// Auto-submit when time runs out. A single timeout instead of a 1s tick keeps the
 	// whole exam screen from re-rendering every second; only <ExamClock> ticks.
@@ -217,8 +249,13 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 		return () => clearTimeout(timer);
 	}, [stage, startedAt, limitSeconds, finish]);
 
+	// An exam with no questions or no time cannot be sat (it would submit blank at once).
+	const startable = total > 0 && limitSeconds > 0;
+
 	const start = () => {
+		if (!startable) return;
 		submittedRef.current = false;
+		setResult(null);
 		setOturumId(generateUuid());
 		setAnswers({});
 		setCurrent(0);
@@ -226,6 +263,16 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 		setStartedAt(Date.now());
 		setStage('running');
 		trackDeneme('deneme_baslat', deneme.baslik);
+	};
+
+	const restart = () => {
+		submittedRef.current = false;
+		setResult(null);
+		setStartedAt(null);
+		setStage('intro');
+		void Promise.resolve(secureStorage.removeItem(examResultKey(deneme.slug))).catch((error) =>
+			console.error('Failed to clear the exam result:', error),
+		);
 	};
 
 	if (!draftReady) {
@@ -240,6 +287,8 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 	const eyebrow = [SINAV_TURU_LABEL[deneme.sinavTuru], deneme.sinif?.title, deneme.ders?.title]
 		.filter(Boolean)
 		.join(' · ');
+
+	const startLabel = jwt ? 'Hemen başla' : 'Kayıt gerekmez, hemen başla';
 
 	const heading = (
 		<Reveal delay={20} distance={10}>
@@ -264,6 +313,7 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 				<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
 					{heading}
 					<View className="gap-4 p-4">
+						<SavedReportNotice denemeSlug={deneme.slug} />
 						<Reveal delay={70}>
 							<View className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-black/5">
 								<View className="flex-row gap-3">
@@ -290,19 +340,35 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 									</View>
 								) : null}
 								<Pressable
+									testID="exam-start"
 									onPress={start}
-									className="mt-6 items-center rounded-full bg-primary px-6 py-3.5 active:bg-primary/90"
+									disabled={!startable}
+									accessibilityRole="button"
+									accessibilityState={{ disabled: !startable }}
+									className="mt-6 mb-3 items-center rounded-full bg-primary px-6 py-3.5 active:bg-primary/90 disabled:opacity-50"
 								>
 									<Text className="text-sm font-bold text-primary-foreground">
-										{jwt ? 'Hemen başla' : 'Kayıt gerekmez, hemen başla'}
+										{startable ? startLabel : 'Sorular hazırlanıyor'}
 									</Text>
 								</Pressable>
-								<Text className="mt-2 text-sm text-muted-foreground">
-									Süre başla dediğinde başlar. Bitirince netin hemen görünür.
+								{startable ? (
+									<PrintablePdfButton
+										path={`denemeler/${encodeURIComponent(deneme.slug)}/pdf`}
+										fileName={`ketalearn-${deneme.slug}.pdf`}
+										label="PDF olarak indir"
+										signedOutLabel="Giriş yap, PDF indir"
+										onDownloaded={() => trackDeneme('pdf_indir', deneme.baslik)}
+									/>
+								) : null}
+								<Text className="mt-3 text-sm text-muted-foreground">
+									{startable
+										? 'Süre başla dediğinde başlar. Bitirince netin hemen görünür.'
+										: 'Bu denemenin soruları henüz eklenmedi. Kısa süre sonra yeniden bak.'}
 								</Text>
 							</View>
 						</Reveal>
 						<SampleReport />
+						<RelatedLinks deneme={deneme} />
 					</View>
 				</ScrollView>
 			) : stage === 'running' ? (
@@ -330,7 +396,13 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 					onFinish={() => void finish()}
 				/>
 			) : result ? (
-				<ResultStage deneme={deneme} heading={heading} result={result} />
+				<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
+					{heading}
+					<View className="gap-4 p-4">
+						<DenemeResult deneme={deneme} result={result} onRestart={restart} />
+						<RelatedLinks deneme={deneme} />
+					</View>
+				</ScrollView>
 			) : null}
 		</>
 	);
@@ -381,7 +453,9 @@ function RunningStage({
 					<Text className="text-sm font-semibold text-foreground">
 						Soru {current + 1}/{total}
 					</Text>
-					<Text className="text-sm text-muted-foreground">{answered} cevaplandı</Text>
+					<Text testID="exam-answered" className="text-sm text-muted-foreground">
+						{answered} cevaplandı
+					</Text>
 				</View>
 				{/* Keyed by the start time: a new attempt mounts a fresh clock with its own state. */}
 				<ExamClock key={startedAt ?? 'idle'} startedAt={startedAt} limitSeconds={limitSeconds} />
@@ -409,6 +483,7 @@ function RunningStage({
 									return (
 										<Pressable
 											key={secenek.harf}
+											testID={`exam-option-${secenek.harf}`}
 											accessibilityRole="radio"
 											accessibilityLabel={`${secenek.harf}. ${secenek.metin}`}
 											accessibilityState={{ checked: selected }}
@@ -452,6 +527,7 @@ function RunningStage({
 
 							<View className="mt-6 flex-row items-center justify-between gap-2">
 								<Pressable
+									testID="exam-prev"
 									onPress={() => onGo(current - 1)}
 									disabled={current === 0}
 									className={cn(
@@ -476,6 +552,7 @@ function RunningStage({
 								</Pressable>
 								{current < total - 1 ? (
 									<Pressable
+										testID="exam-next"
 										onPress={() => onGo(current + 1)}
 										className="flex-row items-center gap-1 rounded-full bg-primary px-4 py-2.5 active:bg-primary/90"
 									>
@@ -544,6 +621,7 @@ function RunningStage({
 									: 'Bütün sorular cevaplandı.'}
 							</Text>
 							<Pressable
+								testID="exam-finish"
 								onPress={onFinish}
 								disabled={submitting}
 								className={cn(
@@ -570,6 +648,44 @@ function RunningStage({
 				</View>
 			) : null}
 		</ScrollView>
+	);
+}
+
+/** Where to go from this exam: its yazılı page and the calculator that turns nets into points. */
+function RelatedLinks({ deneme }: { deneme: DenemeDetail }) {
+	const router = useRouter();
+	const yazili = parseYazili(deneme);
+	const calculator = hesaplamaLinkFor(deneme.sinavTuru);
+	if (!yazili && !calculator) return null;
+	return (
+		<View className="gap-3 px-1">
+			{yazili ? (
+				<Text className="text-sm leading-5 text-muted-foreground">
+					Bu yazılının konularını ve diğer yazılıları görmek için{' '}
+					<Text
+						accessibilityRole="link"
+						className="font-semibold text-foreground underline"
+						onPress={() => router.push(appHref(yaziliPath(yazili)))}
+					>
+						{yaziliFullLabel(yazili)} soruları
+					</Text>{' '}
+					sayfasına bak.
+				</Text>
+			) : null}
+			{calculator ? (
+				<Text className="text-sm leading-5 text-muted-foreground">
+					{calculator.before}{' '}
+					<Text
+						accessibilityRole="link"
+						className="font-semibold text-foreground underline"
+						onPress={() => router.push(appHref(calculator.path))}
+					>
+						{calculator.label}
+					</Text>{' '}
+					aracını kullanabilirsin.
+				</Text>
+			) : null}
+		</View>
 	);
 }
 
@@ -620,137 +736,6 @@ function ExamClock({
 	);
 }
 
-function ResultStage({
-	deneme,
-	heading,
-	result,
-}: {
-	deneme: DenemeDetail;
-	heading: ReactElement;
-	result: SonucOzeti;
-}) {
-	const router = useRouter();
-	const [choice, setChoice] = useState<'ask' | 'yes' | 'no'>('ask');
-	const colors = useThemeColors();
-	const answer = (value: 'yes' | 'no') => {
-		setChoice(value);
-		trackDeneme('analiz_sorusu', deneme.baslik, { cevap: value === 'yes' ? 'evet' : 'hayir' });
-	};
-
-	return (
-		<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
-			{heading}
-			<View className="gap-4 p-4">
-				<Reveal delay={70}>
-					<View className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-black/5">
-						<Text className="font-display text-xl tracking-tight text-foreground">Sonucun</Text>
-						<View className="mt-4 flex-row gap-3">
-							<ResultStat label="Net" value={formatNumberTR(result.net)} highlight />
-							<ResultStat label="Doğru" value={result.dogru} />
-							<ResultStat label="Yanlış" value={result.yanlis} />
-							<ResultStat label="Boş" value={result.bos} />
-						</View>
-					</View>
-				</Reveal>
-
-				<Reveal delay={120}>
-					<View className="rounded-2xl border border-primary/30 bg-primary/10 p-5">
-						<Text className="font-display text-lg tracking-tight text-foreground">
-							Geniş analiz raporunu ister misin?
-						</Text>
-						<Text className="mt-1 text-sm text-muted-foreground">
-							Ücretsiz. Sonuçlarını konu konu gösteren PDF raporu açmak için ad ve telefon numarası
-							istenir.
-						</Text>
-						<View className="mt-3 gap-1.5">
-							{ANALIZ_MADDELERI.map((item) => (
-								<View key={item} className="flex-row gap-2">
-									<View className="mt-0.5 shrink-0">
-										<CheckCircle2 size={16} color={colors.primary} />
-									</View>
-									<Text className="flex-1 text-sm text-foreground">{item}</Text>
-								</View>
-							))}
-						</View>
-
-						{choice === 'ask' ? (
-							<View className="mt-5 gap-3">
-								<Pressable
-									onPress={() => answer('yes')}
-									className="items-center rounded-full bg-primary px-6 py-3.5 active:bg-primary/90"
-								>
-									<Text className="text-sm font-bold text-primary-foreground">
-										Evet, raporu istiyorum
-									</Text>
-								</Pressable>
-								<Pressable
-									onPress={() => answer('no')}
-									className="items-center rounded-xl border border-input bg-card px-6 py-3.5 active:bg-muted"
-								>
-									<Text className="text-sm font-bold text-foreground">Hayır, teşekkürler</Text>
-								</Pressable>
-							</View>
-						) : null}
-
-						{choice === 'no' ? (
-							<View className="mt-5 flex-row flex-wrap items-center gap-3">
-								<Pressable
-									onPress={() => router.push('/courses')}
-									className="rounded-full bg-primary px-4 py-2.5 active:bg-primary/90"
-								>
-									<Text className="text-sm font-bold text-primary-foreground">Derslere göz at</Text>
-								</Pressable>
-								<Pressable
-									onPress={() => router.push('/deneme-sinavlari')}
-									className="active:opacity-70"
-								>
-									<Text className="text-sm text-muted-foreground underline">
-										Başka bir deneme çöz
-									</Text>
-								</Pressable>
-								<Pressable onPress={() => answer('yes')} className="active:opacity-70">
-									<Text className="text-sm text-primary underline">
-										Fikrimi değiştirdim, raporu istiyorum
-									</Text>
-								</Pressable>
-							</View>
-						) : null}
-					</View>
-				</Reveal>
-
-				{choice === 'yes' ? (
-					<ReportRequestForm
-						sonucAnahtari={result.sonucAnahtari}
-						denemeBaslik={deneme.baslik}
-						kaynak="mobil-uygulama"
-					/>
-				) : null}
-
-				<SampleReport onOpen={() => trackDeneme('ornek_rapor_tiklama', deneme.baslik)} />
-			</View>
-		</ScrollView>
-	);
-}
-
-function MediaImage({ media, className }: { media: Media; className?: string }) {
-	const resolved = resolveMedia(media);
-	if (!resolved?.url) return null;
-	return (
-		<View className={className}>
-			<Image
-				source={{ uri: resolved.url }}
-				accessibilityLabel={resolved.alt}
-				contentFit="contain"
-				style={{
-					width: '100%',
-					aspectRatio: (resolved.width ?? 800) / (resolved.height ?? 450),
-					borderRadius: 8,
-				}}
-			/>
-		</View>
-	);
-}
-
 function Stat({ icon: Icon, value, label }: { icon: LucideIcon; value: string; label: string }) {
 	const colors = useThemeColors();
 	return (
@@ -758,36 +743,6 @@ function Stat({ icon: Icon, value, label }: { icon: LucideIcon; value: string; l
 			<Icon size={16} color={colors.primary} />
 			<Text className="mt-1 text-lg font-bold text-foreground">{value}</Text>
 			<Text className="text-center text-xs text-muted-foreground">{label}</Text>
-		</View>
-	);
-}
-
-function ResultStat({
-	label,
-	value,
-	highlight,
-}: {
-	label: string;
-	value: string | number;
-	highlight?: boolean;
-}) {
-	return (
-		<View
-			className={cn('flex-1 items-center rounded-xl p-3', highlight ? 'bg-primary' : 'bg-muted')}
-		>
-			<Text
-				className={cn(
-					'font-display text-lg tracking-tight',
-					highlight ? 'text-primary-foreground' : 'text-foreground',
-				)}
-			>
-				{value}
-			</Text>
-			<Text
-				className={cn('text-xs', highlight ? 'text-primary-foreground' : 'text-muted-foreground')}
-			>
-				{label}
-			</Text>
 		</View>
 	);
 }

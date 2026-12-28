@@ -1,0 +1,45 @@
+# Yazılı Soruları: from Profil down to one yazılı page, whose button opens the exam.
+appId: cloud.ketalearn.app
+name: Written exam pages
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: "tab-profile"
+- scrollUntilVisible:
+    element: "Yazılı Soruları"
+    direction: DOWN
+- tapOn: "Yazılı Soruları"
+- extendedWaitUntil:
+    visible:
+      id: "yazili-ders-.*"
+    timeout: 20000
+- tapOn:
+    id: "yazili-ders-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "yazili-[12]-[12]"
+    timeout: 20000
+- tapOn:
+    id: "yazili-[12]-[12]"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "yazili-start"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Nasıl çalışır\\?"
+    direction: DOWN
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "yazili-start"
+    direction: UP
+    timeout: 60000
+- tapOn:
+    id: "yazili-start"
+- scrollUntilVisible:
+    element:
+      id: "exam-start"
+    direction: DOWN
+    timeout: 20000

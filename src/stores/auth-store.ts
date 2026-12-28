@@ -7,11 +7,14 @@ import {
 	completeGoogleSignIn,
 	getCurrentUser,
 	signInWithGoogle as googleSignIn,
+	type Hedef,
+	type StudentProfile,
 	toAppUser,
+	updateProfile,
 } from '@/lib/auth';
 import { secureStorage } from '@/lib/storage';
 
-interface User {
+interface User extends StudentProfile {
 	id: string;
 	email: string;
 	name: string;
@@ -36,6 +39,8 @@ interface AuthActions {
 	setLoading: (loading: boolean) => void;
 	setAuth: (jwt: string, apiUser: ApiUser, returnTo?: string | null) => void;
 	refreshUser: () => Promise<void>;
+	/** Saves the student's grade and goal to the account; rejects when that fails. */
+	saveProfile: (profile: { sinif: number; hedef: Hedef }) => Promise<void>;
 	setHydrated: (hydrated: boolean) => void;
 }
 
@@ -126,6 +131,15 @@ export const useAuthStore = create<AuthStore>()(
 				} catch (error) {
 					console.error('Failed to refresh user:', error);
 				}
+			},
+
+			saveProfile: async (profile) => {
+				const { jwt } = get();
+				if (!jwt) throw new Error('Profil kaydı için giriş gerekli.');
+				const saved = await updateProfile(jwt, profile);
+				set((state) =>
+					state.jwt === jwt && state.user ? { user: { ...state.user, ...saved } } : {},
+				);
 			},
 
 			signOut: async () => {

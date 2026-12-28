@@ -13,7 +13,9 @@ type DenemeEvent =
 	| 'ornek_rapor_tiklama'
 	| 'rapor_talebi'
 	| 'rapor_ac_tiklama'
-	| 'rapor_paylas';
+	| 'rapor_paylas'
+	| 'video_cozum'
+	| 'pdf_indir';
 
 export function trackDeneme(
 	event: DenemeEvent,

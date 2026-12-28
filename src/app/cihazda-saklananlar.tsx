@@ -48,6 +48,18 @@ const CIHAZDA: Kayit[] = [
 		sure: 'Deneme bitince silinir',
 		saglayici: 'KetaLearn',
 	},
+	{
+		ad: 'deneme-sonuc-*',
+		amac: 'Bitirdiğin denemenin sonucunu, ekrandan çıksan da yeniden gösterir.',
+		sure: '24 saat ya da denemeyi yeniden çözene kadar',
+		saglayici: 'KetaLearn',
+	},
+	{
+		ad: 'keta-deneme-raporlari',
+		amac: 'İstediğin deneme raporlarının bağlantılarını ana sayfada gösterir.',
+		sure: '12 ay ya da sen kaldırana kadar',
+		saglayici: 'KetaLearn',
+	},
 ];
 
 /** Firebase Analytics, only with the student's permission (src/lib/analytics-consent.ts). */

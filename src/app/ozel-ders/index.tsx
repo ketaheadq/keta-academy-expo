@@ -4,6 +4,7 @@ import {
 	ArrowRight,
 	Award,
 	CalendarCheck,
+	ClipboardCheck,
 	Gift,
 	Search,
 	Users,
@@ -13,15 +14,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { TutorCard } from '@/components/features/tutoring/tutor-card';
 import { EmptyState, ErrorState, LoadingState, PageTitle } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
-import {
-	type ApiTutoringProfile,
-	EMPTY_RATING,
-	getContactPage,
-	getTutoringProfiles,
-	getTutorRatingSummaries,
-	type TutorRatingSummary,
-	tutorPath,
-} from '@/lib/api';
+import { type ApiTutoringProfile, getContactPage, getTutoringProfiles, tutorPath } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { cn, normalizeTurkish } from '@/lib/utils';
 
@@ -39,20 +32,19 @@ const HIGHLIGHTS = [
 	},
 	{
 		icon: CalendarCheck,
-		title: 'Kişisel program',
-		text: 'Seviyenize ve hedefinize göre size özel çalışma planı.',
+		title: 'Rapora göre plan',
+		text: 'Deneme raporunuzu öğretmeninize gönderin; dersi eksik konulara göre planlasın.',
 	},
 	{
 		icon: Gift,
 		title: 'Ücretsiz deneme dersi',
-		text: 'İlk ders ücretsiz; devam etmeye sonra karar verirsiniz.',
+		text: 'Öğretmenler ilk dersi ücretsiz veriyor; devam etmeye sonra siz karar verirsiniz.',
 	},
 ];
 
 const SORT_OPTIONS = [
-	{ id: 'rating', label: 'Puana göre' },
-	{ id: 'price', label: 'Fiyata göre' },
 	{ id: 'experience', label: 'Deneyime göre' },
+	{ id: 'price', label: 'Fiyata göre' },
 ] as const;
 
 type SortBy = (typeof SORT_OPTIONS)[number]['id'];
@@ -64,11 +56,13 @@ const STEPS = [
 	},
 	{
 		title: "WhatsApp'tan yaz",
-		description: "Öğretmene WhatsApp'tan yazın ya da arayın; hedefinizi ve uygun saatleri konuşun.",
+		description:
+			"Öğretmene WhatsApp'tan yazın ya da arayın. Hedefinizi, ücreti ve ders saatlerini öğretmenle doğrudan kararlaştırın.",
 	},
 	{
 		title: 'Deneme dersiyle başla',
-		description: 'Ücretsiz deneme dersinde seviyenizi belirleyin, size özel programla devam edin.',
+		description:
+			'Öğretmen ilk dersi ücretsiz verir. Deneme raporunuz varsa gönderin; öğretmeniniz dersi eksik konulardan başlatabilir.',
 	},
 ];
 
@@ -84,23 +78,18 @@ export default function TutoringListScreen() {
 
 	const [searchQuery, setSearchQuery] = useState('');
 	const [selectedSubject, setSelectedSubject] = useState('all');
-	const [sortBy, setSortBy] = useState<SortBy>('rating');
+	const [sortBy, setSortBy] = useState<SortBy>('experience');
 
 	const { data, loading, error, reload } = useAsync(async () => {
-		const [tutors, ratings, contact] = await Promise.all([
+		const [tutors, contact] = await Promise.all([
 			getTutoringProfiles(),
-			getTutorRatingSummaries(),
 			getContactPage().catch(() => null),
 		]);
-		return { tutors, ratings, fallbackPhone: contact?.phone || '05451304287' };
+		return { tutors, fallbackPhone: contact?.phone || '05451304287' };
 	}, []);
 
 	const tutors = data?.tutors ?? NO_TUTORS;
-	const ratings = data?.ratings;
 	const fallbackPhone = data?.fallbackPhone ?? null;
-
-	const ratingOf = (tutor: ApiTutoringProfile): TutorRatingSummary =>
-		ratings?.[tutor.documentId] ?? EMPTY_RATING;
 
 	const subjectFilters = useMemo(() => {
 		const acc: { id: string; name: string; count: number }[] = [];
@@ -115,8 +104,6 @@ export default function TutoringListScreen() {
 	}, [tutors]);
 
 	const filteredTutors = useMemo(() => {
-		const rating = (tutor: ApiTutoringProfile): TutorRatingSummary =>
-			ratings?.[tutor.documentId] ?? EMPTY_RATING;
 		const query = normalizeTurkish(searchQuery.trim());
 		return tutors
 			.filter((tutor) => {
@@ -130,17 +117,10 @@ export default function TutoringListScreen() {
 					normalizeTurkish(tutor.experties ?? '').includes(query);
 				return matchesSubject && matchesSearch;
 			})
-			.sort((a, b) => {
-				switch (sortBy) {
-					case 'price':
-						return a.price - b.price;
-					case 'experience':
-						return b.exprienceYears - a.exprienceYears;
-					default:
-						return rating(b).average - rating(a).average || rating(b).count - rating(a).count;
-				}
-			});
-	}, [tutors, searchQuery, selectedSubject, sortBy, ratings]);
+			.sort((a, b) =>
+				sortBy === 'price' ? a.price - b.price : b.exprienceYears - a.exprienceYears,
+			);
+	}, [tutors, searchQuery, selectedSubject, sortBy]);
 
 	const scrollToTutors = () =>
 		scrollRef.current?.scrollTo({ y: tutorSectionY.current, animated: true });
@@ -199,6 +179,31 @@ export default function TutoringListScreen() {
 								</View>
 							</View>
 						))}
+					</View>
+
+					<View className="mx-5 mt-3 gap-4 rounded-2xl border border-border bg-card p-5">
+						<View className="flex-row items-start gap-4">
+							<View className="size-11 items-center justify-center rounded-xl bg-accent">
+								<ClipboardCheck size={20} color={colors.accentForeground} />
+							</View>
+							<View className="flex-1 gap-1">
+								<Text className="font-display text-foreground">
+									Önce ölçelim: hangi konuda eksik?
+								</Text>
+								<Text className="text-sm leading-relaxed text-muted-foreground">
+									Ücretsiz denemeyi kayıt olmadan çözün, konu konu raporu alın. Raporu öğretmeninize
+									gönderirseniz ilk derse onunla hazırlanabilir.
+								</Text>
+							</View>
+						</View>
+						<Pressable
+							onPress={() => router.push('/deneme-sinavlari')}
+							accessibilityRole="button"
+							className="flex-row items-center justify-center gap-2 rounded-xl border border-input bg-card py-3 active:bg-muted"
+						>
+							<Text className="text-sm font-bold text-foreground">Ücretsiz deneme çöz</Text>
+							<ArrowRight size={16} color={colors.foreground} />
+						</Pressable>
 					</View>
 
 					<View
@@ -280,7 +285,6 @@ export default function TutoringListScreen() {
 									<TutorCard
 										key={tutor.id}
 										tutor={tutor}
-										summary={ratingOf(tutor)}
 										fallbackPhone={fallbackPhone}
 										onPress={() => router.push(tutorPath(tutor))}
 									/>
@@ -303,10 +307,10 @@ export default function TutoringListScreen() {
 						className="mx-5 rounded-3xl bg-secondary px-6 py-8"
 					>
 						<Text className="font-display-bold text-[22px] tracking-tight text-foreground">
-							Nasıl çalışır?
+							3 adımda başlayın
 						</Text>
 						<Text className="mt-2 text-base text-muted-foreground">
-							Üç adımda ilk dersinize başlayın.
+							Eksik konuyu bulun, doğru öğretmenle kapatın.
 						</Text>
 						<View className="mt-8 gap-6">
 							{STEPS.map((step, index) => (
@@ -323,6 +327,12 @@ export default function TutoringListScreen() {
 								</View>
 							))}
 						</View>
+						<Text className="mt-8 border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">
+							KetaLearn özel ders vermez; bağımsız öğretmenleri listeler ve sizi onlarla buluşturur.
+							Ders ücretini her öğretmen kendisi belirler; ders saatini ve ödemeyi öğretmenle
+							doğrudan kararlaştırırsınız. KetaLearn ne sizden ne de öğretmenden ücret ya da
+							komisyon alır.
+						</Text>
 					</View>
 
 					<View className="m-5 gap-5 rounded-3xl bg-primary p-7">

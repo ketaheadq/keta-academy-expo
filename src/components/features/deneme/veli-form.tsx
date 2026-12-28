@@ -1,7 +1,10 @@
-import { useRouter } from 'expo-router';
-import { Check } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
+import {
+	consentPayload,
+	NO_CONSENTS,
+	ReportConsentFields,
+} from '@/components/features/deneme/consent-checkbox';
 import { trackDeneme } from '@/lib/analytics-events';
 import { addParentNumber, DenemeApiError } from '@/lib/deneme';
 import { useThemeColors } from '@/lib/theme';
@@ -24,12 +27,10 @@ export function VeliForm({
 	kaynak: string;
 	onSuccess?: () => void;
 }) {
-	const router = useRouter();
 	const colors = useThemeColors();
 	const [adSoyad, setAdSoyad] = useState('');
 	const [telefon, setTelefon] = useState('');
-	const [raporIzni, setRaporIzni] = useState(false);
-	const [aramaIzni, setAramaIzni] = useState(false);
+	const [consents, setConsents] = useState(NO_CONSENTS);
 	const [sending, setSending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [sent, setSent] = useState(false);
@@ -44,7 +45,7 @@ export function VeliForm({
 			setError('Lütfen geçerli bir cep telefonu numarası yazın (05xx xxx xx xx).');
 			return;
 		}
-		if (!raporIzni) {
+		if (!consents.raporIzni) {
 			setError('Devam etmek için KVKK onayı gerekiyor.');
 			return;
 		}
@@ -54,22 +55,20 @@ export function VeliForm({
 			await addParentNumber(raporAnahtari, {
 				adSoyad: adSoyad.trim(),
 				telefon: telefon.trim(),
-				raporIzni,
-				aramaIzni,
+				...consentPayload(consents),
 				kaynak,
 			});
 			trackDeneme('rapor_talebi', denemeBaslik, {
 				yakinlik: 'Veli',
-				arama_izni: aramaIzni,
+				arama_izni: consents.aramaIzni,
+				pazarlama_izni: consents.pazarlamaIzni,
 				rapordan: true,
 			});
 			setSent(true);
 			onSuccess?.();
 		} catch (cause) {
 			setError(
-				cause instanceof DenemeApiError
-					? cause.message
-					: 'Bir sorun oluştu, lütfen tekrar deneyin.',
+				cause instanceof DenemeApiError ? cause.message : 'Bağlantı sorunu, lütfen tekrar deneyin.',
 			);
 		} finally {
 			setSending(false);
@@ -100,40 +99,7 @@ export function VeliForm({
 				className={INPUT_CLASS}
 			/>
 
-			<Pressable
-				accessibilityRole="checkbox"
-				accessibilityLabel="Rapor ve değerlendirme için KVKK onayı"
-				accessibilityState={{ checked: raporIzni }}
-				aria-checked={raporIzni}
-				onPress={() => setRaporIzni((value) => !value)}
-				className="flex-row items-start gap-2.5"
-			>
-				<CheckBox checked={raporIzni} />
-				<Text className="flex-1 text-sm leading-5 text-foreground">
-					Bilgilerin rapor ve değerlendirme için işlenmesine ilişkin{' '}
-					<Text
-						className="text-primary underline"
-						onPress={() => router.push('/gizlilik-politikasi')}
-					>
-						KVKK aydınlatma metnini
-					</Text>{' '}
-					okudum ve anladım.
-				</Text>
-			</Pressable>
-
-			<Pressable
-				accessibilityRole="checkbox"
-				accessibilityLabel="Raporu değerlendirmek için arama izni"
-				accessibilityState={{ checked: aramaIzni }}
-				aria-checked={aramaIzni}
-				onPress={() => setAramaIzni((value) => !value)}
-				className="flex-row items-start gap-2.5"
-			>
-				<CheckBox checked={aramaIzni} />
-				<Text className="flex-1 text-sm leading-5 text-foreground">
-					Raporun benimle birlikte değerlendirilmesi için bu numaradan aranmak istiyorum.
-				</Text>
-			</Pressable>
+			<ReportConsentFields value={consents} onChange={setConsents} subject="Bilgilerin" />
 
 			{error ? <Text className="text-sm text-destructive">{error}</Text> : null}
 
@@ -154,21 +120,6 @@ export function VeliForm({
 					{sending ? 'Gönderiliyor...' : 'Veliye gönder'}
 				</Text>
 			</Pressable>
-		</View>
-	);
-}
-
-function CheckBox({ checked }: { checked: boolean }) {
-	const colors = useThemeColors();
-
-	return (
-		<View
-			className={cn(
-				'mt-0.5 size-5 shrink-0 items-center justify-center rounded border-2',
-				checked ? 'border-primary bg-primary' : 'border-input bg-card',
-			)}
-		>
-			{checked ? <Check size={14} color={colors.primaryForeground} strokeWidth={3} /> : null}
 		</View>
 	);
 }

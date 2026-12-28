@@ -6,7 +6,7 @@ import { RaporHazir } from '@/components/features/deneme/rapor-hazir';
 import { VeliForm } from '@/components/features/deneme/veli-form';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
-import { getRaporOzeti, raporPdfUrl } from '@/lib/deneme';
+import { getRaporOzeti, raporUrl } from '@/lib/deneme';
 import { openExternalUrl } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 
@@ -86,7 +86,7 @@ export default function VeliPage() {
 
 				{rapor.hazir ? (
 					<Pressable
-						onPress={() => openExternalUrl(raporPdfUrl(key))}
+						onPress={() => openExternalUrl(raporUrl(key))}
 						className="items-center active:opacity-70"
 					>
 						<Text className="text-sm text-muted-foreground underline">Raporu tekrar aç (PDF)</Text>

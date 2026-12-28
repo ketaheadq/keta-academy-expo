@@ -6,13 +6,12 @@ import { RichText } from '@/components/shared/rich-text';
 import { SectionHeading } from '@/components/shared/states';
 import type { ApiBlog } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
-import { extractTextFromBlocks, formatDateTR } from '@/lib/utils';
+import { formatDateTR, readingMinutes } from '@/lib/utils';
 
 export function BlogArticle({ blog }: { blog: ApiBlog }) {
 	const colors = useThemeColors();
 	const webUrl = `https://ketalearn.cloud/sayfalar/${blog.page?.slug ?? ''}/${blog.slug}`;
-	const wordCount = extractTextFromBlocks(blog.content).split(/\s+/).filter(Boolean).length;
-	const readingTime = Math.max(1, Math.ceil(wordCount / 200));
+	const readingTime = readingMinutes(blog.content);
 
 	const share = () => {
 		Share.share({ message: `${blog.title} — ${webUrl}` }).catch(() => {});

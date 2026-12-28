@@ -1,0 +1,19 @@
+# Opens the first exam in the list and starts its clock.
+appId: cloud.ketalearn.app
+---
+- runFlow: open-exam-list.yaml
+- tapOn:
+    id: "exam-card"
+    index: 0
+- scrollUntilVisible:
+    element:
+      id: "exam-start"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "exam-start"
+- scrollUntilVisible:
+    element:
+      id: "exam-option-A"
+    direction: DOWN
+    timeout: 20000

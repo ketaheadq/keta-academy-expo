@@ -1,4 +1,4 @@
-# Keta Akademi — mobil
+# KetaLearn — mobil
 
 The [KetaLearn](https://ketalearn.cloud) web app ported to React Native with [Expo](https://expo.dev/) (SDK 58, React Native 0.88) and [Expo Router](https://expo.dev/router). Every user-facing page of the Next.js frontend (`../frontend`) has a native screen here, backed by the same backend (see [Backend](#backend)).
 
@@ -192,7 +192,7 @@ Four tabs (`Ana Sayfa`, `Dersler`, `Blog`, `Profil`) plus a stack screen per web
 
 | Screen | Web equivalent |
 | --- | --- |
-| `/` | `/` (home: slider, exams, courses, tutor & parent sections) |
+| `/` | `/` (home: slider, shortcuts to the member's grade, saved reports, exams, yazılı, courses, guides, parents) |
 | `/courses` | `/kurslar` |
 | `/courses/[slug]` | `/kurslar/[slug]` (lesson player + quiz) |
 | `/konular/[slug]` | `/konular/[slug]` |
@@ -201,7 +201,10 @@ Four tabs (`Ana Sayfa`, `Dersler`, `Blog`, `Profil`) plus a stack screen per web
 | `/deneme-sinavlari/[slug]` | `/deneme-sinavlari/[slug]` (exam runner + PDF report flow) |
 | `/rapor/[key]/veli` | `/rapor/[key]/veli` |
 | `/ozel-ders` | `/ozel-ders` |
-| `/ozel-ders/[slug]` | `/ozel-ders/[slug]` (profile + reviews) |
+| `/ozel-ders/[slug]` | `/ozel-ders/[slug]` |
+| `/yazili-sorulari`, `/yazili-sorulari/[sinif]`, `…/[ders]`, `…/[yazili]` | same; the app groups the exam list itself (`src/lib/yazili.ts`) |
+| `/hesaplama` and its eight calculators | same; they run on the device (`src/lib/hesaplama/`) |
+| `/hosgeldin` | `/hosgeldin` (grade and goal, after a first sign-in) |
 | `/sayfalar` | `/sayfalar` |
 | `/sayfalar/[slug]` | `/sayfalar/[slug]` (taban puanları / videolar / bloglar) |
 | `/sayfalar/[slug]/[subSlug]` | `/sayfalar/[slug]/[subSlug]` |
@@ -210,7 +213,7 @@ Four tabs (`Ana Sayfa`, `Dersler`, `Blog`, `Profil`) plus a stack screen per web
 | `/iletisim` | `/iletisim` |
 | `/gizlilik-politikasi`, `/hizmet-sartlari` | same |
 | `/cihazda-saklananlar` | the cookie preferences list: what the app keeps on the device, and the switch for usage statistics (shown only when Firebase is set up) |
-| `/giris`, `/kayit-ol` | `/giris`, `/kayit-ol` (Google only; both ask the account texts first, `src/components/shared/account-consent.tsx`) |
+| `/giris`, `/kayit-ol` | `/giris`, `/kayit-ol` (sign-in with Google or e-mail, sign-up with Google; Google asks the account texts first, `src/components/shared/account-consent.tsx`) |
 
 Not ported, because they are web-only: `sitemap.ts`, `robots.ts`, `/api/*` route handlers and `/auth/callback` (native Google sign-in uses the deep-link handler in `src/app/_layout.tsx` instead). JSON-LD structured data is omitted. Analytics uses Firebase instead of the web's GA4 tag; see [Analytics](#analytics-firebase--ga4).
 
@@ -220,25 +223,25 @@ What to build next in the app, in order. It follows the website's [feature roadm
 
 ### 🟢 Now: say the same things as the website
 
-- [ ] **One name: KetaLearn.** The app still says "Keta Akademi" in `app.json` (`name`), the splash (`animated-splash.tsx`), the profile footer, `modal.tsx` and this file's title. The `ketaakademi://` scheme stays: sign-in depends on it.
-- [ ] **Rewrite the text in `modal.tsx`.** "En kaliteli eğitim materyalleri" is a claim nobody can prove. Say what the app is: free lessons, free exams with the net at once, a report the student can send to a parent.
+- [x] **One name: KetaLearn** (2026-12-29), in `app.json`, the splash, the profile footer, `modal.tsx` and this file. The `ketaakademi://` scheme stays: sign-in depends on it.
+- [x] **The text in `modal.tsx`** says what the app is (2026-12-29).
 - [x] **Say only what the exam shows.** The result screen says the topic-by-topic report asks for a name and phone number (2026-12-29); the list in `lib/deneme.ts` describes that report. Until the report opens without a form, promise only "netin hemen".
-- [ ] **Tutor ratings and reviews.** The website took them off on 2026-12-15. The app still imports `TutorReviews` and `RatingStars`, sorts tutors "Puana göre" by default and calls `getTutorRatingSummaries()`. Check what a user sees today, then remove the stars, the sort option, the review list and form, and the "reviews" entries in the tables above and below.
-- [ ] **The tutor screens describe the listing as it is:** independent teachers who set their own price; KetaLearn does not give the lessons and takes no fee. Same wording as `/ozel-ders` on the website.
+- [x] **Tutor ratings and reviews** are gone, as on the website (2026-12-29).
+- [x] **The tutor screens describe the listing as it is** (2026-12-29): independent teachers who set their own price; KetaLearn does not give the lessons and takes no fee. Same wording as `/ozel-ders` on the website.
 - [ ] **Open the topic report right after the exam,** in the same release as the website. A number is asked only when someone wants the report kept or wants a call; sharing asks for nothing.
 - [ ] **"Bu soruda hata var" button** in the exam runner and on the result screen: question number and a short note only. Same endpoint as the website.
-- [ ] **Share the report from the system share sheet,** with the site's name and short address in the shared text.
+- [x] **The report is shared from the system share sheet** (2026-12-29).
 
 ### 🟡 Next
 
-- [ ] **LGS first on the home tab.** The chosen group is 8th-grade students and their parents; the LGS exam comes before the other exams and the slider.
+- [ ] **LGS first on the home tab.** The chosen group is 8th-grade students and their parents. The LGS exam now comes before the other exams (2026-12-29); it does not come before the slider yet.
 - [ ] **The 12-question short test,** once the website has it: no form, a net range labelled as an estimate, weak topics, three lines of plan.
-- [ ] **The eight calculators as screens.** They run on the device and store nothing. Until then, link to `/hesaplama` on the website from the profile hub.
-- [ ] **The written-exam pages** (`/yazili-sorulari`): grade → subject → exam, opening the exam runner.
+- [x] **The eight calculators as screens** (2026-12-29). They run on the device and store nothing.
+- [x] **The written-exam pages** (`/yazili-sorulari`): grade → subject → exam, opening the exam runner (2026-12-29).
 - [ ] **Solve your wrong answers again,** kept on the device, with no account.
 - [ ] **Links to `ketalearn.cloud` open the app** when it is installed (Android App Links, iOS Universal Links) for the exam and report addresses, so a report sent on WhatsApp opens in the app.
-- [ ] **Resume an exam after the app is closed,** and submit when the connection returns. The website resumes after a refresh; check the app does the same.
-- [ ] **A Maestro flow for the exam:** start → answer → finish → net → report.
+- [ ] **Resume an exam after the app is closed,** and submit when the connection returns. The website resumes after a refresh; the app keeps the answers and the clock too (2026-12-29, `07-exam-resume.yaml`); submitting when the connection returns is still open.
+- [x] **Maestro flows for the exam** (2026-12-29): start → answer → restart → resume, and finish → net in a flow of its own. The report form is never sent from a flow.
 
 ### 🔵 Later
 
@@ -284,10 +287,9 @@ There is no separate backend server: the website (`../frontend`, Next.js on Verc
 | What | Address | Code |
 | --- | --- | --- |
 | Public content: courses, lessons, subjects, pages, blog, tutors, home slides, legal texts | `GET /api/mobile/…` | `src/lib/api.ts`, `src/lib/home.ts` |
-| Google sign-in and the signed-in user | `GET /api/auth/google`, `GET /api/users/me` | `src/lib/auth.ts` |
+| Sign-in (Google, e-mail), the signed-in user, their grade and goal | `GET /api/auth/google`, `POST /api/auth/local`, `GET /api/users/me`, `PUT /api/profil` | `src/lib/auth.ts` |
 | Lesson progress, started courses, quiz attempts | `/api/learning/…` | `src/lib/api.ts` |
 | Mock exams and reports | `/api/denemeler/…`, `/api/raporlar/…` | `src/lib/deneme.ts` |
-| Tutor reviews | `/api/tutor-reviews/…` | `src/lib/api.ts` |
 
 - Answers are `{ data }`, or `{ error: { status, name, message } }`. Per-user calls send `Authorization: Bearer <jwt>`; the token comes from Google sign-in and lasts 30 days.
 - **Sign-in:** the app opens `/api/auth/google?mobile=true&redirect=ketaakademi://auth-callback/<state>` in the browser. After Google, the site returns to that address with `token` and `user`. The site accepts only `ketaakademi://` addresses, so the first entry of `scheme` in `app.json` must stay `ketaakademi`.
@@ -343,7 +345,14 @@ If a hook dependency warning is intentional, suppress it on the line directly ab
 | `03-home-search.yaml` | a search on the home screen opens Dersler with the same query |
 | `04-profile.yaml` | the theme choice survives a restart; menu rows open their screens |
 | `05-sign-in-gate.yaml` | sign-in asks for the two account texts before going to Google |
-| `06-exams.yaml` | Home → "Tüm denemeler" opens the exam list |
+| `06-exams.yaml` | Home → "Tüm denemeler" opens the exam list; its filters switch and clear |
+| `07-exam-resume.yaml` | an exam starts without an account; its answers survive a restart |
+| `08-yazili.yaml` | Yazılı Soruları → subject → yazılı page → the exam |
+| `09-calculators.yaml` | the calculator hub opens; two calculators give exact results |
+| `10-tutors.yaml` | tutors sort by price, a profile opens, no ratings anywhere |
+| `11-exam-finish.yaml` | handing in an exam shows the net (tag `writes-result`, left out of the normal run) |
+
+`11-exam-finish.yaml` saves an anonymous result on the server the build points at. Run it only with a build whose `EXPO_PUBLIC_API_URL` is a test server; `config.yaml` excludes its tag, so take that line out for the run.
 
 ```bash
 npm run e2e                               # every flow

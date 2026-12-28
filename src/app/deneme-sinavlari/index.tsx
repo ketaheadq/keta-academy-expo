@@ -1,57 +1,56 @@
 import { Stack, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { DenemeCard } from '@/components/features/deneme/deneme-card';
-import { Reveal } from '@/components/shared/motion';
-import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
+import { InlineLink } from '@/components/features/yazili/yazili-parts';
+import { type ChipOption, FilterChips } from '@/components/shared/filter-chips';
+import { EmptyState, ErrorState, LoadingState, PageTitle } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import { type DenemeSummary, getDenemeler, SINAV_TURU_LABEL } from '@/lib/deneme';
-import { selectionFeedback } from '@/lib/haptics';
-import { cn } from '@/lib/utils';
+import { appHref } from '@/lib/routes';
+import { YAZILI_BASE_PATH } from '@/lib/yazili';
 
-type Filter =
-	| { kind: 'all' }
-	| { kind: 'tur'; value: DenemeSummary['sinavTuru'] }
-	| { kind: 'sinif'; value: string };
+type Filters = { sinav: string; sinif: string; ders: string };
+
+const NO_FILTER: Filters = { sinav: '', sinif: '', ders: '' };
+const ALL: ChipOption = { value: '', label: 'Tümü' };
+
+/** Always offered, also while a type has no exam yet. YKS stands for its two sessions together. */
+const EXAMS: (ChipOption & { types: DenemeSummary['sinavTuru'][] })[] = [
+	{ value: 'okul', label: SINAV_TURU_LABEL.Okul, types: ['Okul'] },
+	{ value: 'lgs', label: SINAV_TURU_LABEL.LGS, types: ['LGS'] },
+	{ value: 'yks', label: 'YKS (TYT + AYT)', types: ['TYT', 'AYT'] },
+	{ value: 'tyt', label: SINAV_TURU_LABEL.TYT, types: ['TYT'] },
+	{ value: 'ayt', label: SINAV_TURU_LABEL.AYT, types: ['AYT'] },
+];
+
+const leadingNumber = (text: string) => Number.parseInt(text, 10) || 0;
+
+/** The grades or subjects the exams have, in natural order (5. Sınıf before 10. Sınıf). */
+function optionsFrom(items: ({ title: string; slug: string } | null)[]): ChipOption[] {
+	const titles = new Map(items.flatMap((item) => (item ? [[item.slug, item.title] as const] : [])));
+	const options = [...titles].map(([value, label]) => ({ value, label }));
+	options.sort(
+		(a, b) =>
+			leadingNumber(a.label) - leadingNumber(b.label) || a.label.localeCompare(b.label, 'tr'),
+	);
+	return [ALL, ...options];
+}
 
 export default function DenemeSinavlariScreen() {
 	const router = useRouter();
 	const { data, loading, error, reload } = useAsync(getDenemeler);
-	const [filter, setFilter] = useState<Filter>({ kind: 'all' });
+	const [filters, setFilters] = useState(NO_FILTER);
+	const choose = (change: Partial<Filters>) => setFilters((now) => ({ ...now, ...change }));
 
-	const denemeler = data ?? [];
-
-	// Exam types first, then the grades used by school exams; only options that have exams.
-	const types = [...new Set(denemeler.map((deneme) => deneme.sinavTuru))].filter(
-		(tur) => tur !== 'Okul',
-	);
-	const grades: { slug: string; title: string }[] = [];
-	for (const deneme of denemeler) {
-		const sinif = deneme.sinif;
-		if (deneme.sinavTuru !== 'Okul' || !sinif) continue;
-		if (!grades.some((grade) => grade.slug === sinif.slug)) grades.push(sinif);
-	}
-
-	const options: { label: string; filter: Filter }[] = [
-		{ label: 'Tümü', filter: { kind: 'all' } },
-		...types.map((tur) => ({
-			label: SINAV_TURU_LABEL[tur],
-			filter: { kind: 'tur', value: tur } as Filter,
-		})),
-		...grades.map((grade) => ({
-			label: grade.title,
-			filter: { kind: 'sinif', value: grade.slug } as Filter,
-		})),
-	];
-
-	const isActive = (candidate: Filter) => JSON.stringify(candidate) === JSON.stringify(filter);
-
-	const visible = denemeler.filter((deneme) =>
-		filter.kind === 'all'
-			? true
-			: filter.kind === 'tur'
-				? deneme.sinavTuru === filter.value
-				: deneme.sinavTuru === 'Okul' && deneme.sinif?.slug === filter.value,
+	const grades = useMemo(() => optionsFrom((data ?? []).map((deneme) => deneme.sinif)), [data]);
+	const subjects = useMemo(() => optionsFrom((data ?? []).map((deneme) => deneme.ders)), [data]);
+	const types = EXAMS.find((exam) => exam.value === filters.sinav)?.types;
+	const visible = (data ?? []).filter(
+		(deneme) =>
+			(!types || types.includes(deneme.sinavTuru)) &&
+			(!filters.sinif || deneme.sinif?.slug === filters.sinif) &&
+			(!filters.ders || deneme.ders?.slug === filters.ders),
 	);
 
 	return (
@@ -62,80 +61,84 @@ export default function DenemeSinavlariScreen() {
 			) : error ? (
 				<ErrorState message={error} onRetry={reload} />
 			) : (
-				<ScrollView className="flex-1" contentContainerStyle={{ padding: 16, gap: 16 }}>
-					<Reveal delay={20}>
-						<View>
-							<Text className="font-display text-xl tracking-tight text-foreground">
-								Ücretsiz Deneme Sınavları
-							</Text>
-							<Text className="mt-2 text-base leading-relaxed text-muted-foreground">
-								Kayıt olmadan çöz, netini hemen gör. Hangi konularda eksik olduğunu gösteren detaylı
-								raporu telefonuna gönderelim.
-							</Text>
-						</View>
-					</Reveal>
+				<ScrollView
+					testID="exams-scroll"
+					className="flex-1"
+					contentContainerStyle={{ paddingBottom: 24 }}
+				>
+					<PageTitle
+						title="Sınavdan önce,"
+						highlight="kendini tanı."
+						description="Kayıt olmadan çöz, netini hemen gör. Hangi konularda eksik olduğunu gösteren ayrıntılı rapor da ücretsiz."
+					>
+						<Text className="leading-6 text-muted-foreground">
+							Okul yazılısına mı hazırlanıyorsun?{' '}
+							<InlineLink href={appHref(YAZILI_BASE_PATH)}>
+								Sınıfına ve dönemine göre yazılı soruları
+							</InlineLink>
+							{' · '}
+							<InlineLink href={appHref('/hesaplama')}>
+								LGS puan ve net hesaplama araçları
+							</InlineLink>
+						</Text>
+					</PageTitle>
 
-					{denemeler.length === 0 ? (
-						<EmptyState title="Henüz deneme sınavı yok" />
-					) : (
-						<>
-							{options.length > 2 ? (
-								<View
-									accessibilityRole="radiogroup"
-									accessibilityLabel="Sınav türü"
-									className="flex-row flex-wrap gap-2"
-								>
-									{options.map((option) => {
-										const active = isActive(option.filter);
-										return (
-											<Pressable
-												key={option.label}
-												onPress={() => {
-													if (!active) selectionFeedback();
-													setFilter(option.filter);
-												}}
-												accessibilityRole="radio"
-												accessibilityState={{ checked: active }}
-												aria-checked={active}
-												className={cn(
-													'rounded-full border px-4 py-2',
-													active
-														? 'border-primary bg-primary'
-														: 'border-input bg-secondary active:bg-primary/10',
-												)}
-											>
-												<Text
-													className={cn(
-														'text-sm font-medium',
-														active ? 'text-primary-foreground' : 'text-secondary-foreground',
-													)}
-												>
-													{option.label}
-												</Text>
-											</Pressable>
-										);
-									})}
-								</View>
-							) : null}
+					{data?.length ? (
+						<View className="gap-5 px-4">
+							<View className="gap-4 rounded-[22px] border border-border bg-card p-4">
+								<FilterChips
+									label="Sınav"
+									testID="exam-type"
+									options={[ALL, ...EXAMS]}
+									value={filters.sinav}
+									onChange={(sinav) => choose({ sinav })}
+								/>
+								<FilterChips
+									label="Sınıf"
+									testID="exam-grade"
+									options={grades}
+									value={filters.sinif}
+									onChange={(sinif) => choose({ sinif })}
+								/>
+								<FilterChips
+									label="Ders"
+									testID="exam-subject"
+									options={subjects}
+									value={filters.ders}
+									onChange={(ders) => choose({ ders })}
+								/>
+							</View>
 
-							{visible.length ? (
-								<View className="gap-4">
-									{visible.map((deneme) => (
-										<DenemeCard
-											key={deneme.documentId}
-											deneme={deneme}
-											onPress={() => router.push(`/deneme-sinavlari/${deneme.slug}`)}
-										/>
-									))}
-								</View>
-							) : (
-								<View className="rounded-xl border border-border bg-card p-8">
-									<Text className="text-center text-sm text-muted-foreground">
-										Bu filtrede henüz deneme yok. Yakında eklenecek.
+							<Text testID="exams-count" className="px-1 text-sm text-muted-foreground">
+								{visible.length} deneme
+							</Text>
+
+							{visible.map((deneme) => (
+								<DenemeCard
+									key={deneme.documentId}
+									deneme={deneme}
+									onPress={() => router.push(`/deneme-sinavlari/${deneme.slug}`)}
+								/>
+							))}
+							{visible.length ? null : (
+								<View className="items-center gap-3 rounded-2xl border border-border bg-card p-8">
+									<Text className="text-center text-muted-foreground">
+										Bu seçime uyan deneme henüz yok.
 									</Text>
+									<Pressable
+										onPress={() => setFilters(NO_FILTER)}
+										accessibilityRole="button"
+										hitSlop={8}
+									>
+										<Text className="font-semibold text-foreground underline">
+											Tüm denemeleri göster
+										</Text>
+									</Pressable>
 								</View>
 							)}
-						</>
+						</View>
+					) : (
+						<EmptyState title="Henüz deneme sınavı yok" />
 					)}
 				</ScrollView>
 			)}

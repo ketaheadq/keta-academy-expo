@@ -44,6 +44,21 @@ export type SonucOzeti = {
 	net: number;
 	soruSayisi: number;
 	konular: string[];
+	/** YouTube solutions: one video for the whole exam and/or one per question. */
+	videoCozumler?: { deneme: string | null; sorular: { no: number; url: string }[] };
+};
+
+/** One exam a member solved while signed in, with its report when one was asked for. */
+export type MyDenemeResult = {
+	denemeBaslik: string;
+	denemeSlug: string | null;
+	dogru: number;
+	yanlis: number;
+	bos: number;
+	net: number;
+	soruSayisi: number;
+	tarih: string;
+	rapor: { raporAnahtari: string; hazir: boolean } | null;
 };
 
 export type Yakinlik = 'Veli' | 'Ogrenci' | 'Diger';
@@ -127,12 +142,22 @@ export class DenemeApiError extends Error {
 	}
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
-	const response = await fetch(`${API_URL}/api/${path}`, {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify(body),
-	});
+/**
+ * POSTs to the deneme API. With a member's JWT the result is saved to their account; an expired
+ * or invalid token (401) must not cost the student their exam, so the call is repeated without it.
+ */
+async function post<T>(path: string, body: unknown, jwt?: string | null): Promise<T> {
+	const send = (token?: string | null) =>
+		fetch(`${API_URL}/api/${path}`, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				...(token ? { Authorization: `Bearer ${token}` } : {}),
+			},
+			body: JSON.stringify(body),
+		});
+	let response = await send(jwt);
+	if (jwt && response.status === 401) response = await send();
 	const json = await response.json().catch(() => null);
 	if (!response.ok) {
 		throw new DenemeApiError(
@@ -152,9 +177,31 @@ export function submitDeneme(
 		kaynak: string;
 		utm: Record<string, string> | null;
 	},
+	jwt?: string | null,
 ) {
-	return post<SonucOzeti>(`denemeler/${encodeURIComponent(slug)}/sonuc`, body);
+	return post<SonucOzeti>(`denemeler/${encodeURIComponent(slug)}/sonuc`, body, jwt);
 }
+
+/** Every exam the signed-in member solved, newest first. */
+export async function getMyDenemeResults(jwt: string): Promise<MyDenemeResult[]> {
+	const response = await fetch(`${API_URL}/api/denemeler/benim`, {
+		headers: { Authorization: `Bearer ${jwt}` },
+	});
+	if (!response.ok) throw new DenemeApiError('Deneme sonuçları alınamadı', response.status);
+	const json = await response.json();
+	return json.data ?? [];
+}
+
+/**
+ * The two call/message consents on the report forms, kept apart as on the web (marketing consent
+ * is separate, optional and never pre-ticked). The version is stored with each request; keep the
+ * texts and the version equal to frontend/src/lib/deneme.ts.
+ */
+export const ILETISIM_ONAY_SURUMU = '2026-12-15';
+export const ARAMA_IZNI_METNI =
+	'Raporun benimle birlikte değerlendirilmesi için bu numaradan aranmak istiyorum.';
+export const PAZARLAMA_IZNI_METNI =
+	'İsteğe bağlı: Özel ders önerileri ve kampanyalar için bu numaradan aranmak, SMS ve WhatsApp mesajı almak istiyorum.';
 
 export type RaporTalebiInput = {
 	adSoyad: string;
@@ -162,14 +209,17 @@ export type RaporTalebiInput = {
 	yakinlik: Yakinlik;
 	raporIzni: boolean;
 	aramaIzni: boolean;
+	pazarlamaIzni: boolean;
+	onaySurumu: string;
 	kaynak: string;
 };
 
-export function requestReport(sonucAnahtari: string, input: RaporTalebiInput) {
-	return post<{ telefon: string; raporAnahtari: string }>('denemeler/rapor-talebi', {
-		sonucAnahtari,
-		...input,
-	});
+export function requestReport(sonucAnahtari: string, input: RaporTalebiInput, jwt?: string | null) {
+	return post<{ telefon: string; raporAnahtari: string }>(
+		'denemeler/rapor-talebi',
+		{ sonucAnahtari, ...input },
+		jwt,
+	);
 }
 
 export function addParentNumber(raporAnahtari: string, input: Omit<RaporTalebiInput, 'yakinlik'>) {
@@ -185,9 +235,9 @@ export async function getRaporOzeti(key: string): Promise<RaporOzeti | null> {
 	return (await response.json()).data;
 }
 
-/** Direct link to the generated PDF report; opened in the system browser. */
-export function raporPdfUrl(key: string) {
-	return `${API_URL}/api/raporlar/${encodeURIComponent(key)}/pdf`;
+/** The report's short address on the website: it opens the PDF, or says it is being prepared. */
+export function raporUrl(key: string) {
+	return `${API_URL}/rapor/${encodeURIComponent(key)}`;
 }
 
 /** Every "why we ask for your number" bullet in the report request form. */

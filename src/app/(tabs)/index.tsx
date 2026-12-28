@@ -4,10 +4,7 @@ import {
 	ArrowRight,
 	BarChart3,
 	ClipboardCheck,
-	FileText,
-	GraduationCap,
 	type LucideIcon,
-	MessageCircle,
 	Play,
 	RotateCw,
 	Sparkles,
@@ -31,9 +28,17 @@ import {
 	View,
 } from 'react-native';
 import { DenemeCard } from '@/components/features/deneme/deneme-card';
+import { SavedReportsSection } from '@/components/features/deneme/saved-reports';
+import {
+	ExamSteps,
+	HomeGuides,
+	HomeParents,
+	HomeYazililar,
+} from '@/components/features/home/home-sections';
+import { ForYourGrade } from '@/components/features/onboarding/grade-shortcuts';
 import { CourseCard } from '@/components/shared/course-card';
-import { Console, SHADOW_FLOAT, SignalDot } from '@/components/shared/fx';
-import { AnimatedProgress, Reveal } from '@/components/shared/motion';
+import { SHADOW_FLOAT } from '@/components/shared/fx';
+import { Reveal } from '@/components/shared/motion';
 import { SearchField } from '@/components/shared/search-field';
 import { CardSkeletonList } from '@/components/shared/skeleton';
 import { SectionHeading } from '@/components/shared/states';
@@ -48,7 +53,7 @@ import {
 import { type DenemeSummary, getDenemeler } from '@/lib/deneme';
 import { DEFAULT_SLIDES, getHomeSlides, type Slide } from '@/lib/home';
 import { invalidateRequestCache } from '@/lib/request-cache';
-import { openExternalUrl, SITE_ORIGIN, toAppRoute } from '@/lib/routes';
+import { openExternalUrl, toAppRoute } from '@/lib/routes';
 import { subjectColor } from '@/lib/subject-style';
 import { BRAND, useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
@@ -90,19 +95,6 @@ function iconFor(link: string | null | undefined): LucideIcon {
 	if (/deneme|sinav/i.test(link)) return ClipboardCheck;
 	if (/kurs|ders|konu/i.test(link)) return Play;
 	return Sparkles;
-}
-
-const SAMPLE_TOPICS = [
-	{ label: 'Üslü İfadeler', value: 83 },
-	{ label: 'Çarpanlar ve Katlar', value: 60 },
-	{ label: 'Kareköklü İfadeler', value: 25 },
-];
-
-/** Report bar color by score, as on the web: amber strong, blue middling, coral weak. */
-function barColor(value: number) {
-	if (value >= 75) return BRAND.lime;
-	if (value >= 50) return BRAND.lilac;
-	return BRAND.coral;
 }
 
 function SlideCard({
@@ -322,7 +314,12 @@ export default function HomeScreen() {
 		};
 	}, [jwt, courses]);
 
-	const exams = useMemo(() => denemeler.slice(0, 4), [denemeler]);
+	// The LGS exam comes first: most students arrive for it.
+	const exams = useMemo(() => {
+		const lgs = denemeler.filter((deneme) => deneme.sinavTuru === 'LGS');
+		const others = denemeler.filter((deneme) => deneme.sinavTuru !== 'LGS');
+		return [...lgs, ...others].slice(0, 3);
+	}, [denemeler]);
 
 	return (
 		<ScrollView
@@ -347,15 +344,19 @@ export default function HomeScreen() {
 					<HomeHero slides={slides} />
 				</Reveal>
 
+				<ForYourGrade />
+				<SavedReportsSection />
+
 				{exams.length || !loaded ? (
 					<View className="mb-8 px-5">
 						<SectionHeading
-							eyebrow="01 · Deneme laboratuvarı"
+							eyebrow="Deneme sınavları"
 							title="Hazır olduğunda, sınava gir."
-							description="Kayıt olmadan çöz. Netini hemen gör ve çalışman gereken konuları keşfet."
+							description="LGS ve okul sınavlarına göre hazırlanmış denemeler. Hepsi ücretsiz."
 							actionLabel="Tüm denemeler"
 							onAction={() => router.push('/deneme-sinavlari')}
 						/>
+						<ExamSteps />
 						{exams.length ? (
 							<View className="gap-3">
 								{exams.map((deneme) => (
@@ -372,9 +373,11 @@ export default function HomeScreen() {
 					</View>
 				) : null}
 
+				<HomeYazililar />
+
 				<View className="mb-8 px-5">
 					<SectionHeading
-						eyebrow="02 · Ders arşivi"
+						eyebrow="Dersler"
 						title="Merak ettiğin yere başla."
 						description="Konu anlatımlarını izle, quizlerle pekiştir ve kendi öğrenme ritmini oluştur."
 						actionLabel="Tüm dersler"
@@ -420,7 +423,7 @@ export default function HomeScreen() {
 				{subjects.length ? (
 					<View className="mb-8 px-5">
 						<SectionHeading
-							eyebrow="03 · Keşfet"
+							eyebrow="Keşfet"
 							title="Konular"
 							description="Bir konu seç, o konudaki tüm dersleri gör."
 						/>
@@ -444,116 +447,8 @@ export default function HomeScreen() {
 					</View>
 				) : null}
 
-				<View className="mb-8 px-5">
-					<View
-						className="gap-4 rounded-[22px] border border-border bg-card p-6"
-						style={SHADOW_FLOAT}
-					>
-						<View className="flex-row items-center gap-3">
-							<View className="size-11 items-center justify-center rounded-xl bg-secondary">
-								<GraduationCap size={22} color={colors.primary} />
-							</View>
-							<Text className="font-display text-base tracking-tight text-foreground">
-								Çağlar Hoca kimdir?
-							</Text>
-						</View>
-						<Text className="leading-relaxed text-muted-foreground">
-							ODTÜ Fizik mezunu Çağlar Hoca, ortaokul ve lise öğrencilerine LGS, TYT, AYT ve okul
-							sınavları için matematik dersi veriyor. Konuları ezberletmeden, "neden" ve "nasıl"
-							sorularıyla anlatıyor; her öğrenciyle seviyesine ve hedefine göre ilerliyor.
-						</Text>
-						<Pressable
-							onPress={() => router.push('/ozel-ders')}
-							accessibilityRole="button"
-							className="self-start rounded-xl bg-primary px-5 py-3 active:opacity-90"
-						>
-							<Text className="text-sm font-bold text-primary-foreground">Özel ders bilgisi</Text>
-						</Pressable>
-					</View>
-				</View>
-
-				<View className="px-5">
-					<Reveal delay={120}>
-						<Console contentClassName="gap-5 p-6">
-							<View className="flex-row items-center gap-2 self-start rounded-full border border-bone/10 bg-bone/5 px-3 py-1.5">
-								<SignalDot size={6} />
-								<Text className="text-[11px] font-semibold tracking-[0.9px] text-lilac uppercase">
-									Sonuçlar, tahmin değil
-								</Text>
-							</View>
-							<Text className="font-display-bold text-[26px] leading-[30px] tracking-tight text-bone">
-								Çocuğunuz nerede eksik, birlikte görün.
-							</Text>
-							<Text className="text-base leading-relaxed text-bone/65">
-								Ücretsiz deneme çözüldükten sonra konu bazlı analiz hazırlanır. Yanlış sorular,
-								izlenmesi gereken dersler ve sıradaki adım tek bir raporda buluşur.
-							</Text>
-
-							<View className="gap-4 rounded-2xl border border-bone/10 bg-bone/5 p-4">
-								<View className="border-b border-bone/10 pb-3">
-									<Text className="text-[10px] font-semibold tracking-[0.9px] text-bone/45 uppercase">
-										Örnek rapor · Konu analizi
-									</Text>
-									<Text className="mt-1 font-display text-base tracking-tight text-bone">
-										Konu bazlı başarı
-									</Text>
-								</View>
-								{SAMPLE_TOPICS.map((topic) => (
-									<View key={topic.label} className="gap-1.5">
-										<View className="flex-row justify-between">
-											<Text className="text-sm font-medium text-bone/85">{topic.label}</Text>
-											<Text className="text-xs font-semibold text-bone/60">%{topic.value}</Text>
-										</View>
-										<AnimatedProgress
-											progress={topic.value}
-											className="h-2"
-											trackClassName="bg-bone/10"
-											color={barColor(topic.value)}
-											accessibilityLabel={`${topic.label} başarısı`}
-										/>
-									</View>
-								))}
-								<View className="rounded-xl border border-bone/10 bg-bone/5 p-3">
-									<Text className="mb-1 text-[10px] font-semibold tracking-[0.9px] text-lilac uppercase">
-										Öğretmen notu
-									</Text>
-									<Text className="text-sm leading-relaxed text-bone/75">
-										“Önce kareköklü ifadelere odaklanalım. Ardından sadeleştirme videosunu birlikte
-										izleyelim.”
-									</Text>
-								</View>
-							</View>
-
-							<View className="gap-3">
-								<Pressable
-									onPress={() => router.push('/deneme-sinavlari')}
-									accessibilityRole="button"
-									className="flex-row items-center justify-center rounded-xl bg-violet py-3.5 active:opacity-90"
-								>
-									<Text className="text-sm font-bold text-white">Ücretsiz deneme çöz</Text>
-								</Pressable>
-								<Pressable
-									onPress={() => router.push('/ozel-ders')}
-									accessibilityRole="button"
-									className="flex-row items-center justify-center gap-2 rounded-xl border border-bone/15 bg-bone/5 py-3.5 active:bg-bone/10"
-								>
-									<MessageCircle size={16} color={BRAND.bone} />
-									<Text className="text-sm font-bold text-bone">Birlikte değerlendirelim</Text>
-								</Pressable>
-								<Pressable
-									onPress={() => openExternalUrl(`${SITE_ORIGIN}/ornek-deneme-raporu.pdf`)}
-									accessibilityRole="link"
-									className="flex-row items-center justify-center gap-2 py-1 active:opacity-70"
-								>
-									<FileText size={15} color={BRAND.lilac} />
-									<Text className="text-sm font-semibold text-lilac">
-										Örnek PDF raporu inceleyin
-									</Text>
-								</Pressable>
-							</View>
-						</Console>
-					</Reveal>
-				</View>
+				<HomeGuides />
+				<HomeParents />
 
 				<View className="mt-8 px-5">
 					<View className="gap-5 rounded-3xl bg-primary p-7">
@@ -562,7 +457,7 @@ export default function HomeScreen() {
 								Bugün bir deneme çöz, eksiğini gör.
 							</Text>
 							<Text className="text-base leading-relaxed text-primary-foreground/90">
-								Ücretsiz, kayıt gerekmez. Bitirince netin ve konu raporun hazır.
+								Ücretsiz, kayıt gerekmez. Bitirince netin hemen hazır.
 							</Text>
 						</View>
 						<Pressable

@@ -1,0 +1,34 @@
+# Özel Ders: sorting and a tutor's profile, without the ratings the site no longer shows.
+appId: cloud.ketalearn.app
+name: Tutors
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: "tab-profile"
+- scrollUntilVisible:
+    element: "Özel Ders"
+    direction: DOWN
+- tapOn: "Özel Ders"
+- extendedWaitUntil:
+    visible: "Rapora göre plan"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Fiyata göre"
+    direction: DOWN
+- assertVisible: "Deneyime göre"
+- assertNotVisible: "Puana göre"
+- tapOn: "Fiyata göre"
+- scrollUntilVisible:
+    element: "Profili gör"
+    direction: DOWN
+    centerElement: true
+    waitToSettleTimeoutMs: 500
+- assertVisible:
+    id: "tutor-card"
+- assertNotVisible: "Memnuniyet"
+- tapOn: "Profili gör"
+- extendedWaitUntil:
+    visible: "Hakkında"
+    timeout: 20000
+- assertNotVisible: "Memnuniyet"
+- assertNotVisible: "Henüz değerlendirme yok"

@@ -1,8 +1,10 @@
 import { Stack, useRouter } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { MyExamResults } from '@/components/features/deneme/my-exam-results';
+import { ProfileSummary } from '@/components/features/onboarding/grade-shortcuts';
 import { CourseCard } from '@/components/shared/course-card';
 import { Reveal } from '@/components/shared/motion';
-import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
+import { EmptyState, ErrorState, LoadingState, SectionHeading } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import {
 	type ApiCourse,
@@ -50,23 +52,25 @@ export default function DerslerimScreen() {
 			{!jwt ? (
 				<View className="flex-1 justify-center">
 					<EmptyState
-						title="Derslerinizi görmek için giriş yapmanız gerekiyor."
+						title="Derslerini görmek için giriş yapmalısın."
 						actionLabel="Giriş Yap"
 						onAction={() => router.push(withAppReturn('/giris', '/derslerim'))}
 					/>
 				</View>
 			) : loading ? (
-				<LoadingState label="Dersleriniz yükleniyor..." />
+				<LoadingState label="Derslerin yükleniyor..." />
 			) : error ? (
 				<ErrorState message="Veriler yüklenirken bir hata oluştu" onRetry={reload} />
 			) : (
 				<ScrollView className="flex-1">
 					<View className="gap-4 p-4">
 						<Reveal delay={20}>
-							<Text className="text-center text-lg text-muted-foreground">
-								Başladığın derslerin ve ilerleme durumun
-							</Text>
+							<ProfileSummary />
 						</Reveal>
+						<SectionHeading
+							title="Devam ettiğin dersler"
+							description="Başladığın derslerin ve ilerleme durumun"
+						/>
 
 						{data && data.courses.length > 0 ? (
 							data.courses.map((course) => (
@@ -80,12 +84,13 @@ export default function DerslerimScreen() {
 							))
 						) : (
 							<EmptyState
-								title="Henüz ders başlatmadınız"
-								description="İlk dersinizi başlatmak için konular sayfasına gidin."
+								title="İlk adımı atmaya hazırsın."
+								description="Bir ders seç; ilerlemen burada görünür."
 								actionLabel="Dersleri Keşfet"
 								onAction={() => router.push('/courses')}
 							/>
 						)}
+						<MyExamResults jwt={jwt} />
 					</View>
 				</ScrollView>
 			)}

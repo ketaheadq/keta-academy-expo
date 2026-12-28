@@ -268,7 +268,14 @@ export interface ApiLesson {
 	description: string;
 	videoURL?: string | null;
 	content?: ApiBlock[];
-	attachments?: { id: number; url: string; name: string }[];
+	/** `ext` starts with a dot; `size` is in kilobytes. */
+	attachments?: {
+		id: number;
+		url: string;
+		name: string;
+		ext?: string | null;
+		size?: number | null;
+	}[];
 	quiz?: ApiQuiz | null;
 	createdAt: string;
 	updatedAt: string;
@@ -377,27 +384,19 @@ export interface QuizResult {
 	earnedPoints: number;
 	percentage: number;
 	passed: boolean;
+	/** The whole quiz explained in one video. */
+	videoCozum?: string | null;
 	attempts: {
 		questionId: number;
 		selectedAnswer: string;
 		correctAnswer: string;
 		isCorrect: boolean;
 		explanation: ApiBlock[];
+		videoCozum?: string | null;
 	}[];
 }
 
 export type MyCourse = { documentId: string; status: CourseStatus };
-
-export type TutorRatingSummary = {
-	count: number;
-	average: number;
-	/** Average rating as a percentage of 5 stars; null when there are no reviews. */
-	satisfaction: number | null;
-};
-export type TutorReview = { rating: number; comment: string; author: string; updatedAt: string };
-export type MyTutorReview = { rating: number; comment: string };
-
-export const EMPTY_RATING: TutorRatingSummary = { count: 0, average: 0, satisfaction: null };
 
 /**
  * The site's address. It is also the API's: the website (../frontend, Next.js) serves both.
@@ -601,60 +600,6 @@ export function tutorPath(tutor: Pick<ApiTutoringProfile, 'slug' | 'documentId'>
 /** Finds a tutor by slug, falling back to documentId (for tutors without a slug). */
 export function getTutoringProfile(slugOrId: string) {
 	return content<ApiTutoringProfile>(`tutors/${segment(slugOrId)}`);
-}
-
-/** Rating summary of every tutor, keyed by tutor documentId. */
-export async function getTutorRatingSummaries(): Promise<Record<string, TutorRatingSummary>> {
-	const response = await cachedRequest('tutor-reviews:summary', () =>
-		reviewRequest<{ data: (TutorRatingSummary & { tutorDocumentId: string })[] }>('summary'),
-	);
-	return Object.fromEntries(
-		(response.data ?? []).map(({ tutorDocumentId, ...summary }) => [tutorDocumentId, summary]),
-	);
-}
-
-async function reviewRequest<T>(
-	path: string,
-	options: RequestInit = {},
-	token?: string,
-): Promise<T> {
-	const response = await fetch(`${API_URL}/api/tutor-reviews/${path}`, {
-		...options,
-		headers: {
-			'Content-Type': 'application/json',
-			...(token ? { Authorization: `Bearer ${token}` } : {}),
-		},
-	});
-	if (token && (response.status === 401 || response.status === 403)) handleAuthExpired();
-	if (!response.ok) throw new Error(`Yorumlar işlenemedi (${response.status})`);
-	return (await response.json()) as T;
-}
-
-export function getTutorReviews(tutorDocumentId: string) {
-	return reviewRequest<{ data: TutorReview[]; meta: TutorRatingSummary }>(
-		encodeURIComponent(tutorDocumentId),
-	);
-}
-
-export async function getMyTutorReview(tutorDocumentId: string, token: string) {
-	const response = await reviewRequest<{ data: MyTutorReview | null }>(
-		`${encodeURIComponent(tutorDocumentId)}/mine`,
-		{},
-		token,
-	);
-	return response.data;
-}
-
-export function saveTutorReview(tutorDocumentId: string, review: MyTutorReview, token: string) {
-	return reviewRequest(
-		encodeURIComponent(tutorDocumentId),
-		{ method: 'PUT', body: JSON.stringify(review) },
-		token,
-	);
-}
-
-export function deleteTutorReview(tutorDocumentId: string, token: string) {
-	return reviewRequest(encodeURIComponent(tutorDocumentId), { method: 'DELETE' }, token);
 }
 
 export function getContactPage() {

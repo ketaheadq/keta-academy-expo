@@ -1,9 +1,9 @@
 import { Link } from 'expo-router';
-import { FileText, MessageCircle, Users } from 'lucide-react-native';
+import { ArrowRight, FileText, GraduationCap, Share2, Users } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Share, Text, View } from 'react-native';
 import { trackDeneme } from '@/lib/analytics-events';
-import { getRaporOzeti, raporPdfUrl } from '@/lib/deneme';
+import { getRaporOzeti, raporUrl } from '@/lib/deneme';
 import { openExternalUrl } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 
@@ -12,8 +12,8 @@ const GIVE_UP_MS = 3 * 60 * 1000;
 
 /**
  * Waits for the PDF report (prepared in the background, usually within a minute), then offers to
- * open it or share its link on WhatsApp. After three minutes the buttons appear anyway: the PDF
- * endpoint itself reports "being prepared" until the file is ready.
+ * open it or share its link from the system share sheet. After three minutes the buttons appear
+ * anyway: the link itself reports "being prepared" until the file is ready.
  */
 export function RaporHazir({ raporKey, denemeBaslik }: { raporKey: string; denemeBaslik: string }) {
 	const colors = useThemeColors();
@@ -55,8 +55,15 @@ export function RaporHazir({ raporKey, denemeBaslik }: { raporKey: string; denem
 		);
 	}
 
-	const pdfUrl = raporPdfUrl(raporKey);
-	const shareText = `KetaLearn ${denemeBaslik} deneme raporum: ${pdfUrl}`;
+	const url = raporUrl(raporKey);
+	const shareText = `KetaLearn ${denemeBaslik} deneme raporum: ${url}`;
+	const share = () => {
+		trackDeneme('rapor_paylas', denemeBaslik);
+		// Closing the share sheet is not an error; a device without one falls back to WhatsApp.
+		Share.share({ message: shareText }).catch(() =>
+			openExternalUrl(`https://wa.me/?text=${encodeURIComponent(shareText)}`),
+		);
+	};
 
 	return (
 		<View className="mt-3 gap-3">
@@ -68,33 +75,53 @@ export function RaporHazir({ raporKey, denemeBaslik }: { raporKey: string; denem
 			<Pressable
 				onPress={() => {
 					trackDeneme('rapor_ac_tiklama', denemeBaslik);
-					openExternalUrl(pdfUrl);
+					openExternalUrl(url);
 				}}
+				accessibilityRole="link"
 				className="flex-row items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 active:bg-primary/90"
 			>
 				<FileText size={18} color={colors.primaryForeground} />
 				<Text className="text-sm font-bold text-primary-foreground">PDF raporunu aç</Text>
 			</Pressable>
 			<Pressable
-				onPress={() => {
-					trackDeneme('rapor_paylas', denemeBaslik);
-					openExternalUrl(`https://wa.me/?text=${encodeURIComponent(shareText)}`);
-				}}
-				className="flex-row items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3.5 active:opacity-80"
+				onPress={share}
+				accessibilityRole="button"
+				className="flex-row items-center justify-center gap-2 rounded-full border border-input bg-card px-6 py-3.5 active:bg-muted"
 			>
-				<MessageCircle size={18} color="#171a15" />
-				<Text className="text-sm font-bold text-ink">WhatsApp'ta paylaş</Text>
+				<Share2 size={18} color={colors.foreground} />
+				<Text className="text-sm font-bold text-foreground">Raporu paylaş</Text>
 			</Pressable>
-			<Link
-				href={`/rapor/${encodeURIComponent(raporKey)}/veli`}
-				className="flex-row items-center justify-center gap-2 rounded-xl border border-input bg-card px-6 py-3.5 active:bg-muted"
-			>
-				<Users size={18} color={colors.foreground} />
-				<Text className="text-sm font-bold text-foreground">Raporu velinle paylaş</Text>
+			<Link href={`/rapor/${encodeURIComponent(raporKey)}/veli`} asChild>
+				<Pressable className="flex-row items-center justify-center gap-2 rounded-full border border-input bg-card px-6 py-3.5 active:bg-muted">
+					<Users size={18} color={colors.foreground} />
+					<Text className="text-sm font-bold text-foreground">Velinin numarasını ekle</Text>
+				</Pressable>
 			</Link>
 			<Text className="text-sm text-muted-foreground">
-				Linki kaydetmek için kendine ya da veline WhatsApp'tan gönderebilirsin.
+				Linki kaydetmek için kendine ya da veline gönderebilirsin.
 			</Text>
+
+			<View className="mt-3 gap-4 rounded-2xl border border-border bg-card p-5">
+				<View className="flex-row gap-3">
+					<View className="size-11 items-center justify-center rounded-2xl bg-primary/10">
+						<GraduationCap size={20} color={colors.primary} />
+					</View>
+					<View className="flex-1">
+						<Text className="font-semibold text-foreground">
+							Eksik konuları birebir çalışmak ister misin?
+						</Text>
+						<Text className="mt-1 text-sm leading-5 text-muted-foreground">
+							Raporundaki konularda ders veren öğretmenleri tanı, WhatsApp'tan yaz.
+						</Text>
+					</View>
+				</View>
+				<Link href="/ozel-ders" asChild>
+					<Pressable className="flex-row items-center justify-center gap-2 rounded-full border border-input bg-card px-5 py-3 active:bg-muted">
+						<Text className="text-sm font-semibold text-foreground">Öğretmenleri gör</Text>
+						<ArrowRight size={16} color={colors.foreground} />
+					</Pressable>
+				</Link>
+			</View>
 		</View>
 	);
 }

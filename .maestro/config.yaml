@@ -1,3 +1,6 @@
 # Maestro workspace: every *.yaml in this folder is a flow; subflows/ holds shared steps.
 flows:
   - "*.yaml"
+# Flows with this tag save a result on the server the app points at (see 11-exam-finish.yaml).
+excludeTags:
+  - writes-result

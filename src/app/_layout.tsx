@@ -20,6 +20,7 @@ import { ScreenShell } from '@/components/shared/fx';
 import { trackScreen } from '@/lib/analytics';
 import { useAnalyticsConsent } from '@/lib/analytics-consent';
 import { completeGoogleSignIn } from '@/lib/auth';
+import { afterSignInPath } from '@/lib/onboarding';
 import { appHref } from '@/lib/routes';
 import { NAV_THEME, useThemeColors } from '@/lib/theme';
 import { useAuthHydrated, useAuthStore } from '@/stores/auth-store';
@@ -102,7 +103,7 @@ export default function RootLayout() {
 				return;
 			}
 			setAuth(callback.jwt, callback.user, callback.returnTo);
-			router.replace(appHref(callback.returnTo ?? '/'));
+			router.replace(appHref(afterSignInPath(callback.user, callback.returnTo)));
 		};
 
 		const initialize = async () => {

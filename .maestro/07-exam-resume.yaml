@@ -1,0 +1,38 @@
+# An exam starts without an account, and a half-finished one is still there after leaving it.
+# It is never handed in, so nothing is saved on the server.
+appId: cloud.ketalearn.app
+name: Exam start and resume
+---
+- runFlow: subflows/launch.yaml
+- runFlow: subflows/open-first-exam.yaml
+- tapOn:
+    id: "exam-option-A"
+- assertVisible: "1 cevaplandı"
+- scrollUntilVisible:
+    element:
+      id: "exam-next"
+    direction: DOWN
+- tapOn:
+    id: "exam-next"
+- scrollUntilVisible:
+    element:
+      id: "exam-option-B"
+    direction: DOWN
+- tapOn:
+    id: "exam-option-B"
+- assertVisible: "2 cevaplandı"
+
+# Restart without clearing storage: the answers must still be there.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "tab-index"
+    timeout: 30000
+- runFlow: subflows/open-exam-list.yaml
+- tapOn:
+    id: "exam-card"
+    index: 0
+- extendedWaitUntil:
+    visible: "2 cevaplandı"
+    timeout: 20000

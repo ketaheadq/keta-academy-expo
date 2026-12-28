@@ -1,0 +1,80 @@
+# Hesaplama Araçları: the hub opens from Profil, and two calculators give exact results.
+appId: cloud.ketalearn.app
+name: Calculators
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: "tab-profile"
+- scrollUntilVisible:
+    element: "Hesaplama Araçları"
+    direction: DOWN
+- tapOn: "Hesaplama Araçları"
+- assertVisible:
+    id: "hesap-arac-lgs-puan-hesaplama"
+
+# LGS net: 15 - 4/3 + 10 - 1/3 = 23,33
+- scrollUntilVisible:
+    element:
+      id: "hesap-arac-lgs-net-hesaplama"
+    direction: DOWN
+- tapOn:
+    id: "hesap-arac-lgs-net-hesaplama"
+- tapOn:
+    id: "hesap-turkce-dogru"
+- inputText: "15"
+- hideKeyboard
+- tapOn:
+    id: "hesap-turkce-yanlis"
+- inputText: "4"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "hesap-matematik-dogru"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "hesap-matematik-dogru"
+- inputText: "10"
+- hideKeyboard
+- tapOn:
+    id: "hesap-matematik-yanlis"
+- inputText: "1"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "hesap-sonuc"
+    direction: DOWN
+- assertVisible:
+    id: "hesap-sonuc"
+    text: "23,33"
+- back
+
+# Ders ortalaması (lise): (80,5 + 70 + 90) / 3 = 80,17
+- scrollUntilVisible:
+    element:
+      id: "hesap-arac-ders-ortalamasi-hesaplama"
+    direction: DOWN
+- tapOn:
+    id: "hesap-arac-ders-ortalamasi-hesaplama"
+- tapOn:
+    id: "hesap-yazili-1"
+- inputText: "80,5"
+- hideKeyboard
+- tapOn:
+    id: "hesap-yazili-2"
+- inputText: "70"
+- hideKeyboard
+- tapOn:
+    id: "hesap-performans-1"
+- inputText: "90"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "hesap-sonuc"
+    direction: DOWN
+- assertVisible:
+    id: "hesap-sonuc"
+    text: "80,17"
+- back
+- assertVisible:
+    id: "hesap-arac-ders-ortalamasi-hesaplama"

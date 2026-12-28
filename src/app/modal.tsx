@@ -8,8 +8,8 @@ export default function ModalScreen() {
 			<View className="my-6 h-px w-4/5 bg-border" />
 
 			<Text className="text-center leading-relaxed text-muted-foreground">
-				Keta Akademi, her yaştan öğrenciye en kaliteli eğitim materyallerini sunmayı hedefleyen bir
-				platformdur.
+				KetaLearn'de 5–12. sınıf derslerini ücretsiz izler, deneme sınavlarını kayıt olmadan çözer
+				ve netini hemen görürsün. Eksik konularını gösteren raporu istersen velinle paylaşırsın.
 			</Text>
 
 			{/* Use a light status bar on iOS to account for the black space above the modal */}

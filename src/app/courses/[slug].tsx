@@ -1,18 +1,13 @@
 import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
-import {
-	BookOpen,
-	CheckCircle,
-	Circle,
-	Clock,
-	GraduationCap,
-	Paperclip,
-	Target,
-} from 'lucide-react-native';
+import { BookOpen, CheckCircle, Circle, Clock, GraduationCap, Target } from 'lucide-react-native';
 import { type ComponentRef, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { LessonAttachments } from '@/components/features/course/lesson-attachments';
 import QuizModal from '@/components/features/quiz/quiz-modal';
+import { LinkChip } from '@/components/features/yazili/yazili-parts';
 import { Reveal } from '@/components/shared/motion';
+import { PrintablePdfButton } from '@/components/shared/printable-pdf-button';
 import { RichText } from '@/components/shared/rich-text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
 import { YouTubePlayer } from '@/components/shared/youtube-player';
@@ -28,9 +23,10 @@ import {
 	updateLessonProgress,
 } from '@/lib/api';
 import { getLessonExams } from '@/lib/deneme';
-import { openExternalUrl, withAppReturn } from '@/lib/routes';
+import { appHref, withAppReturn } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import { cn, formatDuration } from '@/lib/utils';
+import { yaziliForCourse, yaziliLabel, yaziliPath } from '@/lib/yazili';
 import { useJWT } from '@/stores/auth-store';
 
 export default function CourseDetailScreen() {
@@ -51,7 +47,10 @@ export default function CourseDetailScreen() {
 		const course = await getCourse(slug);
 		if (!course) return null;
 		const links = await getCourseLessons(course.slug);
-		const exams = await getLessonExams(links.map((link) => link.lesson.documentId));
+		const [exams, yazililar] = await Promise.all([
+			getLessonExams(links.map((link) => link.lesson.documentId)),
+			yaziliForCourse(course),
+		]);
 		let completed: string[] = [];
 		if (jwt) {
 			// Opening a course while signed in counts as starting it (shows up in /derslerim).
@@ -59,7 +58,7 @@ export default function CourseDetailScreen() {
 			const rows = await getUserLessonProgress(undefined, jwt);
 			completed = rows.filter((row) => row.isCompleted).map((row) => row.documentId);
 		}
-		return { course, links, exams, completed };
+		return { course, links, exams, yazililar, completed };
 	}, [slug, jwt]);
 
 	const completedIds = useMemo(() => {
@@ -101,7 +100,7 @@ export default function CourseDetailScreen() {
 		);
 	}
 
-	const { course, links, exams } = data;
+	const { course, links, exams, yazililar } = data;
 	const matchedIndex = links.findIndex((link) => link.lesson.slug === ders_ismi);
 	const currentIndex = Math.max(matchedIndex, 0);
 	const current = links[currentIndex]?.lesson;
@@ -153,9 +152,9 @@ export default function CourseDetailScreen() {
 					{!jwt ? (
 						<View className="rounded-xl border border-primary/30 bg-primary/10 p-4">
 							<Text className="text-sm text-primary">
-								<Text className="font-bold">Not:</Text> İlerlemenizi kaydetmek için{' '}
+								<Text className="font-bold">Not:</Text> İlerlemeni kaydetmek için{' '}
 								<Text className="text-primary underline" onPress={() => router.push(loginHref)}>
-									giriş yapın
+									giriş yap
 								</Text>
 								.
 							</Text>
@@ -191,6 +190,8 @@ export default function CourseDetailScreen() {
 
 									<RichText blocks={current.content} />
 
+									<LessonAttachments attachments={current.attachments} />
+
 									{exam ? (
 										<Link href={`/deneme-sinavlari/${exam.slug}`} asChild>
 											<Pressable className="flex-row items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 p-3 active:bg-primary/20">
@@ -201,19 +202,6 @@ export default function CourseDetailScreen() {
 											</Pressable>
 										</Link>
 									) : null}
-
-									{current.attachments?.map((attachment) => (
-										<Pressable
-											key={attachment.id}
-											onPress={() => openExternalUrl(mediaUrl(attachment.url) ?? attachment.url)}
-											className="flex-row items-center gap-2 py-1 active:opacity-70"
-										>
-											<Paperclip size={16} color={colors.primary} />
-											<Text className="flex-1 text-sm text-primary underline">
-												{attachment.name}
-											</Text>
-										</Pressable>
-									))}
 
 									<View className="flex-row flex-wrap items-center gap-2">
 										<Pressable
@@ -274,6 +262,15 @@ export default function CourseDetailScreen() {
 											</Pressable>
 										) : null}
 									</View>
+									{current.quiz?.questions?.length ? (
+										<PrintablePdfButton
+											path={`learning/quizzes/${encodeURIComponent(current.quiz.documentId)}/pdf`}
+											fileName={`ketalearn-${current.slug}-quiz.pdf`}
+											label="Quiz PDF"
+											signedOutLabel="Giriş yap, quizi PDF indir"
+											returnTo={coursePath}
+										/>
+									) : null}
 								</View>
 							</View>
 						</Reveal>
@@ -296,12 +293,16 @@ export default function CourseDetailScreen() {
 							<Text className="mb-2 font-semibold text-foreground">Açıklama</Text>
 							<Text className="mb-4 text-muted-foreground">{course.description}</Text>
 							<View className="gap-2">
-								<InfoRow icon={Target} text={`Konu: ${course.subject?.title ?? ''}`} />
+								{course.subject ? (
+									<InfoRow icon={Target} text={`Konu: ${course.subject.title}`} />
+								) : null}
 								<InfoRow
 									icon={GraduationCap}
 									text={`Sınıf: ${(course.grades ?? []).map((grade) => grade.title).join(', ')}`}
 								/>
-								<InfoRow icon={Clock} text={`Toplam Süre: ${formatDuration(course.duration)}`} />
+								{course.duration > 0 ? (
+									<InfoRow icon={Clock} text={`Toplam Süre: ${formatDuration(course.duration)}`} />
+								) : null}
 								<InfoRow icon={BookOpen} text={`${totalLessons} Ders`} />
 							</View>
 							{thumbnail ? (
@@ -374,6 +375,26 @@ export default function CourseDetailScreen() {
 							</View>
 						</View>
 					</Reveal>
+
+					{yazililar.length ? (
+						<View>
+							<Text
+								accessibilityRole="header"
+								className="mb-3 font-display text-lg tracking-tight text-foreground"
+							>
+								{course.title} yazılı soruları
+							</Text>
+							<View className="flex-row flex-wrap gap-2">
+								{yazililar.map((group) => (
+									<LinkChip
+										key={yaziliPath(group)}
+										href={appHref(yaziliPath(group))}
+										label={yaziliLabel(group)}
+									/>
+								))}
+							</View>
+						</View>
+					) : null}
 				</View>
 			</ScrollView>
 			{activeQuiz && jwt ? (

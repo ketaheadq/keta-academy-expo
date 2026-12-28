@@ -71,7 +71,7 @@ export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: 
 	return (
 		<Animated.View
 			accessible
-			accessibilityLabel="Keta Akademi açılıyor"
+			accessibilityLabel="KetaLearn açılıyor"
 			accessibilityViewIsModal
 			aria-modal
 			style={[styles.screen, screenStyle]}
@@ -107,7 +107,7 @@ export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: 
 			/>
 
 			<Animated.View style={[styles.copy, copyStyle]}>
-				<Text className="font-display-bold text-2xl tracking-tight text-bone">Keta Akademi</Text>
+				<Text className="font-display-bold text-2xl tracking-tight text-bone">KetaLearn</Text>
 				<Text className="mt-2 text-base text-bone/55">Ücretsiz dersler ve denemeler.</Text>
 				<View className="mt-7 h-1 w-12 overflow-hidden rounded-full bg-white/10">
 					<LoadingLine reduceMotion={reduceMotion} />
