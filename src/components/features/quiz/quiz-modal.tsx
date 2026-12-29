@@ -20,6 +20,7 @@ import Animated, {
 	withSpring,
 	withTiming,
 } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatedProgress, Celebration, Reveal } from '@/components/shared/motion';
 import { RichText } from '@/components/shared/rich-text';
 import { VideoSolutionLink } from '@/components/shared/video-solution-link';
@@ -153,6 +154,8 @@ type QuizAttempt = Readonly<ReturnType<typeof useQuizAttempt>>;
 export default function QuizModal({ visible, quiz, jwt, onClose }: Readonly<QuizModalProps>) {
 	const colors = useThemeColors();
 	const reduceMotion = useReducedMotion();
+	// The modal draws behind the status and navigation bars.
+	const insets = useSafeAreaInsets();
 	const attempt = useQuizAttempt({ visible, quiz, jwt });
 	const { currentIndex, result, isSubmitting } = attempt;
 	const question = quiz.questions[currentIndex];
@@ -163,8 +166,11 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: Readonly<Quiz
 			animationType={reduceMotion ? 'none' : 'slide'}
 			onRequestClose={onClose}
 		>
-			<View className="flex-1 bg-background">
-				<View className="gap-3 border-b border-border bg-card px-5 pt-3 pb-4">
+			<View className="flex-1 bg-background" style={{ paddingBottom: insets.bottom }}>
+				<View
+					className="gap-3 border-b border-border bg-card px-5 pb-4"
+					style={{ paddingTop: insets.top + 12 }}
+				>
 					<View className="flex-row items-start gap-3">
 						<View className="flex-1 gap-1">
 							<View className="flex-row items-center gap-2">
