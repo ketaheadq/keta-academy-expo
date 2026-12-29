@@ -19,6 +19,7 @@ import {
 	ShieldCheck,
 	Smartphone,
 	Sun,
+	Trash2,
 	User,
 	Users,
 } from 'lucide-react-native';
@@ -64,6 +65,9 @@ const LEGAL: MenuEntry[] = [
 	{ icon: FileText, label: 'Hizmet Şartları', href: '/hizmet-sartlari' },
 	{ icon: Smartphone, label: 'Cihazda Saklananlar', href: '/cihazda-saklananlar' },
 ];
+
+/** Shown to a signed-in member only. */
+const ACCOUNT: MenuEntry[] = [{ icon: Trash2, label: 'Hesabı Sil', href: appHref('/hesabi-sil') }];
 
 const SOCIAL = [
 	{ label: 'Instagram', url: 'https://www.instagram.com/ketalearn' },
@@ -239,6 +243,7 @@ export default function ProfileScreen() {
 			<MenuSection entries={LEARNING} onNavigate={router.push} delay={140} />
 			<MenuSection entries={SUPPORT} onNavigate={router.push} delay={200} />
 			<MenuSection entries={LEGAL} onNavigate={router.push} delay={260} />
+			{user ? <MenuSection entries={ACCOUNT} onNavigate={router.push} delay={320} /> : null}
 
 			<View className="mt-8 mb-4 items-center gap-4 px-8">
 				<View className="flex-row gap-6">

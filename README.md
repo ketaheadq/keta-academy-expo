@@ -205,6 +205,7 @@ Four tabs (`Ana Sayfa`, `Dersler`, `Blog`, `Profil`) plus a stack screen per web
 | `/yazili-sorulari`, `/yazili-sorulari/[sinif]`, `…/[ders]`, `…/[yazili]` | same; the app groups the exam list itself (`src/lib/yazili.ts`) |
 | `/hesaplama` and its eight calculators | same; they run on the device (`src/lib/hesaplama/`) |
 | `/hosgeldin` | `/hosgeldin` (grade and goal, after a first sign-in) |
+| `/hesabi-sil` | the "Hesabı sil" block of `/ayarlar`: the member deletes their account in the app |
 | `/sayfalar` | `/sayfalar` |
 | `/sayfalar/[slug]` | `/sayfalar/[slug]` (taban puanları / videolar / bloglar) |
 | `/sayfalar/[slug]/[subSlug]` | `/sayfalar/[slug]/[subSlug]` |

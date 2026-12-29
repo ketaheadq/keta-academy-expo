@@ -78,6 +78,12 @@ export async function removeReport(raporKey: string) {
 	await store(reports.filter((saved) => saved.raporKey !== raporKey));
 }
 
+/** Forgets every report link kept on this device (the account that owned them was deleted). */
+export async function clearSavedReports() {
+	await load();
+	await store([]);
+}
+
 function subscribe(listener: () => void) {
 	listeners.add(listener);
 	return () => {
