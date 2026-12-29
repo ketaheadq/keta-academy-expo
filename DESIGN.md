@@ -160,7 +160,7 @@ Reuse these before writing new UI.
 | `LoadingState`, `ErrorState`, `EmptyState` | `shared/states.tsx` | Standard async states, Turkish copy |
 | `Skeleton`, `CardSkeleton`, `CardSkeletonList` | `shared/skeleton.tsx` | Placeholder cards while a list loads; `cover` for course and blog cards |
 | `SearchField` | `shared/search-field.tsx` | The one search box: icon, field, clear button; `lg` on the home hero |
-| `Field`, `FormButton`, `FormMessage` | `shared/form.tsx` | A labelled input with its hint, the save button with its busy state, and the line that says what went wrong or was saved |
+| `Field`, `FormButton`, `FormMessage`, `FORM_SCROLL` | `shared/form.tsx` | A labelled input with its hint (a password gets a show/hide eye; `next` moves the cursor to the following field), the save button with its busy state, the line that says what went wrong or was saved, and the props every scroll view around text fields takes so the keyboard never covers the field |
 | `SettingsSection` | `features/settings/settings-section.tsx` | One card of the account settings |
 | `LegalText` | `shared/legal-text.tsx` | The legal pages: rich text with its date |
 | `Kazanc`, `MisafirKazanci` | `features/puan/kazanc.tsx` | "+50 puan kazandın" for a member; what a guest would have earned |
@@ -201,6 +201,8 @@ components go in `src/components/features/<feature>/`.
   tapping the active tab scrolls it back to the top (`useScrollToTop`).
 - **Empty results.** Say why the list is empty and offer the way out (`Filtreleri temizle`,
   `Tekrar Dene`), never a bare "not found".
+- **Forms.** The scroll view takes `{...FORM_SCROLL}`; fields chain with `next` and the last one
+  submits from the keyboard. Search boxes are always `SearchField`, never a bare `TextInput`.
 - **Screen titles.** The navigation header names the screen; do not repeat it as the first
   line of the content.
 - **Haptics.** `selectionFeedback()` from `src/lib/haptics.ts` on a selection change only

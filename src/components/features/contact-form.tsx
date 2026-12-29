@@ -1,9 +1,15 @@
 import { useRouter } from 'expo-router';
 import { Check, CheckCircle2, Send } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { FilterChips } from '@/components/shared/filter-chips';
-import { EMAIL_INPUT, Field, FormButton, FormMessage } from '@/components/shared/form';
+import {
+	EMAIL_INPUT,
+	Field,
+	type FieldRef,
+	FormButton,
+	FormMessage,
+} from '@/components/shared/form';
 import { isEmail } from '@/lib/account';
 import { ILETISIM_KATEGORILERI, type IletisimKategori, sendContactMessage } from '@/lib/contact';
 import { useThemeColors } from '@/lib/theme';
@@ -33,6 +39,9 @@ export function ContactForm() {
 	const [kvkkOnayi, setKvkkOnayi] = useState(false);
 	const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
 	const [problem, setProblem] = useState<string | null>(null);
+	const epostaRef = useRef<FieldRef>(null);
+	const telefonRef = useRef<FieldRef>(null);
+	const mesajRef = useRef<FieldRef>(null);
 
 	/** The props that tie an input to its field in the form. */
 	const bind = (name: keyof typeof EMPTY) => ({
@@ -87,23 +96,41 @@ export function ContactForm() {
 				value={kategori}
 				onChange={(value) => setKategori(value as IletisimKategori)}
 			/>
-			<Field label="Ad Soyad" autoComplete="name" maxLength={100} {...bind('adSoyad')} />
-			<Field label="E-posta" {...EMAIL_INPUT} {...bind('eposta')} />
 			<Field
+				label="Ad Soyad"
+				autoComplete="name"
+				textContentType="name"
+				autoCapitalize="words"
+				maxLength={100}
+				{...bind('adSoyad')}
+				next={epostaRef}
+			/>
+			<Field
+				ref={epostaRef}
+				label="E-posta"
+				{...EMAIL_INPUT}
+				{...bind('eposta')}
+				next={telefonRef}
+			/>
+			{/* A phone pad has no "next" key, so this field is left by tapping the one after it. */}
+			<Field
+				ref={telefonRef}
 				label="Telefon (isteğe bağlı)"
 				autoComplete="tel"
+				textContentType="telephoneNumber"
 				keyboardType="phone-pad"
 				{...bind('telefon')}
 			/>
-			<Field label="Konu" maxLength={150} {...bind('konu')} />
-			<Field label="Mesaj" multiline maxLength={5000} {...bind('mesaj')} />
+			<Field label="Konu" maxLength={150} {...bind('konu')} next={mesajRef} />
+			<Field ref={mesajRef} label="Mesaj" multiline maxLength={5000} {...bind('mesaj')} />
 			<Pressable
 				accessibilityRole="checkbox"
 				accessibilityLabel="KVKK aydınlatma metnini okudum ve anladım"
 				accessibilityState={{ checked: kvkkOnayi }}
 				aria-checked={kvkkOnayi}
 				onPress={() => setKvkkOnayi((value) => !value)}
-				className="flex-row items-start gap-2.5"
+				hitSlop={6}
+				className="flex-row items-start gap-2.5 active:opacity-70"
 			>
 				<View
 					className={cn(

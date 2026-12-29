@@ -6,15 +6,16 @@ import {
 	CalendarCheck,
 	ClipboardCheck,
 	Gift,
-	Search,
 	Users,
 } from 'lucide-react-native';
 import { type ComponentRef, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { TutorCard } from '@/components/features/tutoring/tutor-card';
+import { SearchField } from '@/components/shared/search-field';
 import { EmptyState, ErrorState, LoadingState, PageTitle } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import { type ApiTutoringProfile, getContactPage, getTutoringProfiles, tutorPath } from '@/lib/api';
+import { selectionFeedback } from '@/lib/haptics';
 import { useThemeColors } from '@/lib/theme';
 import { cn, normalizeTurkish } from '@/lib/utils';
 
@@ -142,7 +143,13 @@ export default function TutoringListScreen() {
 			{waiting ? <LoadingState /> : null}
 			{failed ? <ErrorState message={error} onRetry={reload} /> : null}
 			{waiting || failed ? null : (
-				<ScrollView ref={scrollRef} className="flex-1" showsVerticalScrollIndicator={false}>
+				<ScrollView
+					ref={scrollRef}
+					className="flex-1"
+					showsVerticalScrollIndicator={false}
+					keyboardShouldPersistTaps="handled"
+					keyboardDismissMode="on-drag"
+				>
 					<PageTitle
 						title="Öğretmeninizle"
 						highlight="birebir özel ders"
@@ -150,6 +157,7 @@ export default function TutoringListScreen() {
 					>
 						<View className="flex-row gap-3">
 							<Pressable
+								accessibilityRole="button"
 								onPress={scrollToTutors}
 								className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary active:opacity-90"
 							>
@@ -157,6 +165,7 @@ export default function TutoringListScreen() {
 								<ArrowRight size={16} color={colors.primaryForeground} />
 							</Pressable>
 							<Pressable
+								accessibilityRole="button"
 								onPress={scrollToSteps}
 								className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-border bg-card active:bg-secondary"
 							>
@@ -223,8 +232,13 @@ export default function TutoringListScreen() {
 							>
 								{subjectFilters.map((subject) => (
 									<Pressable
+										accessibilityRole="button"
 										key={subject.id}
-										onPress={() => setSelectedSubject(subject.id)}
+										onPress={() => {
+											selectionFeedback();
+											setSelectedSubject(subject.id);
+										}}
+										accessibilityState={{ selected: selectedSubject === subject.id }}
 										className={cn(
 											'rounded-full px-4 py-2',
 											selectedSubject === subject.id ? 'bg-primary' : 'bg-muted',
@@ -244,23 +258,25 @@ export default function TutoringListScreen() {
 								))}
 							</ScrollView>
 
-							<View className="mb-3 flex-row items-center gap-2 rounded-xl border border-input bg-card px-3">
-								<Search size={16} color={colors.mutedForeground} />
-								<TextInput
-									accessibilityLabel="Öğretmen ara"
-									value={searchQuery}
-									onChangeText={setSearchQuery}
-									placeholder="Öğretmen ara..."
-									placeholderTextColor={colors.mutedForeground}
-									className="flex-1 py-2.5 text-sm text-foreground"
-								/>
-							</View>
+							<SearchField
+								testID="tutor-search"
+								className="mb-3"
+								value={searchQuery}
+								onChangeText={setSearchQuery}
+								placeholder="Öğretmen ara..."
+								accessibilityLabel="Öğretmen ara"
+							/>
 
 							<View className="flex-row gap-2">
 								{SORT_OPTIONS.map((option) => (
 									<Pressable
+										accessibilityRole="button"
 										key={option.id}
-										onPress={() => setSortBy(option.id)}
+										onPress={() => {
+											selectionFeedback();
+											setSortBy(option.id);
+										}}
+										accessibilityState={{ selected: sortBy === option.id }}
 										className={cn(
 											'flex-1 items-center rounded-xl border px-2 py-2',
 											sortBy === option.id
@@ -348,6 +364,7 @@ export default function TutoringListScreen() {
 							</Text>
 						</View>
 						<Pressable
+							accessibilityRole="button"
 							onPress={scrollToTutors}
 							className="h-14 flex-row items-center gap-2.5 self-start rounded-2xl bg-accent px-6 active:opacity-90"
 						>

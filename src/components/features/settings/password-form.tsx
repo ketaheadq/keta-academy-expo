@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Text } from 'react-native';
 import { SettingsSection } from '@/components/features/settings/settings-section';
 import { useSaving } from '@/components/features/settings/use-saving';
 import {
 	Field,
+	type FieldRef,
 	FormButton,
 	FormMessage,
 	NEW_PASSWORD_INPUT,
@@ -19,6 +20,8 @@ export function PasswordForm({ account, jwt }: Readonly<{ account: AccountSummar
 	const [next, setNext] = useState('');
 	const [again, setAgain] = useState('');
 	const saving = useSaving();
+	const nextRef = useRef<FieldRef>(null);
+	const againRef = useRef<FieldRef>(null);
 
 	if (!account.sifreVar) {
 		return (
@@ -54,20 +57,27 @@ export function PasswordForm({ account, jwt }: Readonly<{ account: AccountSummar
 				onChangeText={setCurrent}
 				editable={editable}
 				{...PASSWORD_INPUT}
+				next={nextRef}
 			/>
 			<Field
+				ref={nextRef}
 				label="Yeni şifre"
+				hint={`En az ${PASSWORD_MIN} karakter.`}
 				value={next}
 				onChangeText={setNext}
 				editable={editable}
 				{...NEW_PASSWORD_INPUT}
+				next={againRef}
 			/>
 			<Field
+				ref={againRef}
 				label="Yeni şifre (tekrar)"
 				value={again}
 				onChangeText={setAgain}
 				editable={editable}
 				{...NEW_PASSWORD_INPUT}
+				returnKeyType="done"
+				onSubmitEditing={save}
 			/>
 			<FormMessage text={saving.problem} />
 			<FormMessage text={saving.done} tone="success" />

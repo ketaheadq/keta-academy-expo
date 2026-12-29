@@ -1,13 +1,13 @@
 import { Stack, useRouter } from 'expo-router';
 import { ChevronRight, Download, type LucideIcon, Smartphone, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AccountDetails } from '@/components/features/settings/account-details';
 import { PasswordForm } from '@/components/features/settings/password-form';
 import { SettingsSection } from '@/components/features/settings/settings-section';
 import { useSaving } from '@/components/features/settings/use-saving';
 import { FilterChips } from '@/components/shared/filter-chips';
-import { FormButton, FormMessage } from '@/components/shared/form';
+import { FORM_SCROLL, FormButton, FormMessage } from '@/components/shared/form';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import { getAccount } from '@/lib/account';
@@ -54,27 +54,22 @@ export default function SettingsScreen() {
 		);
 	} else {
 		content = (
-			<KeyboardAvoidingView
+			<ScrollView
+				testID="settings-scroll"
 				className="flex-1"
-				behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+				contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 16 }}
+				{...FORM_SCROLL}
 			>
-				<ScrollView
-					testID="settings-scroll"
-					className="flex-1"
-					keyboardShouldPersistTaps="handled"
-					contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 16 }}
-				>
-					{account.demo ? (
-						<Text className="rounded-2xl bg-secondary px-4 py-3 text-sm leading-5 text-secondary-foreground">
-							Demo hesabındasın: kullanıcı adı, şifre ve hesap silme bu hesapta kapalı.
-						</Text>
-					) : null}
-					<AccountDetails account={account} jwt={jwt} />
-					<GradeAndGoal />
-					<PasswordForm account={account} jwt={jwt} />
-					<PrivacyAndData jwt={jwt} />
-				</ScrollView>
-			</KeyboardAvoidingView>
+				{account.demo ? (
+					<Text className="rounded-2xl bg-secondary px-4 py-3 text-sm leading-5 text-secondary-foreground">
+						Demo hesabındasın: kullanıcı adı, şifre ve hesap silme bu hesapta kapalı.
+					</Text>
+				) : null}
+				<AccountDetails account={account} jwt={jwt} />
+				<GradeAndGoal />
+				<PasswordForm account={account} jwt={jwt} />
+				<PrivacyAndData jwt={jwt} />
+			</ScrollView>
 		);
 	}
 	return (

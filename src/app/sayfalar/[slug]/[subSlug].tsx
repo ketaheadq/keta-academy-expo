@@ -75,6 +75,7 @@ function ExpandableDetailsCard({ title, blocks }: Readonly<{ title: string; bloc
 			<RichText blocks={expanded ? blocks : preview} />
 			{hasMore ? (
 				<Pressable
+					accessibilityRole="button"
 					accessibilityState={{ expanded }}
 					onPress={() => setExpanded((prev) => !prev)}
 					className="mt-3 flex-row items-center gap-1 self-start active:opacity-70"
@@ -131,7 +132,10 @@ function AdmissionDetail({
 					<SectionHeading title="İlgili Sayfalar" />
 					{item.related_datas.map((related) => (
 						<Link key={related.id} href={`/sayfalar/${slug}/${related.slug}`} asChild>
-							<Pressable className="mb-2 flex-row items-center justify-between gap-2 rounded-xl border border-input bg-card p-4 active:bg-muted">
+							<Pressable
+								accessibilityRole="link"
+								className="mb-2 flex-row items-center justify-between gap-2 rounded-xl border border-input bg-card p-4 active:bg-muted"
+							>
 								<Text className="flex-1 font-medium text-foreground" numberOfLines={2}>
 									{related.title}
 								</Text>

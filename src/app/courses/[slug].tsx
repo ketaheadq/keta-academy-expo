@@ -313,7 +313,10 @@ function LessonCard({
 
 				{exam ? (
 					<Link href={`/deneme-sinavlari/${exam.slug}`} asChild>
-						<Pressable className="flex-row items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 p-3 active:bg-primary/20">
+						<Pressable
+							accessibilityRole="link"
+							className="flex-row items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 p-3 active:bg-primary/20"
+						>
 							<Target size={16} color={colors.primary} />
 							<Text className="flex-1 text-sm font-medium text-primary">
 								Bu konunun mini denemesini çöz: {exam.baslik}
@@ -403,6 +406,7 @@ function CompletionButton({
 	if (!signedIn) {
 		return (
 			<Pressable
+				accessibilityRole="button"
 				onPress={onSignIn}
 				className="rounded-xl border border-input bg-card px-5 py-2.5 active:bg-muted"
 			>
@@ -420,6 +424,7 @@ function CompletionButton({
 	}
 	return (
 		<Pressable
+			accessibilityRole="button"
 			onPress={onComplete}
 			disabled={saving}
 			className="flex-row items-center gap-2 rounded-full bg-primary px-5 py-2.5 active:bg-primary/90 disabled:opacity-50"
@@ -502,8 +507,10 @@ function LessonList({
 					const active = index === currentIndex;
 					return (
 						<Pressable
+							accessibilityRole="button"
 							key={lesson.documentId}
 							onPress={() => onSelect(index)}
+							accessibilityState={{ selected: active }}
 							className={cn(
 								'flex-row items-start gap-3 rounded-xl border-2 p-3',
 								active

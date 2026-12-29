@@ -65,12 +65,14 @@ export function AnalyticsConsentPrompt() {
 			</Text>
 			<View className="mt-4 flex-row gap-3">
 				<Pressable
+					accessibilityRole="button"
 					onPress={() => void choose(false)}
 					className="flex-1 items-center rounded-full border border-input bg-background py-3 active:bg-muted"
 				>
 					<Text className="text-sm font-bold text-foreground">İzin verme</Text>
 				</Pressable>
 				<Pressable
+					accessibilityRole="button"
 					onPress={() => void choose(true)}
 					className="flex-1 items-center rounded-full border border-input bg-background py-3 active:bg-muted"
 				>

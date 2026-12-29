@@ -1,10 +1,11 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Calculator, FileText, GraduationCap, Search, Video } from 'lucide-react-native';
+import { Calculator, FileText, GraduationCap, Video } from 'lucide-react-native';
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { FlatList, Text, TextInput, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import { AdmissionScoreCard } from '@/components/shared/cards/admission-score-card';
 import { BlogCard } from '@/components/shared/cards/blog-card';
 import { VideoCard } from '@/components/shared/cards/video-card';
+import { SearchField } from '@/components/shared/search-field';
 import { EmptyState, ErrorState, LoadingState, SectionHeading } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import {
@@ -17,7 +18,6 @@ import {
 	getPageBySlug,
 	getVideosByPage,
 } from '@/lib/api';
-import { useThemeColors } from '@/lib/theme';
 import { normalizeTurkish } from '@/lib/utils';
 
 type ListingData =
@@ -53,7 +53,6 @@ function ItemListing<T extends ListableItem>({
 	emptyIcon?: typeof GraduationCap;
 	renderItem: (item: T) => ReactElement;
 }>) {
-	const colors = useThemeColors();
 	const term = normalizeTurkish(search.trim());
 	const filtered = term
 		? items.filter((item) => normalizeTurkish(item.title).includes(term))
@@ -71,6 +70,8 @@ function ItemListing<T extends ListableItem>({
 			data={rest}
 			keyExtractor={(item) => String(item.id)}
 			contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+			keyboardShouldPersistTaps="handled"
+			keyboardDismissMode="on-drag"
 			renderItem={({ item }) => renderItem(item)}
 			ListHeaderComponent={
 				<View>
@@ -79,17 +80,13 @@ function ItemListing<T extends ListableItem>({
 							'Güncel içerikleri keşfet, filtrele ve aradığın bilgiye hızlıca ulaş.'}{' '}
 						<Text className="font-semibold text-foreground">{items.length} içerik</Text>
 					</Text>
-					<View className="mb-4 flex-row items-center gap-2 rounded-full border border-input bg-card px-4 py-2.5">
-						<Search size={16} color={colors.mutedForeground} />
-						<TextInput
-							accessibilityLabel="Liste içinde ara"
-							value={search}
-							onChangeText={onSearchChange}
-							placeholder="Ara..."
-							placeholderTextColor={colors.mutedForeground}
-							className="flex-1 text-sm text-foreground"
-						/>
-					</View>
+					<SearchField
+						className="mb-4"
+						value={search}
+						onChangeText={onSearchChange}
+						placeholder="Ara..."
+						accessibilityLabel="Liste içinde ara"
+					/>
 					{popular.length > 0 ? (
 						<View className="mb-6">
 							<SectionHeading title={popularTitle} />

@@ -26,6 +26,7 @@ export function TutorContactButtons({
 		<View className="flex-row gap-2">
 			{whatsapp ? (
 				<Pressable
+					accessibilityRole="link"
 					onPress={(event) => {
 						event.stopPropagation();
 						trackTutorLead('whatsapp', tutor.name);
@@ -42,6 +43,7 @@ export function TutorContactButtons({
 			) : null}
 			{tel ? (
 				<Pressable
+					accessibilityRole="link"
 					onPress={(event) => {
 						event.stopPropagation();
 						trackTutorLead('phone', tutor.name);

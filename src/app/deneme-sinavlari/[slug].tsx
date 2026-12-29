@@ -39,6 +39,7 @@ import {
 import { MediaImage } from '@/components/features/deneme/media-image';
 import { SampleReport } from '@/components/features/deneme/sample-report';
 import { SavedReportNotice } from '@/components/features/deneme/saved-reports';
+import { FORM_SCROLL } from '@/components/shared/form';
 import { Reveal } from '@/components/shared/motion';
 import { PenRing } from '@/components/shared/pen';
 import { PrintablePdfButton } from '@/components/shared/printable-pdf-button';
@@ -407,7 +408,11 @@ function DenemeRunner({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
 				<RunningStage deneme={deneme} heading={heading} sitting={sitting} />
 			) : null}
 			{stage === 'result' && result ? (
-				<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
+				<ScrollView
+					className="flex-1"
+					contentContainerStyle={{ paddingBottom: 16 }}
+					{...FORM_SCROLL}
+				>
 					{heading}
 					<View className="gap-4 p-4">
 						<DenemeResult deneme={deneme} result={result} onRestart={sitting.restart} />
@@ -572,6 +577,8 @@ function RunningStage({
 				pointerEvents={submitting ? 'none' : 'auto'}
 				onLayout={(event) => olc({ pencere: event.nativeEvent.layout.height })}
 				onContentSizeChange={(_, icerik) => olc({ icerik })}
+				keyboardShouldPersistTaps="handled"
+				automaticallyAdjustKeyboardInsets
 			>
 				{heading}
 				<View className="flex-row items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">

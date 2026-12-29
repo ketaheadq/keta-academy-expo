@@ -1,9 +1,10 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { createElement, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { CourseCard } from '@/components/shared/course-card';
 import { FilterChips } from '@/components/shared/filter-chips';
 import { Reveal } from '@/components/shared/motion';
+import { SearchField } from '@/components/shared/search-field';
 import { EmptyState, ErrorState, LoadingState, SectionHeading } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import {
@@ -106,7 +107,11 @@ export default function SubjectScreen() {
 	return (
 		<>
 			<Stack.Screen options={{ title: subject.title }} />
-			<ScrollView className="flex-1">
+			<ScrollView
+				className="flex-1"
+				keyboardShouldPersistTaps="handled"
+				keyboardDismissMode="on-drag"
+			>
 				<View className="gap-8 p-4">
 					<Reveal delay={20}>
 						<View className="items-center pt-4">
@@ -151,13 +156,11 @@ export default function SubjectScreen() {
 							) : null}
 
 							<Reveal delay={80}>
-								<TextInput
-									accessibilityLabel="Ders ara"
+								<SearchField
 									value={query}
 									onChangeText={setQuery}
 									placeholder="Ders ara..."
-									placeholderTextColor={colors.mutedForeground}
-									className="rounded-xl border border-input bg-card px-4 py-3 text-base text-foreground"
+									accessibilityLabel="Ders ara"
 								/>
 							</Reveal>
 

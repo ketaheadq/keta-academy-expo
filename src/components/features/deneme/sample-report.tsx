@@ -18,6 +18,7 @@ export function SampleReport() {
 			<View className="mb-3 flex-row items-center justify-between gap-2">
 				<Text className="flex-1 text-lg font-bold text-foreground">Örnek analiz raporu</Text>
 				<Pressable
+					accessibilityRole="link"
 					onPress={openSamplePdf}
 					className="flex-row items-center gap-1 active:opacity-70"
 				>

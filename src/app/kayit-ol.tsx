@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { EmailSignUp } from '@/components/features/auth/email-sign-up';
 import { AccountConsentFields, useAccountConsent } from '@/components/shared/account-consent';
 import { BrandMark } from '@/components/shared/brand-mark';
+import { FORM_SCROLL } from '@/components/shared/form';
 import { useAsync } from '@/hooks/use-async';
 import { HESAP_METNI_SURUMU } from '@/lib/account-consent';
 import { readDavet } from '@/lib/davet';
@@ -71,7 +72,7 @@ export default function SignUpScreen() {
 				testID="sign-up-scroll"
 				className="flex-1"
 				contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-				keyboardShouldPersistTaps="handled"
+				{...FORM_SCROLL}
 			>
 				<View className="items-center py-6">
 					<View className="mb-5">
@@ -132,9 +133,11 @@ export default function SignUpScreen() {
 					<AccountConsentFields consent={consent} />
 
 					<Pressable
+						accessibilityRole="button"
 						onPress={handleGoogleSignIn}
 						disabled={isLoading}
-						className="flex-row items-center justify-center gap-2 rounded-full bg-primary py-3.5 active:bg-primary/90"
+						accessibilityState={{ busy: isLoading, disabled: isLoading }}
+						className="flex-row items-center justify-center gap-2 rounded-full bg-primary py-3.5 active:bg-primary/90 disabled:opacity-60"
 					>
 						{isLoading ? (
 							<>

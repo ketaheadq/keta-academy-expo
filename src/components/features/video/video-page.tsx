@@ -54,6 +54,7 @@ export function VideoPage({ video }: Readonly<{ video: ApiVideo }>) {
 			<View className="mt-4 flex-row items-center justify-between">
 				<View className="flex-row gap-3">
 					<Pressable
+						accessibilityRole="button"
 						onPress={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
 						disabled={currentIndex === 0}
 						className={cn(
@@ -73,6 +74,7 @@ export function VideoPage({ video }: Readonly<{ video: ApiVideo }>) {
 						</Text>
 					</Pressable>
 					<Pressable
+						accessibilityRole="button"
 						onPress={() => setCurrentIndex((prev) => Math.min(allVideos.length - 1, prev + 1))}
 						disabled={currentIndex === allVideos.length - 1}
 						className={cn(
@@ -93,6 +95,7 @@ export function VideoPage({ video }: Readonly<{ video: ApiVideo }>) {
 					</Pressable>
 				</View>
 				<Pressable
+					accessibilityRole="button"
 					onPress={share}
 					className="flex-row items-center gap-2 rounded-full border border-border bg-card px-4 py-2.5 active:bg-muted"
 				>
@@ -153,8 +156,10 @@ export function VideoPage({ video }: Readonly<{ video: ApiVideo }>) {
 						const isCurrent = current.id === videoItem.id;
 						return (
 							<Pressable
+								accessibilityRole="button"
 								key={videoItem.documentId}
 								onPress={() => setCurrentIndex(index)}
+								accessibilityState={{ selected: isCurrent }}
 								className={cn(
 									'flex-row gap-3 rounded-xl border-2 p-3',
 									isCurrent ? 'border-primary bg-primary/10' : 'border-transparent active:bg-muted',

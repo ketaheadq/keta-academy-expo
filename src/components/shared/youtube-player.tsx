@@ -143,6 +143,7 @@ export function YouTubePlayer({
 			<View style={{ height }} className="items-center justify-center gap-3 rounded-xl bg-muted">
 				<Text className="font-medium text-muted-foreground">Video yüklenemedi</Text>
 				<Pressable
+					accessibilityRole="button"
 					onPress={() => {
 						setFailed(false);
 						setPlaying(false);

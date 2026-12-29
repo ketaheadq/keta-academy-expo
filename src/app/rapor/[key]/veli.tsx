@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { NumaraFormu } from '@/components/features/deneme/numara-formu';
+import { FORM_SCROLL } from '@/components/shared/form';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import { getRaporOzeti, raporUrl } from '@/lib/deneme';
@@ -48,7 +49,11 @@ export default function VeliPage() {
 	return (
 		<>
 			<Stack.Screen options={{ title: 'Raporu velinle paylaş' }} />
-			<ScrollView className="flex-1" contentContainerStyle={{ padding: 16, gap: 20 }}>
+			<ScrollView
+				className="flex-1"
+				contentContainerStyle={{ padding: 16, gap: 20 }}
+				{...FORM_SCROLL}
+			>
 				<View className="gap-2">
 					<Text className="text-sm font-semibold text-muted-foreground">{rapor.denemeBaslik}</Text>
 					<Text

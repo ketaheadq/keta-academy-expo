@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
 	EMAIL_INPUT,
 	Field,
+	type FieldRef,
 	FormButton,
 	FormMessage,
 	NEW_PASSWORD_INPUT,
@@ -36,6 +37,8 @@ export function EmailSignUp({
 	const [password, setPassword] = useState('');
 	const [busy, setBusy] = useState(false);
 	const [problem, setProblem] = useState<string | null>(null);
+	const emailRef = useRef<FieldRef>(null);
+	const passwordRef = useRef<FieldRef>(null);
 
 	const submit = async () => {
 		if (busy) return;
@@ -69,20 +72,25 @@ export function EmailSignUp({
 				autoCorrect={false}
 				autoComplete="username-new"
 				textContentType="username"
+				next={emailRef}
 			/>
 			<Field
 				testID="sign-up-email"
 				label="E-posta"
 				value={email}
+				ref={emailRef}
 				onChangeText={setEmail}
 				{...EMAIL_INPUT}
+				next={passwordRef}
 			/>
 			<Field
 				testID="sign-up-password"
 				label="Şifre"
 				hint={`En az ${PASSWORD_MIN} karakter.`}
 				value={password}
+				ref={passwordRef}
 				onChangeText={setPassword}
+				returnKeyType="go"
 				onSubmitEditing={() => void submit()}
 				{...NEW_PASSWORD_INPUT}
 			/>

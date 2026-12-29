@@ -3,6 +3,7 @@ import { BookOpen, Clock, Mail, MessageCircle, Phone, Users } from 'lucide-react
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { ContactForm } from '@/components/features/contact-form';
 import { FaqAccordion } from '@/components/shared/faq-accordion';
+import { FORM_SCROLL } from '@/components/shared/form';
 import { PageTitle } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import { getContactPage } from '@/lib/api';
@@ -62,7 +63,7 @@ export default function ContactScreen() {
 	return (
 		<View className="flex-1">
 			<Stack.Screen options={{ title: 'İletişim' }} />
-			<ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
+			<ScrollView className="flex-1" {...FORM_SCROLL}>
 				<PageTitle
 					title="Bizimle"
 					highlight="iletişime geçin."
@@ -115,7 +116,10 @@ export default function ContactScreen() {
 								<View className="flex-1">
 									<Text className="font-semibold text-foreground">Telefon</Text>
 									<Pressable
+										accessibilityRole="link"
 										onPress={() => openExternalUrl(telUrl(contact.phone))}
+										accessibilityLabel={`Ara: ${contact.phone}`}
+										hitSlop={8}
 										className="self-start active:opacity-70"
 									>
 										<Text className="font-medium text-primary">{contact.phone}</Text>
@@ -133,7 +137,10 @@ export default function ContactScreen() {
 								<View className="flex-1">
 									<Text className="font-semibold text-foreground">E-posta</Text>
 									<Pressable
+										accessibilityRole="link"
 										onPress={() => openExternalUrl(`mailto:${contact.email}`)}
+										accessibilityLabel={`E-posta yaz: ${contact.email}`}
+										hitSlop={8}
 										className="self-start active:opacity-70"
 									>
 										<Text className="font-medium text-primary">{contact.email}</Text>

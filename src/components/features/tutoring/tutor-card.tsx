@@ -29,6 +29,7 @@ export function TutorCard({
 
 	return (
 		<Pressable
+			accessibilityRole="link"
 			testID="tutor-card"
 			onPress={onPress}
 			className="overflow-hidden rounded-3xl border border-border bg-card active:bg-muted"

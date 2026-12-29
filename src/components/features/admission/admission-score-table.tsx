@@ -195,6 +195,7 @@ export function AdmissionScoreTable({
 				</Text>
 				{filterableColumns.length > 0 ? (
 					<Pressable
+						accessibilityRole="button"
 						accessibilityState={{ expanded: showFilters }}
 						onPress={() => setShowFilters((prev) => !prev)}
 						className={cn(
@@ -237,6 +238,7 @@ export function AdmissionScoreTable({
 							<View key={column.key}>
 								<Text className="mb-1.5 text-sm font-medium text-foreground">{column.label}</Text>
 								<Pressable
+									accessibilityRole="button"
 									accessibilityState={{ expanded: isOpen }}
 									onPress={() => setOpenFilter(isOpen ? null : column.key)}
 									className="flex-row items-center justify-between rounded-xl border border-input bg-card px-3 py-2.5 active:bg-muted"
@@ -254,11 +256,13 @@ export function AdmissionScoreTable({
 									>
 										{[allLabel, ...(filterOptions[column.key] ?? [])].map((option) => (
 											<Pressable
+												accessibilityRole="button"
 												key={option}
 												onPress={() => {
 													setSelectedFilters((prev) => ({ ...prev, [column.key]: option }));
 													setOpenFilter(null);
 												}}
+												accessibilityState={{ selected: option === selected }}
 												className={cn(
 													'border-b border-border px-3 py-2.5 active:bg-muted',
 													option === selected && 'bg-primary/10',
@@ -280,7 +284,11 @@ export function AdmissionScoreTable({
 							</View>
 						);
 					})}
-					<Pressable onPress={clearAllFilters} className="self-start active:opacity-70">
+					<Pressable
+						accessibilityRole="button"
+						onPress={clearAllFilters}
+						className="self-start active:opacity-70"
+					>
 						<Text className="text-sm font-semibold text-muted-foreground">Filtreleri Temizle</Text>
 					</Pressable>
 				</View>
@@ -297,6 +305,7 @@ export function AdmissionScoreTable({
 						<View className="flex-row border-b border-border bg-muted">
 							{columns.map((column) => (
 								<Pressable
+									accessibilityRole="button"
 									key={column.key}
 									onPress={() => handleSort(column.index)}
 									style={{ width: column.index === 0 ? FIRST_COLUMN_WIDTH : COLUMN_WIDTH }}

@@ -27,6 +27,7 @@ export default function NotFoundScreen() {
 						<Text className="text-sm font-bold text-primary-foreground">Ana Sayfaya Git</Text>
 					</Link>
 					<Pressable
+						accessibilityRole="button"
 						onPress={() => router.back()}
 						className="items-center rounded-full border border-input bg-card px-6 py-3 active:bg-muted"
 					>

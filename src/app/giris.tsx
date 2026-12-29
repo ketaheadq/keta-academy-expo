@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { EmailSignIn } from '@/components/features/auth/email-sign-in';
 import { AccountConsentFields, useAccountConsent } from '@/components/shared/account-consent';
 import { BrandMark } from '@/components/shared/brand-mark';
+import { FORM_SCROLL } from '@/components/shared/form';
 import { HESAP_METNI_SURUMU } from '@/lib/account-consent';
 import { afterSignInPath } from '@/lib/onboarding';
 import { appHref, safeAppReturnPath, withAppReturn } from '@/lib/routes';
@@ -53,7 +54,7 @@ export default function SignInScreen() {
 				testID="sign-in-scroll"
 				className="flex-1"
 				contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-				keyboardShouldPersistTaps="handled"
+				{...FORM_SCROLL}
 			>
 				{isAuthenticated ? (
 					<View className="flex-1 items-center gap-4 py-16">
@@ -65,6 +66,7 @@ export default function SignInScreen() {
 							<Text className="text-center text-sm text-muted-foreground">{user.email}</Text>
 						) : null}
 						<Pressable
+							accessibilityRole="button"
 							onPress={() => void signOut()}
 							className="mt-4 rounded-full border border-input bg-card px-8 py-3 active:bg-muted"
 						>
@@ -105,9 +107,11 @@ export default function SignInScreen() {
 							/>
 
 							<Pressable
+								accessibilityRole="button"
 								onPress={handleGoogleSignIn}
 								disabled={isLoading}
-								className="flex-row items-center justify-center gap-2 rounded-full bg-primary py-3.5 active:bg-primary/90"
+								accessibilityState={{ busy: isLoading, disabled: isLoading }}
+								className="flex-row items-center justify-center gap-2 rounded-full bg-primary py-3.5 active:bg-primary/90 disabled:opacity-60"
 							>
 								{isLoading ? (
 									<>

@@ -74,6 +74,7 @@ export default function FaqScreen() {
 					</Text>
 					<View className="mt-6 w-full gap-3">
 						<Pressable
+							accessibilityRole="link"
 							onPress={() => openExternalUrl('mailto:keta.hq@outlook.com')}
 							className="items-center rounded-full bg-primary py-3.5 active:bg-primary/90"
 						>

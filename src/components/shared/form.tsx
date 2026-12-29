@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { Eye, EyeOff } from 'lucide-react-native';
+import { type ComponentRef, type ReactNode, type Ref, type RefObject, useState } from 'react';
 import {
 	ActivityIndicator,
 	Pressable,
@@ -10,33 +11,86 @@ import {
 import { useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
-/** A labelled text field; the label is also what a screen reader says. */
+/** A mounted text field, as a ref holds it. */
+export type FieldRef = ComponentRef<typeof TextInput>;
+
+/**
+ * A labelled text field; the label is also what a screen reader says. A password field gets an
+ * eye button that shows what was typed. With `next`, the keyboard's key says "next" and moves the
+ * cursor to that field, with the keyboard staying up.
+ */
 export function Field({
 	label,
 	hint,
 	className,
+	ref,
+	next,
+	secureTextEntry,
 	...input
-}: Readonly<{ label: string; hint?: string } & TextInputProps>) {
+}: Readonly<
+	{
+		label: string;
+		hint?: string;
+		ref?: Ref<FieldRef>;
+		next?: RefObject<FieldRef | null>;
+	} & TextInputProps
+>) {
 	const colors = useThemeColors();
+	const [shown, setShown] = useState(false);
+	const EyeIcon = shown ? EyeOff : Eye;
 	return (
 		<View className="gap-1.5">
 			<Text className="text-sm font-semibold text-foreground">{label}</Text>
-			<TextInput
-				accessibilityLabel={label}
-				placeholderTextColor={colors.mutedForeground}
-				className={cn(
-					'min-h-12 rounded-xl border border-input bg-background px-4 text-base text-foreground',
-					input.multiline && 'min-h-28 py-3',
-					input.editable === false && 'opacity-50',
-					className,
-				)}
-				textAlignVertical={input.multiline ? 'top' : 'center'}
-				{...input}
-			/>
+			<View className="justify-center">
+				<TextInput
+					ref={ref}
+					accessibilityLabel={label}
+					placeholderTextColor={colors.mutedForeground}
+					selectionColor={colors.primary}
+					secureTextEntry={secureTextEntry && !shown}
+					className={cn(
+						'min-h-12 rounded-xl border border-input bg-background px-4 text-base text-foreground',
+						input.multiline && 'min-h-28 py-3',
+						input.editable === false && 'opacity-50',
+						secureTextEntry && 'pr-13',
+						className,
+					)}
+					textAlignVertical={input.multiline ? 'top' : 'center'}
+					{...(next
+						? {
+								returnKeyType: 'next',
+								submitBehavior: 'submit',
+								onSubmitEditing: () => next.current?.focus(),
+							}
+						: null)}
+					{...input}
+				/>
+				{secureTextEntry ? (
+					<Pressable
+						onPress={() => setShown((now) => !now)}
+						accessibilityRole="button"
+						accessibilityLabel={shown ? `${label}: gizle` : `${label}: göster`}
+						className="absolute right-1.5 size-10 items-center justify-center rounded-lg active:bg-muted"
+					>
+						<EyeIcon size={18} color={colors.mutedForeground} />
+					</Pressable>
+				) : null}
+			</View>
 			{hint ? <Text className="text-sm leading-5 text-muted-foreground">{hint}</Text> : null}
 		</View>
 	);
 }
+
+/**
+ * Props for a scroll view that holds text fields: a tap on a button works while the keyboard is
+ * up, the focused field stays above the keyboard on iOS, and a drag puts the keyboard away.
+ * (Android resizes the window itself.)
+ */
+export const FORM_SCROLL = {
+	keyboardShouldPersistTaps: 'handled',
+	keyboardDismissMode: 'interactive',
+	automaticallyAdjustKeyboardInsets: true,
+} as const;
 
 /** Field props for an e-mail address. */
 export const EMAIL_INPUT = {

@@ -1,5 +1,5 @@
 import { Eye, EyeOff, MailCheck } from 'lucide-react-native';
-import { useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { type EmailSignInProblem, resendConfirmationEmail, signInWithEmail } from '@/lib/auth';
 import { useThemeColors } from '@/lib/theme';
@@ -17,6 +17,7 @@ export function EmailSignIn({ onSignedIn }: Readonly<{ onSignedIn: () => void }>
 	const [busy, setBusy] = useState(false);
 	const [problem, setProblem] = useState<EmailSignInProblem | null>(null);
 	const [resent, setResent] = useState<'sent' | 'failed' | null>(null);
+	const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
 
 	const submit = async () => {
 		if (busy) return;
@@ -87,6 +88,10 @@ export function EmailSignIn({ onSignedIn }: Readonly<{ onSignedIn: () => void }>
 					autoComplete="username"
 					keyboardType="email-address"
 					textContentType="username"
+					selectionColor={colors.primary}
+					returnKeyType="next"
+					submitBehavior="submit"
+					onSubmitEditing={() => passwordRef.current?.focus()}
 					className={FIELD}
 				/>
 			</View>
@@ -94,6 +99,7 @@ export function EmailSignIn({ onSignedIn }: Readonly<{ onSignedIn: () => void }>
 				<Text className="text-sm font-semibold text-foreground">Şifre</Text>
 				<View className="justify-center">
 					<TextInput
+						ref={passwordRef}
 						testID="sign-in-password"
 						accessibilityLabel="Şifre"
 						value={password}
@@ -103,6 +109,8 @@ export function EmailSignIn({ onSignedIn }: Readonly<{ onSignedIn: () => void }>
 						autoCorrect={false}
 						autoComplete="current-password"
 						textContentType="password"
+						selectionColor={colors.primary}
+						returnKeyType="go"
 						onSubmitEditing={() => void submit()}
 						className={`${FIELD} pr-13`}
 					/>

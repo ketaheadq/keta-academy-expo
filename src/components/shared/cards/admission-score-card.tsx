@@ -17,6 +17,7 @@ export function AdmissionScoreCard({
 
 	return (
 		<Pressable
+			accessibilityRole="link"
 			onPress={onPress}
 			className="mb-3 flex-row overflow-hidden rounded-3xl border border-border bg-card active:bg-muted"
 		>

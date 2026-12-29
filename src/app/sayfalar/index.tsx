@@ -39,7 +39,10 @@ export default function SayfalarScreen() {
 								<View className="gap-2">
 									{category.pages.map((page) => (
 										<Link key={page.id} href={`/sayfalar/${page.slug}`} asChild>
-											<Pressable className="flex-row items-center justify-between gap-2 rounded-xl border border-input bg-card p-3 active:bg-muted">
+											<Pressable
+												accessibilityRole="link"
+												className="flex-row items-center justify-between gap-2 rounded-xl border border-input bg-card p-3 active:bg-muted"
+											>
 												<View className="flex-1">
 													<Text className="font-medium text-foreground">{page.title}</Text>
 													<Text className="mt-1 text-sm text-muted-foreground">

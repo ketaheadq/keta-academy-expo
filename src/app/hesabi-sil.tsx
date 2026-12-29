@@ -1,6 +1,7 @@
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { FORM_SCROLL } from '@/components/shared/form';
 import { useAsync } from '@/hooks/use-async';
 import { deleteAccount, getAccount } from '@/lib/account';
 import { clearSavedReports } from '@/lib/saved-reports';
@@ -133,6 +134,8 @@ export default function DeleteAccountScreen() {
 						keyboardType={account.sifreVar ? 'default' : 'email-address'}
 						placeholder={account.sifreVar ? undefined : account.email}
 						placeholderTextColor={colors.mutedForeground}
+						selectionColor={colors.destructive}
+						returnKeyType="done"
 						className={FIELD}
 					/>
 				</View>
@@ -169,7 +172,7 @@ export default function DeleteAccountScreen() {
 			<Stack.Screen options={{ title: 'Hesabı Sil' }} />
 			<ScrollView
 				className="flex-1"
-				keyboardShouldPersistTaps="handled"
+				{...FORM_SCROLL}
 				contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
 			>
 				{content}
