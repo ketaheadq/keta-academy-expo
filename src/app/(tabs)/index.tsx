@@ -37,6 +37,8 @@ import {
 } from '@/components/features/home/home-sections';
 import { ForYourGrade } from '@/components/features/onboarding/grade-shortcuts';
 import { CourseCard } from '@/components/shared/course-card';
+import { Doodles } from '@/components/shared/doodles';
+import { FlyingText } from '@/components/shared/flying-text';
 import { SHADOW_FLOAT } from '@/components/shared/fx';
 import { Reveal } from '@/components/shared/motion';
 import { SearchField } from '@/components/shared/search-field';
@@ -175,9 +177,12 @@ function HomeHero({ slides }: Readonly<{ slides: Slide[] }>) {
 	return (
 		<View className="mb-10">
 			<View className="items-center px-5">
-				<Text className="text-center font-display-bold text-[32px] leading-[36px] tracking-tight text-foreground">
-					Ders izle, deneme çöz, eksiğini gör.
-				</Text>
+				<Doodles />
+				<FlyingText
+					text="Ders izle, deneme çöz, eksiğini gör."
+					underline="eksiğini"
+					className="font-display-bold text-[32px] leading-[36px] tracking-tight text-foreground"
+				/>
 				<Text className="mt-3 text-center text-base leading-relaxed text-muted-foreground">
 					5–12. sınıf için ücretsiz dersler ve denemeler. Kayıt gerekmez.
 				</Text>
@@ -318,10 +323,11 @@ export default function HomeScreen() {
 						<ExamSteps />
 						{exams.length ? (
 							<View className="gap-3">
-								{exams.map((deneme) => (
+								{exams.map((deneme, index) => (
 									<DenemeCard
 										key={deneme.documentId}
 										deneme={deneme}
+										index={index}
 										onPress={() => router.push(`/deneme-sinavlari/${deneme.slug}`)}
 									/>
 								))}

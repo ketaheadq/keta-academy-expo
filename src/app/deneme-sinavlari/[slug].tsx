@@ -1,13 +1,45 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
 import { ChevronLeft, ChevronRight, Clock, FileQuestion, Users } from 'lucide-react-native';
-import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react';
+import {
+	type ReactElement,
+	type ReactNode,
+	type Ref,
+	type RefObject,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import Animated, {
+	Easing,
+	useAnimatedRef,
+	useAnimatedStyle,
+	useReducedMotion,
+	useScrollOffset,
+	useSharedValue,
+	withDelay,
+	withSequence,
+	withTiming,
+} from 'react-native-reanimated';
 import { DenemeResult } from '@/components/features/deneme/deneme-result';
+import {
+	ARACLAR_BOYU,
+	KalemYeri,
+	KaralamaAraclari,
+	KaralamaDugmesi,
+	KaralamaKarti,
+	type Kutu,
+	karalamayiSil,
+	type SikKutulari,
+	useKaralama,
+} from '@/components/features/deneme/karalama';
 import { MediaImage } from '@/components/features/deneme/media-image';
 import { SampleReport } from '@/components/features/deneme/sample-report';
 import { SavedReportNotice } from '@/components/features/deneme/saved-reports';
 import { Reveal } from '@/components/shared/motion';
+import { PenRing } from '@/components/shared/pen';
 import { PrintablePdfButton } from '@/components/shared/printable-pdf-button';
 import { RichText } from '@/components/shared/rich-text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
@@ -22,6 +54,7 @@ import {
 	submitDeneme,
 } from '@/lib/deneme';
 import { hesaplamaLinkFor } from '@/lib/exam-links';
+import { selectionFeedback } from '@/lib/haptics';
 import { appHref } from '@/lib/routes';
 import { saveReport } from '@/lib/saved-reports';
 import { secureStorage } from '@/lib/storage';
@@ -45,6 +78,8 @@ const storageSlug = (slug: string) => slug.replace(/[^\w.-]/g, '-');
 const examDraftKey = (slug: string) => `deneme-draft-${storageSlug(slug)}`;
 /** The finished sitting's result, so leaving the screen does not lose it. */
 const examResultKey = (slug: string) => `deneme-sonuc-${storageSlug(slug)}`;
+/** A sitting this young was started just now, not restored. */
+const JUST_STARTED_MS = 2000;
 const RESULT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 function parseExamResult(value: string | null): SonucOzeti | null {
@@ -236,6 +271,7 @@ function useExamSitting(deneme: DenemeDetail) {
 				net: response.net,
 				soruSayisi: response.soruSayisi,
 			});
+			karalamayiSil(deneme.slug);
 			setResult(response);
 			setStage('result');
 			trackDeneme('deneme_bitir', deneme.baslik, { net: response.net });
@@ -270,6 +306,7 @@ function useExamSitting(deneme: DenemeDetail) {
 		setAnswers({});
 		setCurrent(0);
 		setSubmitError(null);
+		karalamayiSil(deneme.slug);
 		setStartedAt(Date.now());
 		setStage('running');
 		trackDeneme('deneme_baslat', deneme.baslik);
@@ -472,77 +509,148 @@ function RunningStage({
 	const total = deneme.sorular.length;
 	const answered = Object.values(answers).filter(Boolean).length;
 
+	const karalama = useKaralama(deneme.slug);
+	const karalamali = karalama.acik || Boolean(karalama.cizimler[current]?.length);
+	const siklar = useRef<SikKutulari>(new Map());
+	const scrollRef = useAnimatedRef<Animated.ScrollView>();
+	const konum = useScrollOffset(scrollRef);
+	const enCok = useSharedValue(0);
+	const boylar = useRef({ icerik: 0, pencere: 0 });
+	const olc = (boy: Partial<typeof boylar.current>) => {
+		Object.assign(boylar.current, boy);
+		enCok.value = Math.max(0, boylar.current.icerik - boylar.current.pencere);
+	};
+
+	/** The option just picked: only that one is circled in motion, not an old answer revisited. */
+	const [yeniSecim, setYeniSecim] = useState<string | null>(null);
+	/** The pen button shows what it does once, on the first question of an exam just started. */
+	const [ipucu, setIpucu] = useState(
+		() => startedAt !== null && Date.now() - startedAt < JUST_STARTED_MS,
+	);
+	const ipucuBitti = useCallback(() => setIpucu(false), []);
+	// The card comes in from the side the student is moving to.
+	const [gecis, setGecis] = useState<{ soru: number; from: 'below' | 'right' | 'left' }>({
+		soru: current,
+		from: 'below',
+	});
+	if (gecis.soru !== current) {
+		setGecis({ soru: current, from: current > gecis.soru ? 'right' : 'left' });
+		setYeniSecim(null);
+		setIpucu(false);
+	}
+
+	const sec = (harf: string) => {
+		selectionFeedback();
+		setYeniSecim(harf);
+		choose(harf);
+	};
+
 	return (
-		<ScrollView
-			className="flex-1"
-			contentContainerStyle={{ paddingBottom: 16 }}
-			stickyHeaderIndices={[1]}
-			pointerEvents={submitting ? 'none' : 'auto'}
-		>
-			{heading}
-			<View className="flex-row items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
-				<View className="flex-1 flex-row items-center gap-2">
-					<Text className="text-sm font-semibold text-foreground">
-						Soru {current + 1}/{total}
-					</Text>
-					<Text testID="exam-answered" className="text-sm text-muted-foreground">
-						{answered} cevaplandı
-					</Text>
+		<View className="flex-1">
+			<Animated.ScrollView
+				ref={scrollRef}
+				style={{ flex: 1 }}
+				contentContainerStyle={{ paddingBottom: karalama.acik ? ARACLAR_BOYU : 16 }}
+				stickyHeaderIndices={[1]}
+				pointerEvents={submitting ? 'none' : 'auto'}
+				onLayout={(event) => olc({ pencere: event.nativeEvent.layout.height })}
+				onContentSizeChange={(_, icerik) => olc({ icerik })}
+			>
+				{heading}
+				<View className="flex-row items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
+					<View className="flex-1 flex-row items-center gap-2">
+						<Text className="text-sm font-semibold text-foreground">
+							Soru {current + 1}/{total}
+						</Text>
+						<Text testID="exam-answered" className="text-sm text-muted-foreground">
+							{answered} cevaplandı
+						</Text>
+					</View>
+					{/* Keyed by the start time: a new attempt mounts a fresh clock with its own state. */}
+					<ExamClock key={startedAt ?? 'idle'} startedAt={startedAt} limitSeconds={limitSeconds} />
 				</View>
-				{/* Keyed by the start time: a new attempt mounts a fresh clock with its own state. */}
-				<ExamClock key={startedAt ?? 'idle'} startedAt={startedAt} limitSeconds={limitSeconds} />
-			</View>
 
-			{question ? (
-				<View className="gap-4 p-4">
-					<Reveal key={current} delay={0} distance={10}>
-						<View className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5">
-							<Text className="text-sm font-semibold text-muted-foreground">
-								{question.no}. soru
-							</Text>
-							<View className="mt-3">
-								<RichText blocks={question.metin} />
-							</View>
-							{question.gorsel ? <MediaImage media={question.gorsel} className="mt-1" /> : null}
-
-							<View
-								accessibilityRole="radiogroup"
-								accessibilityLabel={`${current + 1}. soru seçenekleri`}
-								className="mt-3 gap-2"
+				{question ? (
+					<View className="gap-4 p-4">
+						<Reveal key={current} from={gecis.from} distance={gecis.from === 'below' ? 10 : 24}>
+							<KaralamaKarti
+								karalama={karalama}
+								soru={current}
+								siklar={siklar}
+								// Tapping the picked option empties it; circling it again must not.
+								onHalka={(harf) => {
+									if (answers[current] !== harf) sec(harf);
+								}}
+								kaydirma={{ ref: scrollRef, konum, enCok }}
+								className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5"
 							>
-								{question.secenekler.map((secenek) => (
-									<ExamOption
-										key={secenek.harf}
-										secenek={secenek}
-										selected={answers[current] === secenek.harf}
-										onPress={() => choose(secenek.harf)}
-									/>
-								))}
-							</View>
-							<Text className="mt-2 text-xs text-muted-foreground">
-								Seçili şıkka tekrar dokunursan soru boş kalır.
-							</Text>
+								<View className="flex-row items-center justify-between gap-3">
+									<Text className="text-sm font-semibold text-muted-foreground">
+										{question.no}. soru
+									</Text>
+									<KaralamaDugmesi karalama={karalama} ipucu={ipucu} onIpucuBitti={ipucuBitti} />
+								</View>
+								<View className="mt-3">
+									<RichText blocks={question.metin} />
+								</View>
+								{question.gorsel ? <MediaImage media={question.gorsel} className="mt-1" /> : null}
 
-							<ExamNav total={total} sitting={sitting} />
-						</View>
-					</Reveal>
+								<KalemYeri acik={karalamali} />
 
-					<ExamOverview deneme={deneme} answered={answered} sitting={sitting} />
-				</View>
-			) : null}
-		</ScrollView>
+								<View
+									accessibilityRole="radiogroup"
+									accessibilityLabel={`${current + 1}. soru seçenekleri`}
+									className="mt-3 gap-2"
+								>
+									{question.secenekler.map((secenek) => (
+										<ExamOption
+											key={secenek.harf}
+											secenek={secenek}
+											selected={answers[current] === secenek.harf}
+											picked={yeniSecim === secenek.harf}
+											siklar={siklar}
+											onPress={() => sec(secenek.harf)}
+										/>
+									))}
+								</View>
+								<Text className="mt-2 text-xs text-muted-foreground">
+									{karalama.acik ? 'Daire içine aldığın şık seçilir. ' : ''}
+									Seçili şıkka tekrar dokunursan soru boş kalır.
+								</Text>
+
+								<ExamNav total={total} sitting={sitting} />
+							</KaralamaKarti>
+						</Reveal>
+
+						<ExamOverview deneme={deneme} answered={answered} sitting={sitting} />
+					</View>
+				) : null}
+			</Animated.ScrollView>
+			<KaralamaAraclari karalama={karalama} soru={current} />
+		</View>
 	);
 }
 
 function ExamOption({
 	secenek,
 	selected,
+	picked,
+	siklar,
 	onPress,
 }: Readonly<{
 	secenek: DenemeDetail['sorular'][number]['secenekler'][number];
 	selected: boolean;
+	/** Picked just now, so its ring is drawn in motion. */
+	picked: boolean;
+	/** Where the letter and the answer are, for the pen that circles them. */
+	siklar: RefObject<SikKutulari>;
 	onPress: () => void;
 }>) {
+	const kaydet =
+		(parca: 'harf' | 'cevap'): Ref<Kutu> =>
+		(kutu) => {
+			siklar.current.set(secenek.harf, { ...siklar.current.get(secenek.harf), [parca]: kutu });
+		};
 	return (
 		<Pressable
 			testID={`exam-option-${secenek.harf}`}
@@ -557,6 +665,7 @@ function ExamOption({
 			)}
 		>
 			<View
+				ref={kaydet('harf')}
 				className={cn(
 					'size-7 shrink-0 items-center justify-center rounded-full',
 					selected ? 'bg-primary' : 'bg-muted',
@@ -570,8 +679,9 @@ function ExamOption({
 				>
 					{secenek.harf}
 				</Text>
+				{selected ? <PenRing play={picked} /> : null}
 			</View>
-			<View className="flex-1">
+			<View ref={kaydet('cevap')} className="flex-1">
 				<Text className="text-base leading-6 text-foreground">{secenek.metin}</Text>
 				{secenek.gorsel ? <MediaImage media={secenek.gorsel} className="mt-2" /> : null}
 			</View>
@@ -651,25 +761,26 @@ function ExamOverview({
 					const isAnswered = Boolean(answers[index]);
 					const isCurrent = index === current;
 					return (
-						<Pressable
-							key={soru.no}
-							onPress={() => go(index)}
-							accessibilityLabel={`${soru.no}. soru${isAnswered ? ', cevaplandı' : ''}`}
-							className={cn(
-								'size-9 items-center justify-center rounded-lg border-2',
-								isAnswered ? 'border-primary bg-primary' : 'border-input bg-card',
-								isCurrent && 'border-foreground',
-							)}
-						>
-							<Text
+						<Wave key={soru.no} index={index} play={answered === total}>
+							<Pressable
+								onPress={() => go(index)}
+								accessibilityLabel={`${soru.no}. soru${isAnswered ? ', cevaplandı' : ''}`}
 								className={cn(
-									'text-sm font-medium',
-									isAnswered ? 'text-primary-foreground' : 'text-muted-foreground',
+									'size-9 items-center justify-center rounded-lg border-2',
+									isAnswered ? 'border-primary bg-primary' : 'border-input bg-card',
+									isCurrent && 'border-foreground',
 								)}
 							>
-								{soru.no}
-							</Text>
-						</Pressable>
+								<Text
+									className={cn(
+										'text-sm font-medium',
+										isAnswered ? 'text-primary-foreground' : 'text-muted-foreground',
+									)}
+								>
+									{soru.no}
+								</Text>
+							</Pressable>
+						</Wave>
 					);
 				})}
 			</View>
@@ -703,6 +814,29 @@ function ExamOverview({
 			) : null}
 		</View>
 	);
+}
+
+/** The question numbers jump one after another when the last blank one is answered. */
+function Wave({
+	index,
+	play,
+	children,
+}: Readonly<{ index: number; play: boolean; children: ReactNode }>) {
+	const reduceMotion = useReducedMotion();
+	const y = useSharedValue(0);
+	useEffect(() => {
+		if (!play || reduceMotion) return;
+		const easing = Easing.inOut(Easing.ease);
+		y.value = withDelay(
+			index * 35,
+			withSequence(
+				withTiming(-7, { duration: 200, easing }),
+				withTiming(0, { duration: 300, easing }),
+			),
+		);
+	}, [index, play, reduceMotion, y]);
+	const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+	return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 /** Where to go from this exam: its yazılı page and the calculator that turns nets into points. */

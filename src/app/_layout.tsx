@@ -12,11 +12,13 @@ import { ThemeProvider } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Uniwind, useUniwind } from 'uniwind';
 import { PortalHost } from '@/components/primitives/portal';
 import { AnalyticsConsentPrompt } from '@/components/shared/analytics-consent';
 import { AnimatedSplash } from '@/components/shared/animated-splash';
 import { ScreenShell } from '@/components/shared/fx';
+import { AppOpened } from '@/components/shared/motion';
 import { trackScreen } from '@/lib/analytics';
 import { useAnalyticsConsent } from '@/lib/analytics-consent';
 import { completeGoogleSignIn } from '@/lib/auth';
@@ -161,10 +163,14 @@ export default function RootLayout() {
 					importantForAccessibility={showSplash ? 'no-hide-descendants' : 'auto'}
 					aria-hidden={showSplash}
 				>
-					<Stack screenOptions={screenOptions} screenLayout={renderScreenLayout}>
-						<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-						<Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-					</Stack>
+					<GestureHandlerRootView>
+						<AppOpened value={!showSplash}>
+							<Stack screenOptions={screenOptions} screenLayout={renderScreenLayout}>
+								<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+								<Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+							</Stack>
+						</AppOpened>
+					</GestureHandlerRootView>
 				</View>
 			) : null}
 			<PortalHost />

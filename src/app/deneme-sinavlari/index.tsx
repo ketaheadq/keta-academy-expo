@@ -111,10 +111,11 @@ export default function DenemeSinavlariScreen() {
 								{visible.length} deneme
 							</Text>
 
-							{visible.map((deneme) => (
+							{visible.map((deneme, index) => (
 								<DenemeCard
 									key={deneme.documentId}
 									deneme={deneme}
+									index={index}
 									onPress={() => router.push(`/deneme-sinavlari/${deneme.slug}`)}
 								/>
 							))}

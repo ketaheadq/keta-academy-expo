@@ -21,7 +21,7 @@ import Animated, {
 	withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AnimatedProgress, Celebration, Reveal } from '@/components/shared/motion';
+import { AnimatedProgress, Celebration, CountUp, Pop, Reveal } from '@/components/shared/motion';
 import { RichText } from '@/components/shared/rich-text';
 import { VideoSolutionLink } from '@/components/shared/video-solution-link';
 import {
@@ -443,7 +443,11 @@ function OptionRow({
 						selected ? 'border-primary' : 'border-input',
 					)}
 				>
-					{selected ? <View className="size-2.5 rounded-full bg-primary" /> : null}
+					{selected ? (
+						<Pop>
+							<View className="size-2.5 rounded-full bg-primary" />
+						</Pop>
+					) : null}
 				</View>
 				<Text
 					className={cn(
@@ -485,11 +489,13 @@ function ResultScreen({
 							result.passed ? 'bg-success/10' : 'bg-destructive/10',
 						)}
 					>
-						{result.passed ? (
-							<Trophy size={32} color={colors.success} />
-						) : (
-							<XCircle size={32} color={colors.destructive} />
-						)}
+						<Pop delay={250}>
+							{result.passed ? (
+								<Trophy size={32} color={colors.success} />
+							) : (
+								<XCircle size={32} color={colors.destructive} />
+							)}
+						</Pop>
 					</View>
 					<Text className="text-center font-display text-xl tracking-tight text-foreground">
 						{result.passed ? 'Tebrikler!' : 'Tekrar Deneyin!'}
@@ -509,9 +515,9 @@ function ResultScreen({
 					tone="primary"
 					delay={70}
 				/>
-				<StatTile value={String(result.correctAnswers)} label="Doğru" tone="success" delay={120} />
+				<StatTile value={result.correctAnswers} label="Doğru" tone="success" delay={120} />
 				<StatTile
-					value={String(result.totalQuestions - result.correctAnswers)}
+					value={result.totalQuestions - result.correctAnswers}
 					label="Yanlış"
 					tone="destructive"
 					delay={170}
@@ -579,18 +585,26 @@ function StatTile({
 	tone,
 	delay,
 }: Readonly<{
-	value: string;
+	/** A number counts up from zero. */
+	value: string | number;
 	label: string;
 	tone: keyof typeof TILE_TONES;
 	delay: number;
 }>) {
+	const valueClass = cn('font-display text-xl tracking-tight', TILE_TONES[tone].text);
 	return (
 		<View style={{ flexGrow: 1, flexBasis: '44%' }}>
 			<Reveal delay={delay} distance={10}>
-				<View className={cn('items-center rounded-xl p-4', TILE_TONES[tone].background)}>
-					<Text className={cn('font-display text-xl tracking-tight', TILE_TONES[tone].text)}>
-						{value}
-					</Text>
+				<View
+					accessible
+					accessibilityLabel={`${label}: ${value}`}
+					className={cn('items-center rounded-xl p-4', TILE_TONES[tone].background)}
+				>
+					{typeof value === 'number' ? (
+						<CountUp value={value} className={valueClass} />
+					) : (
+						<Text className={valueClass}>{value}</Text>
+					)}
 					<Text className="text-sm text-muted-foreground">{label}</Text>
 				</View>
 			</Reveal>

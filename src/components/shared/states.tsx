@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowRight } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Eyebrow } from '@/components/shared/fx';
-import { LearningLoader, Reveal } from '@/components/shared/motion';
+import { LearningLoader, Pop, Reveal } from '@/components/shared/motion';
 import { useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
@@ -59,7 +59,9 @@ export function EmptyState({
 			<View className="items-center gap-3 px-8 py-16">
 				{Icon ? (
 					<View className="size-16 items-center justify-center rounded-3xl border border-border bg-card">
-						<Icon size={28} color={colors.primary} />
+						<Pop delay={250}>
+							<Icon size={28} color={colors.primary} />
+						</Pop>
 					</View>
 				) : null}
 				<Text className="text-center font-display text-lg tracking-tight text-foreground">

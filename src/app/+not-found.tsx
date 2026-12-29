@@ -1,24 +1,22 @@
 import { Link, Stack, useRouter } from 'expo-router';
-import { FileQuestion } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
-import { useThemeColors } from '@/lib/theme';
+import { FlyingText } from '@/components/shared/flying-text';
+import { NotFoundDrawing } from '@/components/shared/not-found-drawing';
 
 export default function NotFoundScreen() {
 	const router = useRouter();
-	const colors = useThemeColors();
 
 	return (
 		<>
 			<Stack.Screen options={{ title: 'Sayfa Bulunamadı' }} />
 			<View className="flex-1 items-center justify-center gap-4 px-8">
-				<View className="size-20 items-center justify-center rounded-full bg-muted">
-					<FileQuestion size={38} color={colors.mutedForeground} />
-				</View>
-				<Text className="font-display text-xl tracking-tight text-foreground">
-					Sayfa Bulunamadı
-				</Text>
+				<NotFoundDrawing />
+				<FlyingText
+					text="Bu sayfaya ulaşamadık."
+					className="font-display-bold text-[26px] leading-[32px] tracking-tight text-foreground"
+				/>
 				<Text className="text-center text-muted-foreground">
-					Üzgünüz, aradığınız sayfayı bulamadık.
+					Kaldırılmış ya da adresi değişmiş olabilir.
 				</Text>
 
 				<View className="mt-2 flex-row gap-3">

@@ -2,6 +2,7 @@ import { Check } from 'lucide-react-native';
 import { type ReactNode, useState } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { Console, SHADOW_FLOAT } from '@/components/shared/fx';
+import { Bump } from '@/components/shared/motion';
 import { selectionFeedback } from '@/lib/haptics';
 import { sayiTemizle } from '@/lib/hesaplama/girdi';
 import { useThemeColors } from '@/lib/theme';
@@ -80,13 +81,15 @@ export function SonucPaneli({
 	return (
 		<Console contentClassName="p-5">
 			<Text className="text-sm font-semibold text-bone/70">{etiket}</Text>
-			<Text
-				testID="hesap-sonuc"
-				accessibilityLiveRegion="polite"
-				className="mt-1 font-display-bold text-5xl tracking-tight text-bone"
-			>
-				{deger}
-			</Text>
+			<Bump value={deger}>
+				<Text
+					testID="hesap-sonuc"
+					accessibilityLiveRegion="polite"
+					className="mt-1 font-display-bold text-5xl tracking-tight text-bone"
+				>
+					{deger}
+				</Text>
+			</Bump>
 			{altBilgi ? (
 				<Text className="mt-2 text-sm leading-relaxed text-bone/80">{altBilgi}</Text>
 			) : null}

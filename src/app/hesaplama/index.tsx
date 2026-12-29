@@ -4,7 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { MetinBaglantisi, useSayfaAc } from '@/components/features/hesaplama/baglanti';
 import { BolumBasligi } from '@/components/features/hesaplama/hesaplama-sayfasi';
 import { SHADOW_FLOAT } from '@/components/shared/fx';
-import { Reveal } from '@/components/shared/motion';
+import { Pop, Reveal } from '@/components/shared/motion';
 import { PageTitle } from '@/components/shared/states';
 import {
 	ARACLAR,
@@ -43,8 +43,8 @@ export default function HesaplamaScreen() {
 						<View className="mt-8">
 							<BolumBasligi metin={baslik} />
 							<View className="gap-3">
-								{ARACLAR.filter((arac) => arac.grup === grup).map((arac) => (
-									<AracKarti key={arac.slug} arac={arac} />
+								{ARACLAR.filter((arac) => arac.grup === grup).map((arac, sira) => (
+									<AracKarti key={arac.slug} arac={arac} delay={60 * (index + 1) + 110 * sira} />
 								))}
 							</View>
 						</View>
@@ -63,7 +63,7 @@ export default function HesaplamaScreen() {
 	);
 }
 
-function AracKarti({ arac }: Readonly<{ arac: Arac }>) {
+function AracKarti({ arac, delay }: Readonly<{ arac: Arac; delay: number }>) {
 	const colors = useThemeColors();
 	const sayfaAc = useSayfaAc();
 	return (
@@ -79,7 +79,9 @@ function AracKarti({ arac }: Readonly<{ arac: Arac }>) {
 				<Text className="flex-1 font-display text-[17px] leading-snug tracking-tight text-foreground">
 					{arac.baslik}
 				</Text>
-				<ArrowUpRight size={18} color={colors.mutedForeground} />
+				<Pop delay={delay} turn={-90}>
+					<ArrowUpRight size={18} color={colors.mutedForeground} />
+				</Pop>
 			</View>
 			<Text className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{arac.ozet}</Text>
 		</Pressable>

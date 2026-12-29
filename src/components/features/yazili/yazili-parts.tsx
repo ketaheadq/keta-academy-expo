@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { MediaImage } from '@/components/features/deneme/media-image';
 import { SHADOW_FLOAT } from '@/components/shared/fx';
+import { PenFrame } from '@/components/shared/pen';
 import { RichText } from '@/components/shared/rich-text';
 import type { Soru } from '@/lib/deneme';
 import { appHref } from '@/lib/routes';
@@ -64,34 +65,36 @@ export function YaziliCard({ group, title }: Readonly<{ group: YaziliGroup; titl
 	const soru = group.denemeler.reduce((total, deneme) => total + deneme.soruSayisi, 0);
 	const count = group.denemeler.length > 1 ? `${group.denemeler.length} deneme · ` : '';
 	return (
-		<Pressable
-			testID={`yazili-${group.donem}-${group.yazili}`}
-			onPress={() => router.push(appHref(yaziliPath(group)))}
-			accessibilityRole="link"
-			className="rounded-[22px] border border-border bg-card p-5 active:bg-muted"
-			style={SHADOW_FLOAT}
-		>
-			<View className="flex-row items-start justify-between gap-3">
-				<View className="rounded-full bg-secondary px-3 py-1">
-					<Text className="text-xs font-semibold text-secondary-foreground">
-						{yaziliDonemi(group)}
-					</Text>
+		<PenFrame>
+			<Pressable
+				testID={`yazili-${group.donem}-${group.yazili}`}
+				onPress={() => router.push(appHref(yaziliPath(group)))}
+				accessibilityRole="link"
+				className="rounded-[22px] border border-border bg-card p-5 active:bg-muted"
+				style={SHADOW_FLOAT}
+			>
+				<View className="flex-row items-start justify-between gap-3">
+					<View className="rounded-full bg-secondary px-3 py-1">
+						<Text className="text-xs font-semibold text-secondary-foreground">
+							{yaziliDonemi(group)}
+						</Text>
+					</View>
+					<ArrowUpRight size={16} color={colors.mutedForeground} />
 				</View>
-				<ArrowUpRight size={16} color={colors.mutedForeground} />
-			</View>
-			<Text className="mt-3 font-display text-[17px] leading-snug tracking-tight text-foreground">
-				{title ?? `${yaziliLabel(group)} Soruları`}
-			</Text>
-			{group.konular.length ? (
-				<Text className="mt-2 text-sm leading-relaxed text-muted-foreground" numberOfLines={3}>
-					{group.konular.map((konu) => konu.ad).join(' · ')}
+				<Text className="mt-3 font-display text-[17px] leading-snug tracking-tight text-foreground">
+					{title ?? `${yaziliLabel(group)} Soruları`}
 				</Text>
-			) : null}
-			<Text className="mt-4 text-xs font-medium text-muted-foreground">
-				{count}
-				{soru} soru · online çöz, netin hemen
-			</Text>
-		</Pressable>
+				{group.konular.length ? (
+					<Text className="mt-2 text-sm leading-relaxed text-muted-foreground" numberOfLines={3}>
+						{group.konular.map((konu) => konu.ad).join(' · ')}
+					</Text>
+				) : null}
+				<Text className="mt-4 text-xs font-medium text-muted-foreground">
+					{count}
+					{soru} soru · online çöz, netin hemen
+				</Text>
+			</Pressable>
+		</PenFrame>
 	);
 }
 

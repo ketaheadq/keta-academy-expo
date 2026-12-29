@@ -13,7 +13,7 @@ All user-facing copy is Turkish.
   grids, aurora effects or monospace labels — these belonged to an older palette.
 - **Blue acts, amber highlights.** Primary blue is for actions, links and the active state.
   Amber is for highlights only (a "Popüler" badge, a status dot, an emphasised number) and is
-  never a button color.
+  not a button color. The one exception is a drawing tool that is switched on in the exam.
 - **Ink for emphasis.** The few blocks that must stand out (the profile header) use the always-dark
   ink panel, `Console`, in both themes.
 - **Subjects carry color.** Course covers, chips and section markers are colored by subject,
@@ -162,6 +162,11 @@ Reuse these before writing new UI.
 | `SearchField` | `shared/search-field.tsx` | The one search box: icon, field, clear button; `lg` on the home hero |
 | `Reveal` | `shared/motion.tsx` | Fade-and-rise entrance |
 | `AnimatedProgress` | `shared/motion.tsx` | Progress bar, `primary` or `success` tone |
+| `Pop`, `Bump`, `CountUp` | `shared/motion.tsx` | A small part that jumps into place, a figure that bounces when it changes, a number that counts up |
+| `useEntrance` | `shared/motion.tsx` | The 0 → 1 behind every one-time entrance; handles reduced motion and waits for the splash |
+| `PenPath`, `PenRing`, `PenFrame` | `shared/pen.tsx` | A line that draws itself, the ring around a picked option, the line around exam cards |
+| `FlyingText`, `Doodles` | `shared/flying-text.tsx`, `shared/doodles.tsx` | The home headline's words and the school doodles around it |
+| `NotFoundDrawing` | `shared/not-found-drawing.tsx` | The drawn 404 with a face; a tap makes it jump and smile |
 | `LearningLoader`, `Celebration` | `shared/motion.tsx` | Branded loader, success moment |
 | `CourseCard` | `shared/course-card.tsx` | Course cover (photo or subject color + grade number) |
 | `BrandMark` | `shared/brand-mark.tsx` | The blue "K" app icon |
@@ -207,7 +212,26 @@ Motion is short and eased: Reanimated `withTiming` with `Easing.out(Easing.cubic
 about 300–450 ms (entrances 440 ms, tab pill 320 ms). Loops (signal dot) run 2.4 s.
 
 Every animation checks `useReducedMotion()` and, when it is on, jumps straight to the end
-state. Animate `opacity` and `transform` only.
+state. Animate `opacity` and `transform` only; the exceptions are pen lines (`strokeDashoffset`)
+and the work space that opens under a question (`height`).
+
+Pen-on-paper touches come from the website: lines draw themselves once, in amber or in the
+colour of what they mark, and then stay. `PenPath` needs the line's length, because
+`react-native-svg` has no `pathLength`. Nothing loops for good on a tab screen: tabs stay
+mounted, so the home doodles stop drifting after about 15 seconds.
+
+## Drawing on a question
+
+`features/deneme/karalama.tsx`, the app's version of the website's pen:
+
+- One finger or a stylus draws, two fingers scroll, and a tap still picks the option under it.
+  Once a stylus has been used, a finger only scrolls.
+- A line around one option's letter or answer picks it and fades into the option's ring.
+- The line being drawn runs on the UI thread (Gesture Handler + Reanimated); it becomes state
+  when the finger lifts.
+- Drawings are kept in memory per question, until the exam is handed in or the app is closed.
+  Nothing is stored on the device or sent.
+- Ink is `violet` on the light card and `#f0592b` on the dark one, as on the website.
 
 ## Theming
 

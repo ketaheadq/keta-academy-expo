@@ -1,8 +1,9 @@
 import { BookOpen } from 'lucide-react-native';
-import { type ReactNode, useEffect } from 'react';
+import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 import { type StyleProp, Text, View, type ViewStyle } from 'react-native';
 import Animated, {
 	Easing,
+	type EasingFunction,
 	useAnimatedStyle,
 	useReducedMotion,
 	useSharedValue,
@@ -11,16 +12,52 @@ import Animated, {
 	withTiming,
 } from 'react-native-reanimated';
 import { useThemeColors } from '@/lib/theme';
+import { formatNumberTR } from '@/lib/utils';
+
+const SETTLE = Easing.out(Easing.cubic);
+/** Goes a little past the end and comes back. */
+const OVERSHOOT = Easing.bezierFn(0.34, 1.56, 0.64, 1);
+
+/** False while the splash still covers the app, so entrances that matter wait until it is gone. */
+export const AppOpened = createContext(true);
+
+/** 0 → 1 once, when the component appears. Already 1 with reduced motion or without `play`. */
+export function useEntrance({
+	delay = 0,
+	duration,
+	easing = SETTLE,
+	play = true,
+}: Readonly<{
+	delay?: number;
+	duration: number;
+	/** Pass a constant from outside the component: a new function starts the entrance again. */
+	easing?: EasingFunction;
+	play?: boolean;
+}>) {
+	const still = useReducedMotion() || !play;
+	const opened = useContext(AppOpened);
+	const progress = useSharedValue(still ? 1 : 0);
+
+	useEffect(() => {
+		if (still) progress.value = 1;
+		else if (opened) progress.value = withDelay(delay, withTiming(1, { duration, easing }));
+	}, [delay, duration, easing, opened, progress, still]);
+
+	return progress;
+}
 
 export function Reveal({
 	children,
 	delay = 0,
 	distance = 14,
+	from = 'below',
 	style,
 }: Readonly<{
 	children: ReactNode;
 	delay?: number;
 	distance?: number;
+	/** "right" and "left" follow the direction of moving between questions. */
+	from?: 'below' | 'right' | 'left';
 	style?: StyleProp<ViewStyle>;
 }>) {
 	const reduceMotion = useReducedMotion();
@@ -32,12 +69,87 @@ export function Reveal({
 			: withDelay(delay, withTiming(1, { duration: 440, easing: Easing.out(Easing.cubic) }));
 	}, [delay, progress, reduceMotion]);
 
-	const animatedStyle = useAnimatedStyle(() => ({
-		opacity: progress.value,
-		transform: [{ translateY: (1 - progress.value) * distance }],
-	}));
+	const animatedStyle = useAnimatedStyle(() => {
+		const offset = (1 - progress.value) * distance;
+		return {
+			opacity: progress.value,
+			transform: [
+				{ translateX: from === 'below' ? 0 : offset * (from === 'left' ? -1 : 1) },
+				{ translateY: from === 'below' ? offset : 0 },
+			],
+		};
+	});
 
 	return <Animated.View style={[style, animatedStyle]}>{children}</Animated.View>;
+}
+
+/** A small part of a screen (an icon, a badge) that jumps into place. */
+export function Pop({
+	children,
+	delay = 0,
+	turn = -14,
+}: Readonly<{
+	children: ReactNode;
+	delay?: number;
+	/** Degrees it turns while it lands. */
+	turn?: number;
+}>) {
+	const progress = useEntrance({ delay, duration: 500, easing: OVERSHOOT });
+	const style = useAnimatedStyle(() => ({
+		opacity: Math.min(1, progress.value * 3),
+		transform: [{ scale: progress.value }, { rotate: `${(1 - progress.value) * turn}deg` }],
+	}));
+	return <Animated.View style={style}>{children}</Animated.View>;
+}
+
+/** Gives a figure a short bounce every time `value` changes. */
+export function Bump({ value, children }: Readonly<{ value: string; children: ReactNode }>) {
+	const reduceMotion = useReducedMotion();
+	const scale = useSharedValue(1);
+
+	useEffect(() => {
+		if (reduceMotion || !value) return;
+		scale.value = 0.86;
+		scale.value = withTiming(1, { duration: 350, easing: OVERSHOOT });
+	}, [reduceMotion, scale, value]);
+
+	const style = useAnimatedStyle(() => ({
+		alignSelf: 'flex-start',
+		transformOrigin: 'left bottom',
+		transform: [{ scale: scale.value }],
+	}));
+	return <Animated.View style={style}>{children}</Animated.View>;
+}
+
+const COUNT_MS = 1100;
+
+/** Counts from zero to `value`. The parent carries the final number for screen readers. */
+export function CountUp({ value, className }: Readonly<{ value: number; className?: string }>) {
+	const reduceMotion = useReducedMotion();
+	const opened = useContext(AppOpened);
+	const [progress, setProgress] = useState(0);
+
+	useEffect(() => {
+		if (reduceMotion || !opened) return;
+		let start: number | null = null;
+		let frame = requestAnimationFrame(function step(now) {
+			start ??= now;
+			const next = Math.min(1, (now - start) / COUNT_MS);
+			setProgress(next);
+			if (next < 1) frame = requestAnimationFrame(step);
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [opened, reduceMotion]);
+
+	const shown = value * (1 - (1 - progress) ** 3);
+	const counting = Number.isInteger(value)
+		? String(Math.round(shown))
+		: shown.toFixed(2).replace('.', ',');
+	return (
+		<Text className={className} style={{ fontVariant: ['tabular-nums'] }}>
+			{reduceMotion || progress === 1 ? formatNumberTR(value) : counting}
+		</Text>
+	);
 }
 
 export function AnimatedProgress({

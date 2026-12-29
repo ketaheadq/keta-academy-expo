@@ -4,11 +4,11 @@ import { Cevaplarin } from '@/components/features/deneme/cevaplarin';
 import { KonuAnalizi } from '@/components/features/deneme/konu-analizi';
 import { NumaraFormu } from '@/components/features/deneme/numara-formu';
 import { RaporHazir } from '@/components/features/deneme/rapor-hazir';
+import { SonucKartlari } from '@/components/features/deneme/sonuc-kartlari';
 import { Reveal } from '@/components/shared/motion';
 import { VideoSolutionLink } from '@/components/shared/video-solution-link';
 import { trackDeneme } from '@/lib/analytics-events';
 import type { DenemeDetail, SonucOzeti } from '@/lib/deneme';
-import { cn, formatNumberTR } from '@/lib/utils';
 
 /** The finished exam: net, topics, answers with solutions and the PDF report, all without a form. */
 export function DenemeResult({
@@ -27,17 +27,7 @@ export function DenemeResult({
 			<Reveal delay={70}>
 				<View className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-black/5">
 					<Text className="font-display text-xl tracking-tight text-foreground">Sonucun</Text>
-					<View className="mt-4 flex-row gap-3">
-						<ResultStat
-							testID="exam-net"
-							label="Net"
-							value={formatNumberTR(result.net)}
-							highlight
-						/>
-						<ResultStat label="Doğru" value={result.dogru} />
-						<ResultStat label="Yanlış" value={result.yanlis} />
-						<ResultStat label="Boş" value={result.bos} />
-					</View>
+					<SonucKartlari result={result} />
 				</View>
 			</Reveal>
 
@@ -111,39 +101,6 @@ function VideoSolutions({
 					/>
 				))}
 			</View>
-		</View>
-	);
-}
-
-function ResultStat({
-	label,
-	value,
-	highlight,
-	testID,
-}: Readonly<{
-	label: string;
-	value: string | number;
-	highlight?: boolean;
-	testID?: string;
-}>) {
-	return (
-		<View
-			className={cn('flex-1 items-center rounded-xl p-3', highlight ? 'bg-primary' : 'bg-muted')}
-		>
-			<Text
-				testID={testID}
-				className={cn(
-					'font-display text-lg tracking-tight',
-					highlight ? 'text-primary-foreground' : 'text-foreground',
-				)}
-			>
-				{value}
-			</Text>
-			<Text
-				className={cn('text-xs', highlight ? 'text-primary-foreground' : 'text-muted-foreground')}
-			>
-				{label}
-			</Text>
 		</View>
 	);
 }

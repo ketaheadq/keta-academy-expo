@@ -230,6 +230,7 @@ What to build next in the app, in order. It follows the website's [feature roadm
 - [x] **Tutor ratings and reviews** are gone, as on the website (2026-12-29).
 - [x] **The tutor screens describe the listing as it is** (2026-12-29): independent teachers who set their own price; KetaLearn does not give the lessons and takes no fee. Same wording as `/ozel-ders` on the website.
 - [x] **Open the topic report right after the exam** (2026-12-29), as on the website: topics, solutions and the PDF report without a form. A parent's number is asked only for a call, with "Sonra" as the way out; sharing asks for nothing.
+- [x] **Drawing on exam questions and the pen animations** (2026-12-29), as on the website but for touch: one finger draws, two scroll, circling an option picks it. See "Drawing on a question" in `DESIGN.md`.
 - [ ] **"Bu soruda hata var" button** in the exam runner and on the result screen: question number and a short note only. Same endpoint as the website.
 - [x] **The report is shared from the system share sheet** (2026-12-29).
 
