@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { ArrowRight, FileText, GraduationCap, Share2, Users } from 'lucide-react-native';
+import { ArrowRight, FileText, GraduationCap, Share2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Share, Text, View } from 'react-native';
 import { trackDeneme } from '@/lib/analytics-events';
@@ -52,7 +52,7 @@ export function RaporHazir({
 			<View className="mt-3 flex-row items-center gap-2">
 				<ActivityIndicator size="small" color={colors.primary} />
 				<Text className="flex-1 text-sm text-foreground">
-					Raporun hazırlanıyor, genellikle bir dakikadan kısa sürer…
+					PDF raporun hazırlanıyor, genellikle bir dakikadan kısa sürer…
 				</Text>
 			</View>
 		);
@@ -76,6 +76,7 @@ export function RaporHazir({
 				</Text>
 			) : null}
 			<Pressable
+				testID="report-open"
 				onPress={() => {
 					trackDeneme('rapor_ac_tiklama', denemeBaslik);
 					openExternalUrl(url);
@@ -94,12 +95,6 @@ export function RaporHazir({
 				<Share2 size={18} color={colors.foreground} />
 				<Text className="text-sm font-bold text-foreground">Raporu paylaş</Text>
 			</Pressable>
-			<Link href={`/rapor/${encodeURIComponent(raporKey)}/veli`} asChild>
-				<Pressable className="flex-row items-center justify-center gap-2 rounded-full border border-input bg-card px-6 py-3.5 active:bg-muted">
-					<Users size={18} color={colors.foreground} />
-					<Text className="text-sm font-bold text-foreground">Velinin numarasını ekle</Text>
-				</Pressable>
-			</Link>
 			<Text className="text-sm text-muted-foreground">
 				Linki kaydetmek için kendine ya da veline gönderebilirsin.
 			</Text>

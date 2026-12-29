@@ -393,7 +393,7 @@ export default function HomeScreen() {
 								Bugün bir deneme çöz, eksiğini gör.
 							</Text>
 							<Text className="text-base leading-relaxed text-primary-foreground/90">
-								Ücretsiz, kayıt gerekmez. Bitirince netin hemen hazır.
+								Ücretsiz, kayıt gerekmez. Bitirince netin ve konu raporun hemen hazır.
 							</Text>
 						</View>
 						<Pressable

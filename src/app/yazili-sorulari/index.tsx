@@ -45,7 +45,7 @@ export default function YaziliSorulariScreen() {
 					<>
 						<PageTitle
 							title="Yazılı soruları"
-							description={`${schoolYear()} eğitim yılı için sınıfını ve dersini seç, yazılıya özel seviye tespit sınavını kayıt olmadan online çöz. Bitince netini hemen gör. Hangi konulara çalışman gerektiğini ücretsiz raporun gösterir.`}
+							description={`${schoolYear()} eğitim yılı için sınıfını ve dersini seç, yazılıya özel seviye tespit sınavını kayıt olmadan online çöz. Bitince netini ve hangi konulara çalışman gerektiğini hemen gör.`}
 						/>
 						{grades.length ? null : (
 							<Text className="px-5 text-muted-foreground">

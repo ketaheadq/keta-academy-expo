@@ -16,7 +16,7 @@ export type SavedReport = {
 	denemeBaslik: string;
 	net: number;
 	soruSayisi: number;
-	/** ISO date the report was requested. */
+	/** ISO date the exam was finished. */
 	tarih: string;
 };
 

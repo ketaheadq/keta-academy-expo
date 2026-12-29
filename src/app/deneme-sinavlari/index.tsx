@@ -67,7 +67,7 @@ export default function DenemeSinavlariScreen() {
 					<PageTitle
 						title="Sınavdan önce,"
 						highlight="kendini tanı."
-						description="Kayıt olmadan çöz, netini hemen gör. Hangi konularda eksik olduğunu gösteren ayrıntılı rapor da ücretsiz."
+						description="Kayıt olmadan çöz, netini, çözümleri ve hangi konularda eksik olduğunu hemen gör."
 					>
 						<Text className="leading-6 text-muted-foreground">
 							Okul yazılısına mı hazırlanıyorsun?{' '}

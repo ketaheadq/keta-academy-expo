@@ -1,21 +1,15 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { CheckCircle2 } from 'lucide-react-native';
-import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { RaporHazir } from '@/components/features/deneme/rapor-hazir';
-import { VeliForm } from '@/components/features/deneme/veli-form';
+import { NumaraFormu } from '@/components/features/deneme/numara-formu';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import { getRaporOzeti, raporUrl } from '@/lib/deneme';
 import { openExternalUrl } from '@/lib/routes';
-import { useThemeColors } from '@/lib/theme';
 
 export default function VeliPage() {
 	const { key } = useLocalSearchParams<{ key: string }>();
 	const router = useRouter();
-	const colors = useThemeColors();
 	const { data: rapor, loading, error, reload } = useAsync(() => getRaporOzeti(key), [key]);
-	const [sent, setSent] = useState(false);
 
 	if (loading) {
 		return (
@@ -55,34 +49,11 @@ export default function VeliPage() {
 		<>
 			<Stack.Screen options={{ title: 'Raporu velinle paylaş' }} />
 			<ScrollView className="flex-1" contentContainerStyle={{ padding: 16, gap: 20 }}>
-				<View>
-					<Text className="text-sm font-medium text-primary">{rapor.denemeBaslik}</Text>
-					<Text className="mt-1 font-display text-xl tracking-tight text-foreground">
-						Raporu velinle paylaş
-					</Text>
-					<Text className="mt-2 text-base leading-relaxed text-muted-foreground">
-						Velinin numarasını yaz; Çağlar Hoca velini arayıp raporu 15 dakikada ücretsiz birlikte
-						değerlendirsin.
-					</Text>
-				</View>
+				<Text className="font-display text-xl tracking-tight text-foreground">
+					{rapor.denemeBaslik}
+				</Text>
 
-				{sent ? (
-					<View className="rounded-2xl border border-success/30 bg-success/10 p-5">
-						<CheckCircle2 size={28} color={colors.success} />
-						<Text className="mt-2 text-foreground">
-							Teşekkürler. Çağlar Hoca velini arayıp raporu birlikte değerlendirecek. Raporu veline
-							şimdi de gönderebilirsin:
-						</Text>
-						<RaporHazir raporKey={key} denemeBaslik={rapor.denemeBaslik} />
-					</View>
-				) : (
-					<VeliForm
-						raporAnahtari={key}
-						denemeBaslik={rapor.denemeBaslik}
-						kaynak="mobil-uygulama"
-						onSuccess={() => setSent(true)}
-					/>
-				)}
+				<NumaraFormu raporKey={key} denemeBaslik={rapor.denemeBaslik} />
 
 				{rapor.hazir ? (
 					<Pressable

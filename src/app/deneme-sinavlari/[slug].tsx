@@ -23,6 +23,7 @@ import {
 } from '@/lib/deneme';
 import { hesaplamaLinkFor } from '@/lib/exam-links';
 import { appHref } from '@/lib/routes';
+import { saveReport } from '@/lib/saved-reports';
 import { secureStorage } from '@/lib/storage';
 import { useThemeColors } from '@/lib/theme';
 import { cn, formatClock, formatNumberTR, generateUuid } from '@/lib/utils';
@@ -42,7 +43,7 @@ type ExamDraft = {
 // percent-encoding that slugs used to need would throw on every read and write.
 const storageSlug = (slug: string) => slug.replace(/[^\w.-]/g, '-');
 const examDraftKey = (slug: string) => `deneme-draft-${storageSlug(slug)}`;
-/** The finished sitting's result, so leaving the screen does not lose it or the report request. */
+/** The finished sitting's result, so leaving the screen does not lose it. */
 const examResultKey = (slug: string) => `deneme-sonuc-${storageSlug(slug)}`;
 const RESULT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -227,6 +228,14 @@ function useExamSitting(deneme: DenemeDetail) {
 			} catch (error) {
 				console.error('Failed to store the exam result:', error);
 			}
+			// Keep the report's link on this device so the home screen can show it again later.
+			void saveReport({
+				raporKey: response.sonucAnahtari,
+				denemeSlug: deneme.slug,
+				denemeBaslik: deneme.baslik,
+				net: response.net,
+				soruSayisi: response.soruSayisi,
+			});
 			setResult(response);
 			setStage('result');
 			trackDeneme('deneme_bitir', deneme.baslik, { net: response.net });
@@ -373,6 +382,7 @@ function IntroStage({
 	startable: boolean;
 	onStart: () => void;
 }>) {
+	const router = useRouter();
 	const startLabel = useJWT() ? 'Hemen başla' : 'Kayıt gerekmez, hemen başla';
 	return (
 		<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
@@ -427,9 +437,22 @@ function IntroStage({
 						) : null}
 						<Text className="mt-3 text-sm text-muted-foreground">
 							{startable
-								? 'Süre başla dediğinde başlar. Bitirince netin hemen görünür.'
+								? 'Süre başla dediğinde başlar. Bitirince netin, çözümler ve konu raporun hemen açılır.'
 								: 'Bu denemenin soruları henüz eklenmedi. Kısa süre sonra yeniden bak.'}
 						</Text>
+						{startable ? (
+							<Text className="mt-3 text-xs leading-4 text-muted-foreground">
+								Rapordaki yorumları yapay zekâ yazar: ona cevapların ve sonuçların gider, adın ya da
+								numaran gitmez.{' '}
+								<Text
+									accessibilityRole="link"
+									className="underline"
+									onPress={() => router.push('/gizlilik-politikasi')}
+								>
+									Gizlilik politikası
+								</Text>
+							</Text>
+						) : null}
 					</View>
 				</Reveal>
 				<SampleReport />

@@ -24,17 +24,13 @@ function ResultRow({ result }: Readonly<{ result: MyDenemeResult }>) {
 					{formatDateTR(result.tarih, true)}
 				</Text>
 			</Pressable>
-			{rapor?.hazir ? (
+			{rapor ? (
 				<OpenReportButton
 					raporKey={rapor.raporAnahtari}
 					denemeBaslik={result.denemeBaslik}
 					yer="derslerim"
 				/>
-			) : (
-				<Text className="text-sm text-muted-foreground">
-					{rapor ? 'Rapor hazırlanıyor' : 'Rapor istenmedi'}
-				</Text>
-			)}
+			) : null}
 		</View>
 	);
 }

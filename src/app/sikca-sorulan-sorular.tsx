@@ -14,7 +14,7 @@ const FAQ_ITEMS = [
 	{
 		question: 'Deneme sınavları nasıl çalışır?',
 		answer:
-			'Denemeyi kayıt olmadan başlatırsınız, süre siz başlayınca işler. Bitirince doğru, yanlış ve boş sayınızı hemen görürsünüz. İsterseniz hangi konularda eksik olduğunuzu gösteren PDF raporunu da ücretsiz alabilirsiniz.',
+			'Denemeyi kayıt olmadan başlatırsınız, süre siz başlayınca işler. Bitirince netinizi, soruların cevaplarını ve konu konu başarınızı hemen görürsünüz. Hangi konularda eksik olduğunuzu gösteren PDF raporu da form doldurmadan, ücretsiz açılır.',
 	},
 	{
 		question: 'Ders videolarına nasıl ulaşabilirim?',

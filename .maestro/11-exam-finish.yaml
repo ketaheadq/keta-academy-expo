@@ -1,8 +1,8 @@
 # Hands in an exam and sees the net, then starts over. It saves an anonymous result on the
 # server in EXPO_PUBLIC_API_URL, so it is left out of the normal run (see config.yaml). Use it
-# with a build that points at a test server, and never send the phone form from a flow.
+# with a build that points at a test server, and never send the number form from a flow.
 appId: cloud.ketalearn.app
-name: Exam finish and net
+name: Exam finish, answers and report
 tags:
   - writes-result
 ---
@@ -26,6 +26,26 @@ tags:
     visible:
       id: "exam-net"
     timeout: 30000
+# The answers and the report are there without a form; the number form can be put off.
+- scrollUntilVisible:
+    element:
+      id: "answer-1"
+    direction: DOWN
+- tapOn:
+    id: "answer-1"
+- scrollUntilVisible:
+    element:
+      id: "report-open"
+    direction: DOWN
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "parent-later"
+    direction: DOWN
+- tapOn:
+    id: "parent-later"
+- assertNotVisible:
+    id: "parent-phone"
 - scrollUntilVisible:
     element:
       id: "exam-restart"

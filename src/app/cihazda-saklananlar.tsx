@@ -56,7 +56,7 @@ const CIHAZDA: Kayit[] = [
 	},
 	{
 		ad: 'keta-deneme-raporlari',
-		amac: 'İstediğin deneme raporlarının bağlantılarını ana sayfada gösterir.',
+		amac: 'Çözdüğün denemelerin raporlarının bağlantılarını ana sayfada gösterir.',
 		sure: '12 ay ya da sen kaldırana kadar',
 		saglayici: 'KetaLearn',
 	},

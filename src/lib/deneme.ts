@@ -44,11 +44,17 @@ export type SonucOzeti = {
 	net: number;
 	soruSayisi: number;
 	konular: string[];
+	/** Per question: the student's answer (null when blank) and the right one. */
+	cevaplar?: { no: number; verilen: string | null; dogru: string }[];
+	/** Success per topic. */
+	konuSonuclari?: { slug: string; ad: string; toplam: number; dogru: number; oran: number }[];
+	/** The written solutions, for the questions that have one. */
+	cozumler?: { no: number; cozum: ApiBlock[] }[];
 	/** YouTube solutions: one video for the whole exam and/or one per question. */
 	videoCozumler?: { deneme: string | null; sorular: { no: number; url: string }[] };
 };
 
-/** One exam a member solved while signed in, with its report when one was asked for. */
+/** One exam a member solved while signed in, with its report. */
 export type MyDenemeResult = {
 	denemeBaslik: string;
 	denemeSlug: string | null;
@@ -193,37 +199,26 @@ export async function getMyDenemeResults(jwt: string): Promise<MyDenemeResult[]>
 }
 
 /**
- * The two call/message consents on the report forms, kept apart as on the web (marketing consent
- * is separate, optional and never pre-ticked). The version is stored with each request; keep the
- * texts and the version equal to frontend/src/lib/deneme.ts.
+ * What a parent's number is asked for, and the marketing consent, kept apart as on the web
+ * (marketing consent is separate, optional and never pre-ticked). The version is stored with each
+ * request; keep the texts and the version equal to frontend/src/lib/deneme.ts.
  */
-export const ILETISIM_ONAY_SURUMU = '2026-12-15';
-export const ARAMA_IZNI_METNI =
-	'Raporun benimle birlikte değerlendirilmesi için bu numaradan aranmak istiyorum.';
+export const ILETISIM_ONAY_SURUMU = '2026-12-29';
+export const GORUSME_METNI =
+	'Velinin numarasını yazarsan Çağlar Hoca velini arar ve raporu 15 dakikada ücretsiz birlikte değerlendirirler. Numarayı yalnızca bu görüşme için istiyoruz.';
 export const PAZARLAMA_IZNI_METNI =
-	'İsteğe bağlı: Özel ders önerileri ve kampanyalar için bu numaradan aranmak, SMS ve WhatsApp mesajı almak istiyorum.';
+	'İsteğe bağlı: Özel ders önerileri ve kampanyalar için de bu numaradan aranmak, SMS ve WhatsApp mesajı almak istiyorum.';
 
-export type RaporTalebiInput = {
-	adSoyad: string;
-	telefon: string;
-	yakinlik: Yakinlik;
-	raporIzni: boolean;
-	aramaIzni: boolean;
-	pazarlamaIzni: boolean;
-	onaySurumu: string;
-	kaynak: string;
-};
-
-export function requestReport(sonucAnahtari: string, input: RaporTalebiInput, jwt?: string | null) {
-	return post<{ telefon: string; raporAnahtari: string }>(
-		'denemeler/rapor-talebi',
-		{ sonucAnahtari, ...input },
-		jwt,
-	);
-}
-
-export function addParentNumber(raporAnahtari: string, input: Omit<RaporTalebiInput, 'yakinlik'>) {
-	return post<{ telefon: string }>(`raporlar/${encodeURIComponent(raporAnahtari)}/veli`, input);
+/** Leaves a parent's number for a call about the report: asking for the call is the consent. */
+export function addParentNumber(
+	raporAnahtari: string,
+	input: { telefon: string; raporIzni: boolean; pazarlamaIzni: boolean; kaynak: string },
+) {
+	return post<{ telefon: string }>(`raporlar/${encodeURIComponent(raporAnahtari)}/veli`, {
+		...input,
+		aramaIzni: true,
+		onaySurumu: ILETISIM_ONAY_SURUMU,
+	});
 }
 
 export async function getRaporOzeti(key: string): Promise<RaporOzeti | null> {
@@ -239,11 +234,3 @@ export async function getRaporOzeti(key: string): Promise<RaporOzeti | null> {
 export function raporUrl(key: string) {
 	return `${API_URL}/rapor/${encodeURIComponent(key)}`;
 }
-
-/** Every "why we ask for your number" bullet in the report request form. */
-export const ANALIZ_MADDELERI = [
-	'Yanlış ve boş bıraktığın her soru: doğru cevap, çözüm ve ipucu',
-	'Konu konu başarı oranın',
-	'Eksik konuların için izlemen gereken dersler',
-	'Yapay zekâ ile hazırlanan konu yorumları ve bir haftalık çalışma planı',
-];

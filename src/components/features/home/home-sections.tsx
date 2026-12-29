@@ -36,7 +36,7 @@ const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
 	{
 		icon: Target,
 		title: 'Netini hemen gör',
-		text: 'Bitirdiğin an doğru, yanlış, boş sayın ve netin hazır.',
+		text: 'Bitirdiğin an netin, cevaplar ve konu konu başarın ekranda.',
 	},
 	{
 		icon: BookOpenCheck,

@@ -226,10 +226,10 @@ What to build next in the app, in order. It follows the website's [feature roadm
 
 - [x] **One name: KetaLearn** (2026-12-29), in `app.json`, the splash, the profile footer, `modal.tsx` and this file. The `ketaakademi://` scheme stays: sign-in depends on it.
 - [x] **The text in `modal.tsx`** says what the app is (2026-12-29).
-- [x] **Say only what the exam shows.** The result screen says the topic-by-topic report asks for a name and phone number (2026-12-29); the list in `lib/deneme.ts` describes that report. Until the report opens without a form, promise only "netin hemen".
+- [x] **Say only what the exam shows.** The result screen says the topic-by-topic report asks for a name and phone number (2026-12-29); since the same day the report opens without them, see below.
 - [x] **Tutor ratings and reviews** are gone, as on the website (2026-12-29).
 - [x] **The tutor screens describe the listing as it is** (2026-12-29): independent teachers who set their own price; KetaLearn does not give the lessons and takes no fee. Same wording as `/ozel-ders` on the website.
-- [ ] **Open the topic report right after the exam,** in the same release as the website. A number is asked only when someone wants the report kept or wants a call; sharing asks for nothing.
+- [x] **Open the topic report right after the exam** (2026-12-29), as on the website: topics, solutions and the PDF report without a form. A parent's number is asked only for a call, with "Sonra" as the way out; sharing asks for nothing.
 - [ ] **"Bu soruda hata var" button** in the exam runner and on the result screen: question number and a short note only. Same endpoint as the website.
 - [x] **The report is shared from the system share sheet** (2026-12-29).
 
@@ -242,7 +242,7 @@ What to build next in the app, in order. It follows the website's [feature roadm
 - [ ] **Solve your wrong answers again,** kept on the device, with no account.
 - [ ] **Links to `ketalearn.cloud` open the app** when it is installed (Android App Links, iOS Universal Links) for the exam and report addresses, so a report sent on WhatsApp opens in the app.
 - [ ] **Resume an exam after the app is closed,** and submit when the connection returns. The website resumes after a refresh; the app keeps the answers and the clock too (2026-12-29, `07-exam-resume.yaml`); submitting when the connection returns is still open.
-- [x] **Maestro flows for the exam** (2026-12-29): start → answer → restart → resume, and finish → net in a flow of its own. The report form is never sent from a flow.
+- [x] **Maestro flows for the exam** (2026-12-29): start → answer → restart → resume, and finish → net in a flow of its own. The number form is never sent from a flow.
 
 ### 🔵 Later
 

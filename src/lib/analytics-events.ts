@@ -9,8 +9,7 @@ type DenemeEvent =
 	| 'deneme_sayfasi_goruntuleme'
 	| 'deneme_baslat'
 	| 'deneme_bitir'
-	| 'analiz_sorusu'
-	| 'ornek_rapor_tiklama'
+	/** A parent's number was left for a call about the report. */
 	| 'rapor_talebi'
 	| 'rapor_ac_tiklama'
 	| 'rapor_paylas'

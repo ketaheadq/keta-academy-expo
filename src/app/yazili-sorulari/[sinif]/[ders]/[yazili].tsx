@@ -85,7 +85,7 @@ function buildFaq(group: YaziliGroup) {
 		},
 		{
 			question: 'Sınav bitince ne görürüm?',
-			answer: `Doğru, yanlış, boş sayını ve netini hemen görürsün. Konu konu başarını ve hangi konulara çalışman gerektiğini gösteren ayrıntılı rapor da ücretsiz; raporu açmak için ad ve telefon numarası istenir. Sınav ${first.soruSayisi} soru ve ${first.sureDakika} dakikadır.`,
+			answer: `Doğru, yanlış, boş sayını, netini, soruların cevaplarını ve konu konu başarını hemen görürsün. Çözümleri ve çalışman gereken konuları içeren PDF raporun form doldurmadan, ücretsiz açılır; istersen velinle paylaşırsın. Sınav ${first.soruSayisi} soru ve ${first.sureDakika} dakikadır.`,
 		},
 	];
 }
@@ -98,7 +98,7 @@ const steps = (minutes: number) => [
 	},
 	{
 		title: 'Eksiklerini kapat',
-		text: 'İstersen eksik konularını ve çalışma önerilerini anlatan ücretsiz raporu al.',
+		text: 'Konu konu başarın ve çalışman gereken konular ücretsiz raporunda. Form doldurman gerekmez.',
 	},
 ];
 
@@ -144,7 +144,7 @@ function YaziliPage({
 		<>
 			<PageTitle
 				title={`${label} soruları`}
-				description={`${schoolYear()} eğitim yılı ${label.toLocaleLowerCase('tr')} sınavına hazırlan. ${first.soruSayisi} soruluk seviye tespit sınavını kayıt olmadan online çöz; bitince netini hemen gör. Hangi konularda eksik olduğunu ücretsiz raporun gösterir.`}
+				description={`${schoolYear()} eğitim yılı ${label.toLocaleLowerCase('tr')} sınavına hazırlan. ${first.soruSayisi} soruluk seviye tespit sınavını kayıt olmadan online çöz; bitince netini ve hangi konularda eksik olduğunu hemen gör.`}
 			>
 				<Pressable
 					testID="yazili-start"

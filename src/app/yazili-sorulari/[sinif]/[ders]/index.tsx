@@ -42,7 +42,7 @@ export default function DersYaziliScreen() {
 					<>
 						<PageTitle
 							title={`${label} yazılı soruları`}
-							description={`${schoolYear()} eğitim yılı ${label} yazılılarına dönem dönem hazırlan. Her yazılı için ayrı bir seviye tespit sınavı var: kayıt olmadan çöz, bitince netini hemen gör. Hangi konulara çalışman gerektiğini ücretsiz raporun gösterir.`}
+							description={`${schoolYear()} eğitim yılı ${label} yazılılarına dönem dönem hazırlan. Her yazılı için ayrı bir seviye tespit sınavı var: kayıt olmadan çöz, bitince netini ve hangi konulara çalışman gerektiğini gör.`}
 						/>
 						<View className="gap-4 px-5 pb-10">
 							{groups.map((group) => (
