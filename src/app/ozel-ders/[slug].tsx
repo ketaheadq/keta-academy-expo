@@ -10,7 +10,7 @@ import { useAsync } from '@/hooks/use-async';
 import { getContactPage, getTutoringProfile, mediaUrl } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 
-function StatTile({ value, label }: { value: string; label: string }) {
+function StatTile({ value, label }: Readonly<{ value: string; label: string }>) {
 	return (
 		<View className="flex-1 items-center rounded-full bg-primary/10 px-1 py-3">
 			<Text className="text-lg font-bold text-primary">{value}</Text>

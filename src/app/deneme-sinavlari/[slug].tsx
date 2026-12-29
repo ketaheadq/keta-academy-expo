@@ -138,7 +138,8 @@ export default function DenemeScreen() {
 	return <DenemeRunner deneme={data} />;
 }
 
-function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
+/** One member's or guest's sitting of an exam: restored, answered, timed and handed in. */
+function useExamSitting(deneme: DenemeDetail) {
 	const jwt = useJWT();
 	const [oturumId, setOturumId] = useState(generateUuid);
 	const [stage, setStage] = useState<Stage>('intro');
@@ -275,7 +276,37 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 		);
 	};
 
-	if (!draftReady) {
+	return {
+		ready: draftReady,
+		stage,
+		result,
+		startable,
+		startedAt,
+		limitSeconds,
+		current,
+		answers,
+		submitting,
+		submitError,
+		start,
+		restart,
+		choose: (letter: string) => {
+			if (submitting) return;
+			setAnswers((prev) => ({ ...prev, [current]: prev[current] === letter ? null : letter }));
+		},
+		go: (index: number) => {
+			if (!submitting) setCurrent(Math.min(total - 1, Math.max(0, index)));
+		},
+		finish: () => void finish(),
+	};
+}
+
+type ExamSitting = Readonly<ReturnType<typeof useExamSitting>>;
+
+function DenemeRunner({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
+	const sitting = useExamSitting(deneme);
+	const { stage, result } = sitting;
+
+	if (!sitting.ready) {
 		return (
 			<>
 				<Stack.Screen options={{ title: deneme.baslik }} />
@@ -287,8 +318,6 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 	const eyebrow = [SINAV_TURU_LABEL[deneme.sinavTuru], deneme.sinif?.title, deneme.ders?.title]
 		.filter(Boolean)
 		.join(' · ');
-
-	const startLabel = jwt ? 'Hemen başla' : 'Kayıt gerekmez, hemen başla';
 
 	const heading = (
 		<Reveal delay={20} distance={10}>
@@ -310,96 +339,21 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 		<>
 			<Stack.Screen options={{ title: deneme.baslik }} />
 			{stage === 'intro' ? (
-				<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
-					{heading}
-					<View className="gap-4 p-4">
-						<SavedReportNotice denemeSlug={deneme.slug} />
-						<Reveal delay={70}>
-							<View className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-black/5">
-								<View className="flex-row gap-3">
-									<Stat icon={FileQuestion} value={`${deneme.soruSayisi}`} label="soru" />
-									<Stat icon={Clock} value={`${deneme.sureDakika} dk`} label="süre" />
-									{deneme.cozenSayisi !== null ? (
-										<Stat
-											icon={Users}
-											value={formatNumberTR(deneme.cozenSayisi)}
-											label="öğrenci çözdü"
-										/>
-									) : null}
-								</View>
-								{deneme.konular.length > 0 ? (
-									<View className="mt-5">
-										<Text className="mb-2 font-semibold text-foreground">Kapsadığı konular</Text>
-										<View className="flex-row flex-wrap gap-2">
-											{deneme.konular.map((konu) => (
-												<View key={konu.slug} className="rounded-full bg-primary/10 px-3 py-1">
-													<Text className="text-sm text-primary">{konu.ad}</Text>
-												</View>
-											))}
-										</View>
-									</View>
-								) : null}
-								<Pressable
-									testID="exam-start"
-									onPress={start}
-									disabled={!startable}
-									accessibilityRole="button"
-									accessibilityState={{ disabled: !startable }}
-									className="mt-6 mb-3 items-center rounded-full bg-primary px-6 py-3.5 active:bg-primary/90 disabled:opacity-50"
-								>
-									<Text className="text-sm font-bold text-primary-foreground">
-										{startable ? startLabel : 'Sorular hazırlanıyor'}
-									</Text>
-								</Pressable>
-								{startable ? (
-									<PrintablePdfButton
-										path={`denemeler/${encodeURIComponent(deneme.slug)}/pdf`}
-										fileName={`ketalearn-${deneme.slug}.pdf`}
-										label="PDF olarak indir"
-										signedOutLabel="Giriş yap, PDF indir"
-										onDownloaded={() => trackDeneme('pdf_indir', deneme.baslik)}
-									/>
-								) : null}
-								<Text className="mt-3 text-sm text-muted-foreground">
-									{startable
-										? 'Süre başla dediğinde başlar. Bitirince netin hemen görünür.'
-										: 'Bu denemenin soruları henüz eklenmedi. Kısa süre sonra yeniden bak.'}
-								</Text>
-							</View>
-						</Reveal>
-						<SampleReport />
-						<RelatedLinks deneme={deneme} />
-					</View>
-				</ScrollView>
-			) : stage === 'running' ? (
-				<RunningStage
+				<IntroStage
 					deneme={deneme}
 					heading={heading}
-					current={current}
-					answers={answers}
-					answered={Object.values(answers).filter(Boolean).length}
-					total={total}
-					startedAt={startedAt}
-					limitSeconds={limitSeconds}
-					submitting={submitting}
-					submitError={submitError}
-					onChoose={(letter) => {
-						if (submitting) return;
-						setAnswers((prev) => ({
-							...prev,
-							[current]: prev[current] === letter ? null : letter,
-						}));
-					}}
-					onGo={(index) => {
-						if (!submitting) setCurrent(Math.min(total - 1, Math.max(0, index)));
-					}}
-					onFinish={() => void finish()}
+					startable={sitting.startable}
+					onStart={sitting.start}
 				/>
-			) : result ? (
+			) : null}
+			{stage === 'running' ? (
+				<RunningStage deneme={deneme} heading={heading} sitting={sitting} />
+			) : null}
+			{stage === 'result' && result ? (
 				<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
 					{heading}
 					<View className="gap-4 p-4">
-						<DenemeResult deneme={deneme} result={result} onRestart={restart} />
+						<DenemeResult deneme={deneme} result={result} onRestart={sitting.restart} />
 						<RelatedLinks deneme={deneme} />
 					</View>
 				</ScrollView>
@@ -408,37 +362,92 @@ function DenemeRunner({ deneme }: { deneme: DenemeDetail }) {
 	);
 }
 
+function IntroStage({
+	deneme,
+	heading,
+	startable,
+	onStart,
+}: Readonly<{
+	deneme: DenemeDetail;
+	heading: ReactElement;
+	startable: boolean;
+	onStart: () => void;
+}>) {
+	const startLabel = useJWT() ? 'Hemen başla' : 'Kayıt gerekmez, hemen başla';
+	return (
+		<ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
+			{heading}
+			<View className="gap-4 p-4">
+				<SavedReportNotice denemeSlug={deneme.slug} />
+				<Reveal delay={70}>
+					<View className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-black/5">
+						<View className="flex-row gap-3">
+							<Stat icon={FileQuestion} value={`${deneme.soruSayisi}`} label="soru" />
+							<Stat icon={Clock} value={`${deneme.sureDakika} dk`} label="süre" />
+							{deneme.cozenSayisi !== null ? (
+								<Stat
+									icon={Users}
+									value={formatNumberTR(deneme.cozenSayisi)}
+									label="öğrenci çözdü"
+								/>
+							) : null}
+						</View>
+						{deneme.konular.length > 0 ? (
+							<View className="mt-5">
+								<Text className="mb-2 font-semibold text-foreground">Kapsadığı konular</Text>
+								<View className="flex-row flex-wrap gap-2">
+									{deneme.konular.map((konu) => (
+										<View key={konu.slug} className="rounded-full bg-primary/10 px-3 py-1">
+											<Text className="text-sm text-primary">{konu.ad}</Text>
+										</View>
+									))}
+								</View>
+							</View>
+						) : null}
+						<Pressable
+							testID="exam-start"
+							onPress={onStart}
+							disabled={!startable}
+							accessibilityRole="button"
+							accessibilityState={{ disabled: !startable }}
+							className="mt-6 mb-3 items-center rounded-full bg-primary px-6 py-3.5 active:bg-primary/90 disabled:opacity-50"
+						>
+							<Text className="text-sm font-bold text-primary-foreground">
+								{startable ? startLabel : 'Sorular hazırlanıyor'}
+							</Text>
+						</Pressable>
+						{startable ? (
+							<PrintablePdfButton
+								path={`denemeler/${encodeURIComponent(deneme.slug)}/pdf`}
+								fileName={`ketalearn-${deneme.slug}.pdf`}
+								label="PDF olarak indir"
+								signedOutLabel="Giriş yap, PDF indir"
+								onDownloaded={() => trackDeneme('pdf_indir', deneme.baslik)}
+							/>
+						) : null}
+						<Text className="mt-3 text-sm text-muted-foreground">
+							{startable
+								? 'Süre başla dediğinde başlar. Bitirince netin hemen görünür.'
+								: 'Bu denemenin soruları henüz eklenmedi. Kısa süre sonra yeniden bak.'}
+						</Text>
+					</View>
+				</Reveal>
+				<SampleReport />
+				<RelatedLinks deneme={deneme} />
+			</View>
+		</ScrollView>
+	);
+}
+
 function RunningStage({
 	deneme,
 	heading,
-	current,
-	answers,
-	answered,
-	total,
-	startedAt,
-	limitSeconds,
-	submitting,
-	submitError,
-	onChoose,
-	onGo,
-	onFinish,
-}: {
-	deneme: DenemeDetail;
-	heading: ReactElement;
-	current: number;
-	answers: Record<number, string | null>;
-	answered: number;
-	total: number;
-	startedAt: number | null;
-	limitSeconds: number;
-	submitting: boolean;
-	submitError: string | null;
-	onChoose: (letter: string) => void;
-	onGo: (index: number) => void;
-	onFinish: () => void;
-}) {
-	const colors = useThemeColors();
+	sitting,
+}: Readonly<{ deneme: DenemeDetail; heading: ReactElement; sitting: ExamSitting }>) {
+	const { answers, choose, current, limitSeconds, startedAt, submitting } = sitting;
 	const question = deneme.sorular[current];
+	const total = deneme.sorular.length;
+	const answered = Object.values(answers).filter(Boolean).length;
 
 	return (
 		<ScrollView
@@ -478,181 +487,203 @@ function RunningStage({
 								accessibilityLabel={`${current + 1}. soru seçenekleri`}
 								className="mt-3 gap-2"
 							>
-								{question.secenekler.map((secenek) => {
-									const selected = answers[current] === secenek.harf;
-									return (
-										<Pressable
-											key={secenek.harf}
-											testID={`exam-option-${secenek.harf}`}
-											accessibilityRole="radio"
-											accessibilityLabel={`${secenek.harf}. ${secenek.metin}`}
-											accessibilityState={{ checked: selected }}
-											aria-checked={selected}
-											onPress={() => onChoose(secenek.harf)}
-											className={cn(
-												'flex-row items-start gap-3 rounded-xl border-2 p-3',
-												selected
-													? 'border-primary bg-primary/10'
-													: 'border-input bg-card active:bg-muted',
-											)}
-										>
-											<View
-												className={cn(
-													'size-7 shrink-0 items-center justify-center rounded-full',
-													selected ? 'bg-primary' : 'bg-muted',
-												)}
-											>
-												<Text
-													className={cn(
-														'text-sm font-bold',
-														selected ? 'text-primary-foreground' : 'text-foreground',
-													)}
-												>
-													{secenek.harf}
-												</Text>
-											</View>
-											<View className="flex-1">
-												<Text className="text-base leading-6 text-foreground">{secenek.metin}</Text>
-												{secenek.gorsel ? (
-													<MediaImage media={secenek.gorsel} className="mt-2" />
-												) : null}
-											</View>
-										</Pressable>
-									);
-								})}
+								{question.secenekler.map((secenek) => (
+									<ExamOption
+										key={secenek.harf}
+										secenek={secenek}
+										selected={answers[current] === secenek.harf}
+										onPress={() => choose(secenek.harf)}
+									/>
+								))}
 							</View>
 							<Text className="mt-2 text-xs text-muted-foreground">
 								Seçili şıkka tekrar dokunursan soru boş kalır.
 							</Text>
 
-							<View className="mt-6 flex-row items-center justify-between gap-2">
-								<Pressable
-									testID="exam-prev"
-									onPress={() => onGo(current - 1)}
-									disabled={current === 0}
-									className={cn(
-										'flex-row items-center gap-1 rounded-xl border px-4 py-2.5',
-										current === 0
-											? 'border-border bg-muted'
-											: 'border-input bg-card active:bg-muted',
-									)}
-								>
-									<ChevronLeft
-										size={16}
-										color={current === 0 ? colors.mutedForeground : colors.foreground}
-									/>
-									<Text
-										className={cn(
-											'text-sm font-semibold',
-											current === 0 ? 'text-muted-foreground' : 'text-foreground',
-										)}
-									>
-										Önceki
-									</Text>
-								</Pressable>
-								{current < total - 1 ? (
-									<Pressable
-										testID="exam-next"
-										onPress={() => onGo(current + 1)}
-										className="flex-row items-center gap-1 rounded-full bg-primary px-4 py-2.5 active:bg-primary/90"
-									>
-										<Text className="text-sm font-semibold text-primary-foreground">Sonraki</Text>
-										<ChevronRight size={16} color={colors.primaryForeground} />
-									</Pressable>
-								) : (
-									<Pressable
-										onPress={onFinish}
-										disabled={submitting}
-										className={cn(
-											'rounded-xl px-4 py-2.5',
-											submitting ? 'bg-muted' : 'bg-primary active:bg-primary/90',
-										)}
-									>
-										<Text
-											className={cn(
-												'text-sm font-semibold',
-												submitting ? 'text-muted-foreground' : 'text-primary-foreground',
-											)}
-										>
-											{submitting ? 'Gönderiliyor...' : 'Sınavı bitir'}
-										</Text>
-									</Pressable>
-								)}
-							</View>
+							<ExamNav total={total} sitting={sitting} />
 						</View>
 					</Reveal>
 
-					<View className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5">
-						<View className="flex-row flex-wrap gap-2">
-							{deneme.sorular.map((soru, index) => {
-								const isAnswered = Boolean(answers[index]);
-								const isCurrent = index === current;
-								return (
-									<Pressable
-										key={soru.no}
-										onPress={() => onGo(index)}
-										accessibilityLabel={`${soru.no}. soru${isAnswered ? ', cevaplandı' : ''}`}
-										className={cn(
-											'size-9 items-center justify-center rounded-lg border-2',
-											isCurrent
-												? 'border-foreground'
-												: isAnswered
-													? 'border-primary'
-													: 'border-input',
-											isAnswered ? 'bg-primary' : 'bg-card',
-										)}
-									>
-										<Text
-											className={cn(
-												'text-sm font-medium',
-												isAnswered ? 'text-primary-foreground' : 'text-muted-foreground',
-											)}
-										>
-											{soru.no}
-										</Text>
-									</Pressable>
-								);
-							})}
-						</View>
-						<View className="mt-4 flex-row flex-wrap items-center justify-between gap-3">
-							<Text className="text-sm text-muted-foreground">
-								{total - answered > 0
-									? `${total - answered} soru boş.`
-									: 'Bütün sorular cevaplandı.'}
-							</Text>
-							<Pressable
-								testID="exam-finish"
-								onPress={onFinish}
-								disabled={submitting}
-								className={cn(
-									'rounded-xl border border-input px-4 py-2.5',
-									submitting ? 'bg-secondary' : 'bg-muted active:bg-primary/10',
-								)}
-							>
-								<Text
-									className={cn(
-										'text-sm font-semibold',
-										submitting ? 'text-muted-foreground' : 'text-foreground',
-									)}
-								>
-									{submitting ? 'Gönderiliyor...' : 'Sınavı bitir'}
-								</Text>
-							</Pressable>
-						</View>
-						{submitError ? (
-							<View className="mt-3 rounded-xl bg-destructive/10 p-3">
-								<Text className="text-sm text-destructive">{submitError}</Text>
-							</View>
-						) : null}
-					</View>
+					<ExamOverview deneme={deneme} answered={answered} sitting={sitting} />
 				</View>
 			) : null}
 		</ScrollView>
 	);
 }
 
+function ExamOption({
+	secenek,
+	selected,
+	onPress,
+}: Readonly<{
+	secenek: DenemeDetail['sorular'][number]['secenekler'][number];
+	selected: boolean;
+	onPress: () => void;
+}>) {
+	return (
+		<Pressable
+			testID={`exam-option-${secenek.harf}`}
+			accessibilityRole="radio"
+			accessibilityLabel={`${secenek.harf}. ${secenek.metin}`}
+			accessibilityState={{ checked: selected }}
+			aria-checked={selected}
+			onPress={onPress}
+			className={cn(
+				'flex-row items-start gap-3 rounded-xl border-2 p-3',
+				selected ? 'border-primary bg-primary/10' : 'border-input bg-card active:bg-muted',
+			)}
+		>
+			<View
+				className={cn(
+					'size-7 shrink-0 items-center justify-center rounded-full',
+					selected ? 'bg-primary' : 'bg-muted',
+				)}
+			>
+				<Text
+					className={cn(
+						'text-sm font-bold',
+						selected ? 'text-primary-foreground' : 'text-foreground',
+					)}
+				>
+					{secenek.harf}
+				</Text>
+			</View>
+			<View className="flex-1">
+				<Text className="text-base leading-6 text-foreground">{secenek.metin}</Text>
+				{secenek.gorsel ? <MediaImage media={secenek.gorsel} className="mt-2" /> : null}
+			</View>
+		</Pressable>
+	);
+}
+
+/** Previous and next; the last question has the finish button instead of next. */
+function ExamNav({ total, sitting }: Readonly<{ total: number; sitting: ExamSitting }>) {
+	const colors = useThemeColors();
+	const { current, finish, go, submitting } = sitting;
+	return (
+		<View className="mt-6 flex-row items-center justify-between gap-2">
+			<Pressable
+				testID="exam-prev"
+				onPress={() => go(current - 1)}
+				disabled={current === 0}
+				className={cn(
+					'flex-row items-center gap-1 rounded-xl border px-4 py-2.5',
+					current === 0 ? 'border-border bg-muted' : 'border-input bg-card active:bg-muted',
+				)}
+			>
+				<ChevronLeft size={16} color={current === 0 ? colors.mutedForeground : colors.foreground} />
+				<Text
+					className={cn(
+						'text-sm font-semibold',
+						current === 0 ? 'text-muted-foreground' : 'text-foreground',
+					)}
+				>
+					Önceki
+				</Text>
+			</Pressable>
+			{current < total - 1 ? (
+				<Pressable
+					testID="exam-next"
+					onPress={() => go(current + 1)}
+					className="flex-row items-center gap-1 rounded-full bg-primary px-4 py-2.5 active:bg-primary/90"
+				>
+					<Text className="text-sm font-semibold text-primary-foreground">Sonraki</Text>
+					<ChevronRight size={16} color={colors.primaryForeground} />
+				</Pressable>
+			) : (
+				<Pressable
+					onPress={finish}
+					disabled={submitting}
+					className={cn(
+						'rounded-xl px-4 py-2.5',
+						submitting ? 'bg-muted' : 'bg-primary active:bg-primary/90',
+					)}
+				>
+					<Text
+						className={cn(
+							'text-sm font-semibold',
+							submitting ? 'text-muted-foreground' : 'text-primary-foreground',
+						)}
+					>
+						{submitting ? 'Gönderiliyor...' : 'Sınavı bitir'}
+					</Text>
+				</Pressable>
+			)}
+		</View>
+	);
+}
+
+/** Every question by number, how many are blank, and the finish button. */
+function ExamOverview({
+	deneme,
+	answered,
+	sitting,
+}: Readonly<{ deneme: DenemeDetail; answered: number; sitting: ExamSitting }>) {
+	const { answers, current, finish, go, submitError, submitting } = sitting;
+	const total = deneme.sorular.length;
+	return (
+		<View className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5">
+			<View className="flex-row flex-wrap gap-2">
+				{deneme.sorular.map((soru, index) => {
+					const isAnswered = Boolean(answers[index]);
+					const isCurrent = index === current;
+					return (
+						<Pressable
+							key={soru.no}
+							onPress={() => go(index)}
+							accessibilityLabel={`${soru.no}. soru${isAnswered ? ', cevaplandı' : ''}`}
+							className={cn(
+								'size-9 items-center justify-center rounded-lg border-2',
+								isAnswered ? 'border-primary bg-primary' : 'border-input bg-card',
+								isCurrent && 'border-foreground',
+							)}
+						>
+							<Text
+								className={cn(
+									'text-sm font-medium',
+									isAnswered ? 'text-primary-foreground' : 'text-muted-foreground',
+								)}
+							>
+								{soru.no}
+							</Text>
+						</Pressable>
+					);
+				})}
+			</View>
+			<View className="mt-4 flex-row flex-wrap items-center justify-between gap-3">
+				<Text className="text-sm text-muted-foreground">
+					{total - answered > 0 ? `${total - answered} soru boş.` : 'Bütün sorular cevaplandı.'}
+				</Text>
+				<Pressable
+					testID="exam-finish"
+					onPress={finish}
+					disabled={submitting}
+					className={cn(
+						'rounded-xl border border-input px-4 py-2.5',
+						submitting ? 'bg-secondary' : 'bg-muted active:bg-primary/10',
+					)}
+				>
+					<Text
+						className={cn(
+							'text-sm font-semibold',
+							submitting ? 'text-muted-foreground' : 'text-foreground',
+						)}
+					>
+						{submitting ? 'Gönderiliyor...' : 'Sınavı bitir'}
+					</Text>
+				</Pressable>
+			</View>
+			{submitError ? (
+				<View className="mt-3 rounded-xl bg-destructive/10 p-3">
+					<Text className="text-sm text-destructive">{submitError}</Text>
+				</View>
+			) : null}
+		</View>
+	);
+}
+
 /** Where to go from this exam: its yazılı page and the calculator that turns nets into points. */
-function RelatedLinks({ deneme }: { deneme: DenemeDetail }) {
+function RelatedLinks({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
 	const router = useRouter();
 	const yazili = parseYazili(deneme);
 	const calculator = hesaplamaLinkFor(deneme.sinavTuru);
@@ -698,10 +729,10 @@ function remainingSeconds(startedAt: number | null, limitSeconds: number) {
 function ExamClock({
 	startedAt,
 	limitSeconds,
-}: {
+}: Readonly<{
 	startedAt: number | null;
 	limitSeconds: number;
-}) {
+}>) {
 	const colors = useThemeColors();
 	const [remaining, setRemaining] = useState(() => remainingSeconds(startedAt, limitSeconds));
 
@@ -736,7 +767,11 @@ function ExamClock({
 	);
 }
 
-function Stat({ icon: Icon, value, label }: { icon: LucideIcon; value: string; label: string }) {
+function Stat({
+	icon: Icon,
+	value,
+	label,
+}: Readonly<{ icon: LucideIcon; value: string; label: string }>) {
 	const colors = useThemeColors();
 	return (
 		<View className="flex-1 items-center rounded-xl bg-muted p-3">

@@ -43,13 +43,8 @@ import { SearchField } from '@/components/shared/search-field';
 import { CardSkeletonList } from '@/components/shared/skeleton';
 import { SectionHeading } from '@/components/shared/states';
 import { Image } from '@/components/ui/image';
-import {
-	type ApiCourse,
-	type ApiSubject,
-	getCourseProgress,
-	getPublishedCourses,
-	getSubjects,
-} from '@/lib/api';
+import { useCourseProgress } from '@/hooks/use-course-progress';
+import { type ApiCourse, type ApiSubject, getPublishedCourses, getSubjects } from '@/lib/api';
 import { type DenemeSummary, getDenemeler } from '@/lib/deneme';
 import { DEFAULT_SLIDES, getHomeSlides, type Slide } from '@/lib/home';
 import { invalidateRequestCache } from '@/lib/request-cache';
@@ -60,7 +55,6 @@ import { cn } from '@/lib/utils';
 import { useJWT } from '@/stores/auth-store';
 
 const CARD_GAP = 14;
-const NO_PROGRESS: Record<string, number> = {};
 const SIDE_INSET = 20;
 
 /** Card colors, in turn: light, blue, ink (the web hero's tones). */
@@ -102,12 +96,12 @@ function SlideCard({
 	index,
 	width,
 	onOpen,
-}: {
+}: Readonly<{
 	slide: Slide;
 	index: number;
 	width: number;
 	onOpen: (slide: Slide) => void;
-}) {
+}>) {
 	const colors = useThemeColors();
 	const toneIndex = index % TONES.length;
 	const tone = TONES[toneIndex];
@@ -160,7 +154,7 @@ function SlideCard({
  * Home hero: one question with a search box, then the slides from the admin panel
  * ("Anasayfa Slaytı") as a row of cards that scrolls sideways.
  */
-function HomeHero({ slides }: { slides: Slide[] }) {
+function HomeHero({ slides }: Readonly<{ slides: Slide[] }>) {
 	const router = useRouter();
 	const { width: windowWidth } = useWindowDimensions();
 	const [query, setQuery] = useState('');
@@ -226,12 +220,7 @@ export default function HomeScreen() {
 	const [courses, setCourses] = useState<ApiCourse[]>([]);
 	const [subjects, setSubjects] = useState<ApiSubject[]>([]);
 	const [coursesFailed, setCoursesFailed] = useState(false);
-	// Progress belongs to the account that loaded it; another (or no) account sees none.
-	const [progressState, setProgressState] = useState<{
-		jwt: string;
-		values: Record<string, number>;
-	} | null>(null);
-	const progress = jwt && progressState?.jwt === jwt ? progressState.values : NO_PROGRESS;
+	const progress = useCourseProgress(courses, jwt);
 	const [loaded, setLoaded] = useState(false);
 	const [refreshing, setRefreshing] = useState(false);
 	const mounted = useRef(true);
@@ -283,36 +272,6 @@ export default function HomeScreen() {
 		await load();
 		if (mounted.current) setRefreshing(false);
 	}, [load]);
-
-	useEffect(() => {
-		let active = true;
-		if (!jwt || !courses.length) return;
-		void Promise.all(
-			courses.map(async (course) => {
-				try {
-					const result = await getCourseProgress(course.documentId, jwt);
-					const percent =
-						result.status === 'completed'
-							? 100
-							: result.totalLessons
-								? Math.min(99, Math.round((result.completedLessons / result.totalLessons) * 100))
-								: 0;
-					return [course.documentId, percent] as const;
-				} catch {
-					return null;
-				}
-			}),
-		).then((entries) => {
-			if (!active) return;
-			setProgressState({
-				jwt,
-				values: Object.fromEntries(entries.filter(Boolean) as [string, number][]),
-			});
-		});
-		return () => {
-			active = false;
-		};
-	}, [jwt, courses]);
 
 	// The LGS exam comes first: most students arrive for it.
 	const exams = useMemo(() => {
@@ -383,41 +342,18 @@ export default function HomeScreen() {
 						actionLabel="Tüm dersler"
 						onAction={() => router.push('/courses')}
 					/>
-					{coursesFailed ? (
-						<View className="items-start gap-3 rounded-2xl border border-border bg-card p-5">
-							<Text className="text-sm leading-relaxed text-muted-foreground">
-								Dersler şu anda yüklenemiyor. Bağlantını kontrol edip tekrar dene.
-							</Text>
-							<Pressable
-								onPress={() => {
-									setCoursesFailed(false);
-									setLoaded(false);
-									void load();
-								}}
-								accessibilityRole="button"
-								className="flex-row items-center gap-2 rounded-full bg-primary px-4 py-2.5 active:bg-primary/90"
-							>
-								<RotateCw size={14} color={colors.primaryForeground} />
-								<Text className="text-sm font-semibold text-primary-foreground">Tekrar dene</Text>
-							</Pressable>
-						</View>
-					) : !loaded && !courses.length ? (
-						<CardSkeletonList count={2} cover label="Dersler yükleniyor" />
-					) : courses.length ? (
-						<View className="gap-3">
-							{courses.map((course) => (
-								<CourseCard
-									key={course.documentId}
-									course={course}
-									hasJwt={!!jwt}
-									progress={progress[course.documentId] ?? null}
-									onPress={() => router.push(`/courses/${course.slug}`)}
-								/>
-							))}
-						</View>
-					) : (
-						<Text className="text-sm text-muted-foreground">Henüz yayımlanmış ders yok.</Text>
-					)}
+					<HomeCourses
+						courses={courses}
+						loading={!loaded}
+						failed={coursesFailed}
+						progress={progress}
+						hasJwt={!!jwt}
+						onRetry={() => {
+							setCoursesFailed(false);
+							setLoaded(false);
+							void load();
+						}}
+					/>
 				</View>
 
 				{subjects.length ? (
@@ -473,4 +409,57 @@ export default function HomeScreen() {
 			</View>
 		</ScrollView>
 	);
+}
+
+function HomeCourses({
+	courses,
+	loading,
+	failed,
+	progress,
+	hasJwt,
+	onRetry,
+}: Readonly<{
+	courses: ApiCourse[];
+	loading: boolean;
+	failed: boolean;
+	progress: Record<string, number>;
+	hasJwt: boolean;
+	onRetry: () => void;
+}>) {
+	const router = useRouter();
+	const colors = useThemeColors();
+	if (failed) {
+		return (
+			<View className="items-start gap-3 rounded-2xl border border-border bg-card p-5">
+				<Text className="text-sm leading-relaxed text-muted-foreground">
+					Dersler şu anda yüklenemiyor. Bağlantını kontrol edip tekrar dene.
+				</Text>
+				<Pressable
+					onPress={onRetry}
+					accessibilityRole="button"
+					className="flex-row items-center gap-2 rounded-full bg-primary px-4 py-2.5 active:bg-primary/90"
+				>
+					<RotateCw size={14} color={colors.primaryForeground} />
+					<Text className="text-sm font-semibold text-primary-foreground">Tekrar dene</Text>
+				</Pressable>
+			</View>
+		);
+	}
+	if (courses.length) {
+		return (
+			<View className="gap-3">
+				{courses.map((course) => (
+					<CourseCard
+						key={course.documentId}
+						course={course}
+						hasJwt={hasJwt}
+						progress={progress[course.documentId] ?? null}
+						onPress={() => router.push(`/courses/${course.slug}`)}
+					/>
+				))}
+			</View>
+		);
+	}
+	if (loading) return <CardSkeletonList count={2} cover label="Dersler yükleniyor" />;
+	return <Text className="text-sm text-muted-foreground">Henüz yayımlanmış ders yok.</Text>;
 }

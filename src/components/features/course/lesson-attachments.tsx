@@ -40,7 +40,7 @@ function formatSize(kilobytes: number) {
 	return `${formatNumberTR(Math.round((kilobytes / 1024) * 10) / 10)} MB`;
 }
 
-function AttachmentCard({ file }: { file: Attachment }) {
+function AttachmentCard({ file }: Readonly<{ file: Attachment }>) {
 	const colors = useThemeColors();
 	const extension = extensionOf(file);
 	const isPdf = extension === 'pdf';
@@ -91,7 +91,9 @@ function AttachmentCard({ file }: { file: Attachment }) {
 }
 
 /** The files of a lesson: a PDF is offered as its lecture note, anything else as a plain file. */
-export function LessonAttachments({ attachments }: { attachments?: Attachment[] | null }) {
+export function LessonAttachments({
+	attachments,
+}: Readonly<{ attachments?: Attachment[] | null }>) {
 	const files = attachments?.filter((attachment) => attachment.url) ?? [];
 	if (!files.length) return null;
 	return (

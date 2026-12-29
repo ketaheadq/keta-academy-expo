@@ -8,7 +8,7 @@ import type { ApiBlog } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { formatDateTR, readingMinutes } from '@/lib/utils';
 
-export function BlogArticle({ blog }: { blog: ApiBlog }) {
+export function BlogArticle({ blog }: Readonly<{ blog: ApiBlog }>) {
 	const colors = useThemeColors();
 	const webUrl = `https://ketalearn.cloud/sayfalar/${blog.page?.slug ?? ''}/${blog.slug}`;
 	const readingTime = readingMinutes(blog.content);

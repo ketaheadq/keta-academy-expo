@@ -7,10 +7,10 @@ import { formatDateTR } from '@/lib/utils';
 export function AdmissionScoreCard({
 	item,
 	onPress,
-}: {
+}: Readonly<{
 	item: ApiAdmissionScore;
 	onPress: () => void;
-}) {
+}>) {
 	const colors = useThemeColors();
 	const preview = item.content?.[0]?.children?.[0]?.text || 'Taban puanları ve detaylar mevcut';
 	const relatedCount = item.related_datas?.length ?? 0;

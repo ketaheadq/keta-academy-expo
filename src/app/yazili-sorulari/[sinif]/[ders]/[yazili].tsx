@@ -102,7 +102,7 @@ const steps = (minutes: number) => [
 	},
 ];
 
-function HowItWorks({ minutes }: { minutes: number }) {
+function HowItWorks({ minutes }: Readonly<{ minutes: number }>) {
 	return (
 		<Section title="Nasıl çalışır?">
 			<View className="gap-3">
@@ -133,7 +133,7 @@ function YaziliPage({
 	questions,
 	sameSubject,
 	sameTerm,
-}: NonNullable<Awaited<ReturnType<typeof loadYazili>>>) {
+}: Readonly<NonNullable<Awaited<ReturnType<typeof loadYazili>>>>) {
 	const router = useRouter();
 	const colors = useThemeColors();
 	const label = yaziliFullLabel(group);

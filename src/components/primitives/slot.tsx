@@ -26,8 +26,7 @@ import { cn } from '@/lib/utils';
  */
 
 type AnyProps = Record<string, unknown>;
-type StyleValue = unknown;
-type StyleFn = (state: unknown) => StyleValue;
+type StyleFn = (state: unknown) => unknown;
 
 const HANDLER = /^on[A-Z]/;
 
@@ -51,7 +50,7 @@ function composeHandlers(
 	};
 }
 
-function composeStyles(slotStyle: StyleValue, childStyle: StyleValue): StyleValue {
+function composeStyles(slotStyle: unknown, childStyle: unknown): unknown {
 	if (slotStyle == null) return childStyle;
 	if (childStyle == null) return slotStyle;
 	const slotIsFn = typeof slotStyle === 'function';
@@ -121,25 +120,11 @@ type SlotProps<T> = AnyProps & {
 	ref?: React.Ref<T>;
 };
 
-function SlotImpl<T>({ children, ref, ...slotProps }: SlotProps<T>): React.ReactNode {
-	if (!React.isValidElement<AnyProps>(children)) {
-		warn('asChild expects exactly one React element child.');
-		return null;
-	}
-
-	// Fragments cannot take props or refs: slot each element inside instead.
-	if (children.type === React.Fragment) {
-		return React.Children.map(children.props.children as React.ReactNode, (child) =>
-			React.isValidElement(child) ? (
-				<SlotImpl {...slotProps} ref={ref}>
-					{child}
-				</SlotImpl>
-			) : (
-				child
-			),
-		);
-	}
-
+/** The child with the slot's props and ref merged in. */
+function cloneInto<T>(
+	children: React.ReactElement<AnyProps>,
+	{ ref, ...slotProps }: AnyProps & { ref?: React.Ref<T> },
+): React.ReactElement {
 	const { ref: childRef, ...childProps } = children.props as AnyProps & {
 		ref?: React.Ref<T>;
 	};
@@ -147,6 +132,26 @@ function SlotImpl<T>({ children, ref, ...slotProps }: SlotProps<T>): React.React
 		...mergeSlotProps(slotProps, childProps),
 		ref: ref ? composeRefs(ref, childRef) : childRef,
 	} as AnyProps);
+}
+
+function SlotImpl<T>({ children, ...slotProps }: SlotProps<T>): React.ReactNode {
+	if (!React.isValidElement<AnyProps>(children)) {
+		warn('asChild expects exactly one React element child.');
+		return null;
+	}
+
+	// Fragments cannot take props or refs: slot each element inside instead.
+	if (children.type === React.Fragment) {
+		return (
+			<>
+				{React.Children.map(children.props.children as React.ReactNode, (child) =>
+					React.isValidElement(child) ? <SlotImpl {...slotProps}>{child}</SlotImpl> : child,
+				)}
+			</>
+		);
+	}
+
+	return cloneInto<T>(children, slotProps);
 }
 
 type HostSlotProps<C extends React.ElementType, T> = React.ComponentPropsWithoutRef<C> & {

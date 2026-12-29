@@ -49,7 +49,7 @@ export default function DerslerimScreen() {
 	return (
 		<>
 			<Stack.Screen options={{ title: 'Derslerim' }} />
-			{!jwt ? (
+			{jwt ? null : (
 				<View className="flex-1 justify-center">
 					<EmptyState
 						title="Derslerini görmek için giriş yapmalısın."
@@ -57,11 +57,12 @@ export default function DerslerimScreen() {
 						onAction={() => router.push(withAppReturn('/giris', '/derslerim'))}
 					/>
 				</View>
-			) : loading ? (
-				<LoadingState label="Derslerin yükleniyor..." />
-			) : error ? (
+			)}
+			{jwt && loading ? <LoadingState label="Derslerin yükleniyor..." /> : null}
+			{jwt && !loading && error ? (
 				<ErrorState message="Veriler yüklenirken bir hata oluştu" onRetry={reload} />
-			) : (
+			) : null}
+			{jwt && !loading && !error ? (
 				<ScrollView className="flex-1">
 					<View className="gap-4 p-4">
 						<Reveal delay={20}>
@@ -93,7 +94,7 @@ export default function DerslerimScreen() {
 						<MyExamResults jwt={jwt} />
 					</View>
 				</ScrollView>
-			)}
+			) : null}
 		</>
 	);
 }

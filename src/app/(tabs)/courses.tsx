@@ -8,7 +8,8 @@ import { Reveal } from '@/components/shared/motion';
 import { SearchField } from '@/components/shared/search-field';
 import { CardSkeletonList } from '@/components/shared/skeleton';
 import { EmptyState } from '@/components/shared/states';
-import { type ApiCourse, getCourseProgress, getPublishedCourses } from '@/lib/api';
+import { useCourseProgress } from '@/hooks/use-course-progress';
+import { type ApiCourse, getPublishedCourses } from '@/lib/api';
 import { selectionFeedback } from '@/lib/haptics';
 import { invalidateRequestCache } from '@/lib/request-cache';
 import { gradeNumber } from '@/lib/subject-style';
@@ -17,7 +18,6 @@ import { cn, normalizeTurkish } from '@/lib/utils';
 import { useJWT, useUser } from '@/stores/auth-store';
 
 const ALL_GRADES = 'Tüm Sınıflar';
-const NO_PROGRESS: Record<string, number> = {};
 const ALL_SUBJECTS = 'Tüm Konular';
 
 /** "10. Sınıf" sorts after "9. Sınıf": by the number the title starts with. */
@@ -25,29 +25,12 @@ function byGradeNumber(a: string, b: string) {
 	return (Number.parseInt(a, 10) || 0) - (Number.parseInt(b, 10) || 0);
 }
 
-export default function CoursesScreen() {
-	const router = useRouter();
-	const colors = useThemeColors();
-	const jwt = useJWT();
+/** The published courses, with the list's loading, failure and pull-to-refresh state. */
+function useCourseList() {
 	const [courses, setCourses] = useState<ApiCourse[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [refreshing, setRefreshing] = useState(false);
 	const [failed, setFailed] = useState(false);
-	// Progress belongs to the account that loaded it; another (or no) account sees none.
-	const [progressState, setProgressState] = useState<{
-		jwt: string;
-		values: Record<string, number>;
-	} | null>(null);
-	const progress = jwt && progressState?.jwt === jwt ? progressState.values : NO_PROGRESS;
-	const { q, sinif } = useLocalSearchParams<{ q?: string; sinif?: string }>();
-	const [query, setQuery] = useState(typeof q === 'string' ? q : '');
-	const [filtersOpen, setFiltersOpen] = useState(false);
-	const [grade, setGrade] = useState(ALL_GRADES);
-	const ownGrade = useUser()?.sinif ?? null;
-	const [subject, setSubject] = useState(ALL_SUBJECTS);
-	const listRef = useRef<FlatList<ApiCourse>>(null);
-	// Tapping the active tab again scrolls back to the top.
-	useScrollToTop(listRef);
 
 	/** Fetches the list; every state update happens once the answer is in. */
 	const load = useCallback(
@@ -82,6 +65,25 @@ export default function CoursesScreen() {
 		setRefreshing(false);
 	}, [load]);
 
+	return { courses, loading, failed, refreshing, retry, refresh };
+}
+
+export default function CoursesScreen() {
+	const router = useRouter();
+	const colors = useThemeColors();
+	const jwt = useJWT();
+	const { courses, loading, failed, refreshing, retry, refresh } = useCourseList();
+	const progress = useCourseProgress(courses, jwt);
+	const { q, sinif } = useLocalSearchParams<{ q?: string; sinif?: string }>();
+	const [query, setQuery] = useState(typeof q === 'string' ? q : '');
+	const [filtersOpen, setFiltersOpen] = useState(false);
+	const [grade, setGrade] = useState(ALL_GRADES);
+	const ownGrade = useUser()?.sinif ?? null;
+	const [subject, setSubject] = useState(ALL_SUBJECTS);
+	const listRef = useRef<FlatList<ApiCourse>>(null);
+	// Tapping the active tab again scrolls back to the top.
+	useScrollToTop(listRef);
+
 	// A search from the home screen arrives as ?q=; apply it even when the tab is already open.
 	// Adjusted while rendering (React's pattern for state that follows a prop), not in an effect.
 	const [appliedQ, setAppliedQ] = useState(q);
@@ -89,36 +91,6 @@ export default function CoursesScreen() {
 		setAppliedQ(q);
 		if (typeof q === 'string') setQuery(q);
 	}
-
-	useEffect(() => {
-		let active = true;
-		if (!jwt || !courses.length) return;
-		void Promise.all(
-			courses.map(async (course) => {
-				try {
-					const result = await getCourseProgress(course.documentId, jwt);
-					const percent =
-						result.status === 'completed'
-							? 100
-							: result.totalLessons
-								? Math.min(99, Math.round((result.completedLessons / result.totalLessons) * 100))
-								: 0;
-					return [course.documentId, percent] as const;
-				} catch {
-					return null;
-				}
-			}),
-		).then((entries) => {
-			if (!active) return;
-			setProgressState({
-				jwt,
-				values: Object.fromEntries(entries.filter(Boolean) as [string, number][]),
-			});
-		});
-		return () => {
-			active = false;
-		};
-	}, [jwt, courses]);
 
 	const grades = useMemo(
 		() =>
@@ -193,33 +165,11 @@ export default function CoursesScreen() {
 							accessibilityLabel="Ders ara"
 							className="flex-1"
 						/>
-						<Pressable
-							testID="courses-filter-toggle"
-							accessibilityRole="button"
-							accessibilityLabel={
-								activeFilters ? `Filtreler, ${activeFilters} seçili` : 'Filtreler'
-							}
-							accessibilityState={{ expanded: filtersOpen }}
+						<FilterToggle
+							open={filtersOpen}
+							activeFilters={activeFilters}
 							onPress={() => setFiltersOpen((open) => !open)}
-							className={cn(
-								'size-12 items-center justify-center rounded-xl border active:opacity-70',
-								filtersOpen || activeFilters
-									? 'border-primary bg-primary/10'
-									: 'border-input bg-card',
-							)}
-						>
-							<SlidersHorizontal
-								size={18}
-								color={filtersOpen || activeFilters ? colors.primary : colors.mutedForeground}
-							/>
-							{activeFilters ? (
-								<View className="absolute -top-1.5 -right-1.5 size-5 items-center justify-center rounded-full bg-primary">
-									<Text className="text-[11px] font-bold text-primary-foreground">
-										{activeFilters}
-									</Text>
-								</View>
-							) : null}
-						</Pressable>
+						/>
 					</View>
 
 					{filtersOpen ? (
@@ -241,69 +191,28 @@ export default function CoursesScreen() {
 						</Reveal>
 					) : null}
 
-					{suggestedGrade ? (
-						<View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-1">
-							<GraduationCap size={16} color={colors.primary} />
-							<Text className="text-sm text-muted-foreground">{ownGrade}. sınıftasın.</Text>
-							<Pressable
-								onPress={() => setGrade(suggestedGrade)}
-								accessibilityRole="button"
-								hitSlop={8}
-							>
-								<Text className="text-sm font-semibold text-primary">
-									Sadece {ownGrade}. sınıf derslerini göster
-								</Text>
-							</Pressable>
-						</View>
+					{suggestedGrade && ownGrade ? (
+						<GradeSuggestion grade={ownGrade} onAccept={() => setGrade(suggestedGrade)} />
 					) : null}
 
 					{loading || failed ? null : (
-						<View className="min-h-8 flex-row items-center justify-between">
-							<Text testID="courses-count" className="text-sm text-muted-foreground">
-								{narrowed
-									? `${filtered.length} / ${courses.length} ders`
-									: `${courses.length} ders`}
-							</Text>
-							{narrowed ? (
-								<Pressable
-									onPress={clearAll}
-									accessibilityRole="button"
-									hitSlop={8}
-									className="rounded-full px-3 py-1.5 active:bg-muted"
-								>
-									<Text className="text-sm font-semibold text-primary">Temizle</Text>
-								</Pressable>
-							) : null}
-						</View>
+						<CourseCount
+							shown={filtered.length}
+							total={courses.length}
+							narrowed={narrowed}
+							onClear={clearAll}
+						/>
 					)}
 				</View>
 			}
 			ListEmptyComponent={
-				loading ? (
-					<CardSkeletonList cover label="Dersler yükleniyor" />
-				) : failed ? (
-					<EmptyState
-						icon={BookOpen}
-						title="Dersler yüklenemedi"
-						description="Lütfen bağlantını kontrol edip tekrar dene."
-						actionLabel="Tekrar Dene"
-						onAction={retry}
-					/>
-				) : narrowed ? (
-					<EmptyState
-						icon={BookOpen}
-						title="Ders bulunamadı"
-						description="Aramana veya filtrelerine uyan ders yok."
-						actionLabel="Filtreleri temizle"
-						onAction={clearAll}
-					/>
-				) : (
-					<EmptyState
-						icon={BookOpen}
-						title="Henüz ders yok"
-						description="Yeni dersler eklendiğinde burada görünecek."
-					/>
-				)
+				<CourseListEmpty
+					loading={loading}
+					failed={failed}
+					narrowed={narrowed}
+					onRetry={retry}
+					onClear={clearAll}
+				/>
 			}
 			renderItem={({ item }) => (
 				<CourseCard
@@ -317,17 +226,136 @@ export default function CoursesScreen() {
 	);
 }
 
+function FilterToggle({
+	open,
+	activeFilters,
+	onPress,
+}: Readonly<{ open: boolean; activeFilters: number; onPress: () => void }>) {
+	const colors = useThemeColors();
+	const highlighted = open || activeFilters > 0;
+	return (
+		<Pressable
+			testID="courses-filter-toggle"
+			accessibilityRole="button"
+			accessibilityLabel={activeFilters ? `Filtreler, ${activeFilters} seçili` : 'Filtreler'}
+			accessibilityState={{ expanded: open }}
+			onPress={onPress}
+			className={cn(
+				'size-12 items-center justify-center rounded-xl border active:opacity-70',
+				highlighted ? 'border-primary bg-primary/10' : 'border-input bg-card',
+			)}
+		>
+			<SlidersHorizontal size={18} color={highlighted ? colors.primary : colors.mutedForeground} />
+			{activeFilters ? (
+				<View className="absolute -top-1.5 -right-1.5 size-5 items-center justify-center rounded-full bg-primary">
+					<Text className="text-[11px] font-bold text-primary-foreground">{activeFilters}</Text>
+				</View>
+			) : null}
+		</Pressable>
+	);
+}
+
+/** Offers the filter for the member's own grade. */
+function GradeSuggestion({
+	grade,
+	onAccept,
+}: Readonly<{ grade: string | number; onAccept: () => void }>) {
+	const colors = useThemeColors();
+	return (
+		<View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-1">
+			<GraduationCap size={16} color={colors.primary} />
+			<Text className="text-sm text-muted-foreground">{grade}. sınıftasın.</Text>
+			<Pressable onPress={onAccept} accessibilityRole="button" hitSlop={8}>
+				<Text className="text-sm font-semibold text-primary">
+					Sadece {grade}. sınıf derslerini göster
+				</Text>
+			</Pressable>
+		</View>
+	);
+}
+
+function CourseCount({
+	shown,
+	total,
+	narrowed,
+	onClear,
+}: Readonly<{ shown: number; total: number; narrowed: boolean; onClear: () => void }>) {
+	return (
+		<View className="min-h-8 flex-row items-center justify-between">
+			<Text testID="courses-count" className="text-sm text-muted-foreground">
+				{narrowed ? `${shown} / ${total} ders` : `${total} ders`}
+			</Text>
+			{narrowed ? (
+				<Pressable
+					onPress={onClear}
+					accessibilityRole="button"
+					hitSlop={8}
+					className="rounded-full px-3 py-1.5 active:bg-muted"
+				>
+					<Text className="text-sm font-semibold text-primary">Temizle</Text>
+				</Pressable>
+			) : null}
+		</View>
+	);
+}
+
+/** What the list shows instead of courses: loading, failed, nothing found or nothing published. */
+function CourseListEmpty({
+	loading,
+	failed,
+	narrowed,
+	onRetry,
+	onClear,
+}: Readonly<{
+	loading: boolean;
+	failed: boolean;
+	narrowed: boolean;
+	onRetry: () => void;
+	onClear: () => void;
+}>) {
+	if (loading) return <CardSkeletonList cover label="Dersler yükleniyor" />;
+	if (failed) {
+		return (
+			<EmptyState
+				icon={BookOpen}
+				title="Dersler yüklenemedi"
+				description="Lütfen bağlantını kontrol edip tekrar dene."
+				actionLabel="Tekrar Dene"
+				onAction={onRetry}
+			/>
+		);
+	}
+	if (narrowed) {
+		return (
+			<EmptyState
+				icon={BookOpen}
+				title="Ders bulunamadı"
+				description="Aramana veya filtrelerine uyan ders yok."
+				actionLabel="Filtreleri temizle"
+				onAction={onClear}
+			/>
+		);
+	}
+	return (
+		<EmptyState
+			icon={BookOpen}
+			title="Henüz ders yok"
+			description="Yeni dersler eklendiğinde burada görünecek."
+		/>
+	);
+}
+
 function FilterRow({
 	label,
 	options,
 	value,
 	onChange,
-}: {
+}: Readonly<{
 	label: string;
 	options: string[];
 	value: string;
 	onChange: (next: string) => void;
-}) {
+}>) {
 	return (
 		<View className="gap-2">
 			<Text className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">

@@ -10,12 +10,12 @@ export function VideoSolutionLink({
 	label,
 	primary = false,
 	onOpen,
-}: {
+}: Readonly<{
 	url: string;
 	label: string;
 	primary?: boolean;
 	onOpen?: () => void;
-}) {
+}>) {
 	const colors = useThemeColors();
 	return (
 		<Pressable

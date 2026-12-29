@@ -26,13 +26,13 @@ function ConsentCheckbox({
 	label,
 	muted = false,
 	children,
-}: {
+}: Readonly<{
 	checked: boolean;
 	onToggle: () => void;
 	label: string;
 	muted?: boolean;
 	children: ReactNode;
-}) {
+}>) {
 	const colors = useThemeColors();
 	return (
 		<Pressable
@@ -71,12 +71,12 @@ export function ReportConsentFields({
 	value,
 	onChange,
 	subject,
-}: {
+}: Readonly<{
 	value: ReportConsents;
 	onChange: (next: ReportConsents) => void;
 	/** Whose data it is: "Bilgilerimin" on the student's form, "Bilgilerin" on the parent's. */
 	subject: 'Bilgilerimin' | 'Bilgilerin';
-}) {
+}>) {
 	const router = useRouter();
 	const toggle = (key: keyof ReportConsents) => onChange({ ...value, [key]: !value[key] });
 	return (

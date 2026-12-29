@@ -66,7 +66,7 @@ function subscribe(hostName: string, listener: () => void) {
 const useIsomorphicLayoutEffect =
 	typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
-export function PortalHost({ name = DEFAULT_PORTAL_HOST }: { name?: string }) {
+export function PortalHost({ name = DEFAULT_PORTAL_HOST }: Readonly<{ name?: string }>) {
 	const entries = React.useSyncExternalStore(
 		React.useCallback((listener) => subscribe(name, listener), [name]),
 		() => hosts.get(name) ?? EMPTY,

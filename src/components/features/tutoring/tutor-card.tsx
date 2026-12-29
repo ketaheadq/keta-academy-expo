@@ -5,7 +5,7 @@ import { Image } from '@/components/ui/image';
 import { type ApiTutoringProfile, mediaUrl } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 
-function StatTile({ value, label }: { value: string; label: string }) {
+function StatTile({ value, label }: Readonly<{ value: string; label: string }>) {
 	return (
 		<View className="flex-1 items-center rounded-lg bg-primary/10 px-1 py-2">
 			<Text className="text-lg font-bold text-primary">{value}</Text>
@@ -18,11 +18,11 @@ export function TutorCard({
 	tutor,
 	fallbackPhone = null,
 	onPress,
-}: {
+}: Readonly<{
 	tutor: ApiTutoringProfile;
 	fallbackPhone?: string | null;
 	onPress: () => void;
-}) {
+}>) {
 	const subjects = tutor.subjects ?? [];
 	const picture = mediaUrl(tutor.profilePicture?.url);
 	const colors = useThemeColors();

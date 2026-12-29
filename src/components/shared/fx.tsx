@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils';
  */
 
 /** Opaque screen background; used as every screen's layout. */
-export function ScreenShell({ children }: { children: ReactNode }) {
+export function ScreenShell({ children }: Readonly<{ children: ReactNode }>) {
 	return <View className="flex-1 bg-background">{children}</View>;
 }
 
@@ -37,12 +37,12 @@ export function Console({
 	className,
 	contentClassName,
 	style,
-}: {
+}: Readonly<{
 	children: ReactNode;
 	className?: string;
 	contentClassName?: string;
 	style?: StyleProp<ViewStyle>;
-}) {
+}>) {
 	const uid = useId().replace(/:/g, '');
 	return (
 		<View
@@ -73,11 +73,11 @@ export function Eyebrow({
 	children,
 	className,
 	tone = 'muted',
-}: {
+}: Readonly<{
 	children: ReactNode;
 	className?: string;
 	tone?: 'muted' | 'lime' | 'console';
-}) {
+}>) {
 	return (
 		<View className={cn('flex-row items-center gap-2', className)}>
 			<View className="h-px w-4 bg-linear-to-r from-electric to-accent" />
@@ -96,7 +96,7 @@ export function Eyebrow({
 }
 
 /** Pulsing amber status dot. */
-export function SignalDot({ size = 8 }: { size?: number }) {
+export function SignalDot({ size = 8 }: Readonly<{ size?: number }>) {
 	const reduceMotion = useReducedMotion();
 	const pulse = useSharedValue(0);
 

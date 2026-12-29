@@ -7,11 +7,14 @@ import { LearningLoader, Reveal } from '@/components/shared/motion';
 import { useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
-export function LoadingState({ label = 'Yükleniyor...' }: { label?: string }) {
+export function LoadingState({ label = 'Yükleniyor...' }: Readonly<{ label?: string }>) {
 	return <LearningLoader label={label} />;
 }
 
-export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+export function ErrorState({
+	message,
+	onRetry,
+}: Readonly<{ message: string; onRetry?: () => void }>) {
 	const colors = useThemeColors();
 	return (
 		<Reveal style={{ flex: 1 }}>
@@ -43,13 +46,13 @@ export function EmptyState({
 	description,
 	actionLabel,
 	onAction,
-}: {
+}: Readonly<{
 	icon?: LucideIcon;
 	title: string;
 	description?: string;
 	actionLabel?: string;
 	onAction?: () => void;
-}) {
+}>) {
 	const colors = useThemeColors();
 	return (
 		<Reveal>
@@ -87,13 +90,13 @@ export function SectionHeading({
 	description,
 	actionLabel,
 	onAction,
-}: {
+}: Readonly<{
 	title: string;
 	eyebrow?: string;
 	description?: string;
 	actionLabel?: string;
 	onAction?: () => void;
-}) {
+}>) {
 	const colors = useThemeColors();
 	return (
 		<View className="mb-5 gap-3">
@@ -133,7 +136,7 @@ export function PageTitle({
 	description,
 	children,
 	className,
-}: {
+}: Readonly<{
 	title: string;
 	/** Trailing part of the title, drawn in the primary blue. */
 	highlight?: string;
@@ -141,7 +144,7 @@ export function PageTitle({
 	/** Actions or chips under the description. */
 	children?: ReactNode;
 	className?: string;
-}) {
+}>) {
 	return (
 		<View className={cn('gap-2 px-5 pt-5 pb-6', className)}>
 			<Text className="font-display-bold text-[28px] leading-[33px] tracking-tight text-foreground">

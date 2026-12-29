@@ -1,7 +1,7 @@
 import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
 import { BookOpen, CheckCircle, Circle, Clock, GraduationCap, Target } from 'lucide-react-native';
-import { type ComponentRef, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, type ReactNode, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { LessonAttachments } from '@/components/features/course/lesson-attachments';
 import QuizModal from '@/components/features/quiz/quiz-modal';
@@ -29,6 +29,27 @@ import { cn, formatDuration } from '@/lib/utils';
 import { yaziliForCourse, yaziliLabel, yaziliPath } from '@/lib/yazili';
 import { useJWT } from '@/stores/auth-store';
 
+async function loadCourse(slug: string, jwt: string | null) {
+	const course = await getCourse(slug);
+	if (!course) return null;
+	const links = await getCourseLessons(course.slug);
+	const [exams, yazililar] = await Promise.all([
+		getLessonExams(links.map((link) => link.lesson.documentId)),
+		yaziliForCourse(course),
+	]);
+	let completed: string[] = [];
+	if (jwt) {
+		// Opening a course while signed in counts as starting it (shows up in /derslerim).
+		startCourse(course.documentId, jwt).catch(() => {});
+		const rows = await getUserLessonProgress(undefined, jwt);
+		completed = rows.filter((row) => row.isCompleted).map((row) => row.documentId);
+	}
+	return { course, links, exams, yazililar, completed };
+}
+
+type CourseData = NonNullable<Awaited<ReturnType<typeof loadCourse>>>;
+type CourseLink = CourseData['links'][number];
+
 export default function CourseDetailScreen() {
 	const router = useRouter();
 	const { slug, ders_ismi } = useLocalSearchParams<{ slug: string; ders_ismi?: string }>();
@@ -38,27 +59,12 @@ export default function CourseDetailScreen() {
 	const [activeQuiz, setActiveQuiz] = useState<ApiQuiz | null>(null);
 	const [completingId, setCompletingId] = useState<string | null>(null);
 	const [progressError, setProgressError] = useState(false);
-	const colors = useThemeColors();
 
-	const { data, loading, error, reload } = useAsync(async () => {
+	const { data, loading, error, reload } = useAsync(() => {
 		// Navigating to another course starts from a clean local state.
 		setExtraCompleted([]);
 		setActiveQuiz(null);
-		const course = await getCourse(slug);
-		if (!course) return null;
-		const links = await getCourseLessons(course.slug);
-		const [exams, yazililar] = await Promise.all([
-			getLessonExams(links.map((link) => link.lesson.documentId)),
-			yaziliForCourse(course),
-		]);
-		let completed: string[] = [];
-		if (jwt) {
-			// Opening a course while signed in counts as starting it (shows up in /derslerim).
-			startCourse(course.documentId, jwt).catch(() => {});
-			const rows = await getUserLessonProgress(undefined, jwt);
-			completed = rows.filter((row) => row.isCompleted).map((row) => row.documentId);
-		}
-		return { course, links, exams, yazililar, completed };
+		return loadCourse(slug, jwt);
 	}, [slug, jwt]);
 
 	const completedIds = useMemo(() => {
@@ -105,14 +111,13 @@ export default function CourseDetailScreen() {
 	const currentIndex = Math.max(matchedIndex, 0);
 	const current = links[currentIndex]?.lesson;
 	const totalLessons = links.length;
-	const completedLessons = links.filter((link) => completedIds.has(link.lesson.documentId)).length;
-	const isCurrentComplete = current ? completedIds.has(current.documentId) : false;
 	const exam = current ? exams[current.documentId] : undefined;
-	const thumbnail = mediaUrl(course.thumbnail?.url);
 	const coursePath = `/courses/${encodeURIComponent(slug)}${
 		ders_ismi ? `?ders_ismi=${encodeURIComponent(ders_ismi)}` : ''
 	}`;
 	const loginHref = withAppReturn('/giris', coursePath);
+
+	const goToSignIn = () => router.push(loginHref);
 
 	const selectLesson = (index: number) => {
 		const link = links[index];
@@ -138,7 +143,7 @@ export default function CourseDetailScreen() {
 
 	const openQuiz = (quiz: ApiQuiz) => {
 		if (!jwt) {
-			router.push(loginHref);
+			goToSignIn();
 			return;
 		}
 		setActiveQuiz(quiz);
@@ -149,130 +154,28 @@ export default function CourseDetailScreen() {
 			<Stack.Screen options={{ title: course.title }} />
 			<ScrollView ref={scrollRef} className="flex-1">
 				<View className="gap-6 p-4">
-					{!jwt ? (
-						<View className="rounded-xl border border-primary/30 bg-primary/10 p-4">
-							<Text className="text-sm text-primary">
-								<Text className="font-bold">Not:</Text> İlerlemeni kaydetmek için{' '}
-								<Text className="text-primary underline" onPress={() => router.push(loginHref)}>
-									giriş yap
-								</Text>
-								.
-							</Text>
-						</View>
-					) : null}
+					{jwt ? null : <SignInNote onSignIn={goToSignIn} />}
 
 					{current ? (
 						<Reveal key={current.documentId} delay={40}>
-							<View className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-black/5">
-								<YouTubePlayer
-									key={current.documentId}
-									videoURL={current.videoURL}
-									title={current.title}
-									height={220}
-									onEnded={() => void markComplete(current.documentId)}
+							<LessonCard
+								lesson={current}
+								exam={exam}
+								index={currentIndex}
+								total={totalLessons}
+								returnTo={coursePath}
+								onSelect={selectLesson}
+								onEnded={() => void markComplete(current.documentId)}
+								onQuiz={openQuiz}
+							>
+								<CompletionButton
+									signedIn={Boolean(jwt)}
+									complete={completedIds.has(current.documentId)}
+									saving={Boolean(completingId)}
+									onSignIn={goToSignIn}
+									onComplete={() => void markComplete(current.documentId)}
 								/>
-								<View className="gap-4 p-4">
-									<View>
-										{/* The video's cover already shows the title. */}
-										{current.videoURL ? null : (
-											<Text className="font-display text-lg tracking-tight text-foreground">
-												{current.title}
-											</Text>
-										)}
-										<Text className="mt-1 text-muted-foreground">{current.description}</Text>
-										{current.videoURL ? (
-											<Text className="mt-2 text-xs text-muted-foreground">
-												Video, yayınlandığı YouTube kanalından gösterilir; hakları kanal sahibine
-												aittir.
-											</Text>
-										) : null}
-									</View>
-
-									<RichText blocks={current.content} />
-
-									<LessonAttachments attachments={current.attachments} />
-
-									{exam ? (
-										<Link href={`/deneme-sinavlari/${exam.slug}`} asChild>
-											<Pressable className="flex-row items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 p-3 active:bg-primary/20">
-												<Target size={16} color={colors.primary} />
-												<Text className="flex-1 text-sm font-medium text-primary">
-													Bu konunun mini denemesini çöz: {exam.baslik}
-												</Text>
-											</Pressable>
-										</Link>
-									) : null}
-
-									<View className="flex-row flex-wrap items-center gap-2">
-										<Pressable
-											disabled={currentIndex === 0}
-											onPress={() => selectLesson(currentIndex - 1)}
-											className={cn(
-												'rounded-xl border border-input bg-card px-5 py-2.5 active:bg-muted',
-												currentIndex === 0 && 'opacity-40',
-											)}
-										>
-											<Text className="text-sm font-semibold text-foreground">Önceki</Text>
-										</Pressable>
-										<Pressable
-											disabled={currentIndex >= totalLessons - 1}
-											onPress={() => selectLesson(currentIndex + 1)}
-											className={cn(
-												'rounded-xl border border-input bg-card px-5 py-2.5 active:bg-muted',
-												currentIndex >= totalLessons - 1 && 'opacity-40',
-											)}
-										>
-											<Text className="text-sm font-semibold text-foreground">Sonraki</Text>
-										</Pressable>
-
-										{!jwt ? (
-											<Pressable
-												onPress={() => router.push(loginHref)}
-												className="rounded-xl border border-input bg-card px-5 py-2.5 active:bg-muted"
-											>
-												<Text className="text-sm font-semibold text-foreground">Giriş Yap</Text>
-											</Pressable>
-										) : isCurrentComplete ? (
-											<View className="flex-row items-center gap-2 rounded-xl bg-success/10 px-5 py-2.5">
-												<CheckCircle size={16} color={colors.success} />
-												<Text className="text-sm font-semibold text-success">Tamamlandı</Text>
-											</View>
-										) : (
-											<Pressable
-												onPress={() => void markComplete(current.documentId)}
-												disabled={Boolean(completingId)}
-												className="flex-row items-center gap-2 rounded-full bg-primary px-5 py-2.5 active:bg-primary/90 disabled:opacity-50"
-											>
-												<Circle size={16} color={colors.primaryForeground} />
-												<Text className="text-sm font-semibold text-primary-foreground">
-													{completingId ? 'Kaydediliyor...' : 'Tamamlandı İşaretle'}
-												</Text>
-											</Pressable>
-										)}
-
-										{current.quiz?.questions?.length ? (
-											<Pressable
-												onPress={() => openQuiz(current.quiz as ApiQuiz)}
-												className="flex-row items-center gap-2 rounded-xl border border-input bg-secondary px-5 py-2.5 active:bg-primary/10"
-											>
-												<Target size={16} color={colors.secondaryForeground} />
-												<Text className="text-sm font-semibold text-secondary-foreground">
-													Quiz Çöz
-												</Text>
-											</Pressable>
-										) : null}
-									</View>
-									{current.quiz?.questions?.length ? (
-										<PrintablePdfButton
-											path={`learning/quizzes/${encodeURIComponent(current.quiz.documentId)}/pdf`}
-											fileName={`ketalearn-${current.slug}-quiz.pdf`}
-											label="Quiz PDF"
-											signedOutLabel="Giriş yap, quizi PDF indir"
-											returnTo={coursePath}
-										/>
-									) : null}
-								</View>
-							</View>
+							</LessonCard>
 						</Reveal>
 					) : null}
 
@@ -285,116 +188,19 @@ export default function CourseDetailScreen() {
 					) : null}
 
 					<Reveal delay={100}>
-						<View className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5">
-							<View className="mb-3 flex-row items-center gap-2">
-								<BookOpen size={20} color={colors.foreground} />
-								<Text className="text-lg font-bold text-foreground">Bu Ders Hakkında</Text>
-							</View>
-							<Text className="mb-2 font-semibold text-foreground">Açıklama</Text>
-							<Text className="mb-4 text-muted-foreground">{course.description}</Text>
-							<View className="gap-2">
-								{course.subject ? (
-									<InfoRow icon={Target} text={`Konu: ${course.subject.title}`} />
-								) : null}
-								<InfoRow
-									icon={GraduationCap}
-									text={`Sınıf: ${(course.grades ?? []).map((grade) => grade.title).join(', ')}`}
-								/>
-								{course.duration > 0 ? (
-									<InfoRow icon={Clock} text={`Toplam Süre: ${formatDuration(course.duration)}`} />
-								) : null}
-								<InfoRow icon={BookOpen} text={`${totalLessons} Ders`} />
-							</View>
-							{thumbnail ? (
-								<Image
-									source={{ uri: thumbnail }}
-									accessibilityLabel={course.thumbnail?.alternativeText || course.title}
-									style={{ width: '100%', height: 192, borderRadius: 12, marginTop: 16 }}
-								/>
-							) : null}
-						</View>
+						<AboutCard course={course} totalLessons={totalLessons} />
 					</Reveal>
 
 					<Reveal delay={160}>
-						<View className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5">
-							<View className="flex-row items-center justify-between">
-								<Text className="text-lg font-bold text-foreground">Konular</Text>
-								<View className="rounded-full bg-muted px-2.5 py-1">
-									<Text className="text-xs font-semibold text-muted-foreground">
-										{completedLessons}/{totalLessons}
-									</Text>
-								</View>
-							</View>
-							<Text className="mt-1 mb-3 text-sm text-muted-foreground">
-								Dersteki ilerlemenizi takip edin
-							</Text>
-							<View className="gap-2">
-								{links.map((link, index) => {
-									const lesson = link.lesson;
-									const done = completedIds.has(lesson.documentId);
-									const active = index === currentIndex;
-									return (
-										<Pressable
-											key={lesson.documentId}
-											onPress={() => selectLesson(index)}
-											className={cn(
-												'flex-row items-start gap-3 rounded-xl border-2 p-3',
-												active
-													? 'border-primary bg-primary/10'
-													: 'border-transparent bg-card active:bg-muted',
-											)}
-										>
-											<View className="mt-0.5">
-												{done ? (
-													<CheckCircle size={20} color={colors.success} />
-												) : (
-													<Circle size={20} color={colors.mutedForeground} />
-												)}
-											</View>
-											<View className="flex-1">
-												<View className="flex-row items-center gap-2">
-													<Text
-														className="flex-1 text-sm font-medium text-foreground"
-														numberOfLines={1}
-													>
-														{index + 1}. {lesson.title}
-													</Text>
-													{lesson.quiz ? (
-														<View className="rounded-full border border-input px-2 py-0.5">
-															<Text className="text-xs text-muted-foreground">Quiz</Text>
-														</View>
-													) : null}
-												</View>
-												<Text className="mt-1 text-xs text-muted-foreground" numberOfLines={2}>
-													{lesson.description}
-												</Text>
-											</View>
-										</Pressable>
-									);
-								})}
-							</View>
-						</View>
+						<LessonList
+							links={links}
+							currentIndex={currentIndex}
+							completedIds={completedIds}
+							onSelect={selectLesson}
+						/>
 					</Reveal>
 
-					{yazililar.length ? (
-						<View>
-							<Text
-								accessibilityRole="header"
-								className="mb-3 font-display text-lg tracking-tight text-foreground"
-							>
-								{course.title} yazılı soruları
-							</Text>
-							<View className="flex-row flex-wrap gap-2">
-								{yazililar.map((group) => (
-									<LinkChip
-										key={yaziliPath(group)}
-										href={appHref(yaziliPath(group))}
-										label={yaziliLabel(group)}
-									/>
-								))}
-							</View>
-						</View>
-					) : null}
+					{yazililar.length ? <YaziliLinks title={course.title} groups={yazililar} /> : null}
 				</View>
 			</ScrollView>
 			{activeQuiz && jwt ? (
@@ -410,12 +216,319 @@ export default function CourseDetailScreen() {
 	);
 }
 
-function InfoRow({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
+function InfoRow({ icon: Icon, text }: Readonly<{ icon: LucideIcon; text: string }>) {
 	const colors = useThemeColors();
 	return (
 		<View className="flex-row items-center gap-2">
 			<Icon size={16} color={colors.mutedForeground} />
 			<Text className="flex-1 text-sm text-muted-foreground">{text}</Text>
+		</View>
+	);
+}
+
+function SignInNote({ onSignIn }: Readonly<{ onSignIn: () => void }>) {
+	return (
+		<View className="rounded-xl border border-primary/30 bg-primary/10 p-4">
+			<Text className="text-sm text-primary">
+				<Text className="font-bold">Not:</Text> İlerlemeni kaydetmek için{' '}
+				<Text className="text-primary underline" onPress={onSignIn}>
+					giriş yap
+				</Text>
+				.
+			</Text>
+		</View>
+	);
+}
+
+/** The open lesson: video, text, attachments, its exam and quiz. `children` is the completion button. */
+function LessonCard({
+	lesson,
+	exam,
+	index,
+	total,
+	returnTo,
+	onSelect,
+	onEnded,
+	onQuiz,
+	children,
+}: Readonly<{
+	lesson: CourseLink['lesson'];
+	exam?: CourseData['exams'][string];
+	index: number;
+	total: number;
+	returnTo: string;
+	onSelect: (index: number) => void;
+	onEnded: () => void;
+	onQuiz: (quiz: ApiQuiz) => void;
+	children: ReactNode;
+}>) {
+	const colors = useThemeColors();
+	const quiz = lesson.quiz?.questions?.length ? lesson.quiz : null;
+	return (
+		<View className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-black/5">
+			<YouTubePlayer
+				key={lesson.documentId}
+				videoURL={lesson.videoURL}
+				title={lesson.title}
+				height={220}
+				onEnded={onEnded}
+			/>
+			<View className="gap-4 p-4">
+				<View>
+					{/* The video's cover already shows the title. */}
+					{lesson.videoURL ? null : (
+						<Text className="font-display text-lg tracking-tight text-foreground">
+							{lesson.title}
+						</Text>
+					)}
+					<Text className="mt-1 text-muted-foreground">{lesson.description}</Text>
+					{lesson.videoURL ? (
+						<Text className="mt-2 text-xs text-muted-foreground">
+							Video, yayınlandığı YouTube kanalından gösterilir; hakları kanal sahibine aittir.
+						</Text>
+					) : null}
+				</View>
+
+				<RichText blocks={lesson.content} />
+
+				<LessonAttachments attachments={lesson.attachments} />
+
+				{exam ? (
+					<Link href={`/deneme-sinavlari/${exam.slug}`} asChild>
+						<Pressable className="flex-row items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 p-3 active:bg-primary/20">
+							<Target size={16} color={colors.primary} />
+							<Text className="flex-1 text-sm font-medium text-primary">
+								Bu konunun mini denemesini çöz: {exam.baslik}
+							</Text>
+						</Pressable>
+					</Link>
+				) : null}
+
+				<View className="flex-row flex-wrap items-center gap-2">
+					<Pressable
+						disabled={index === 0}
+						onPress={() => onSelect(index - 1)}
+						className={cn(
+							'rounded-xl border border-input bg-card px-5 py-2.5 active:bg-muted',
+							index === 0 && 'opacity-40',
+						)}
+					>
+						<Text className="text-sm font-semibold text-foreground">Önceki</Text>
+					</Pressable>
+					<Pressable
+						disabled={index >= total - 1}
+						onPress={() => onSelect(index + 1)}
+						className={cn(
+							'rounded-xl border border-input bg-card px-5 py-2.5 active:bg-muted',
+							index >= total - 1 && 'opacity-40',
+						)}
+					>
+						<Text className="text-sm font-semibold text-foreground">Sonraki</Text>
+					</Pressable>
+
+					{children}
+
+					{quiz ? (
+						<Pressable
+							onPress={() => onQuiz(quiz)}
+							className="flex-row items-center gap-2 rounded-xl border border-input bg-secondary px-5 py-2.5 active:bg-primary/10"
+						>
+							<Target size={16} color={colors.secondaryForeground} />
+							<Text className="text-sm font-semibold text-secondary-foreground">Quiz Çöz</Text>
+						</Pressable>
+					) : null}
+				</View>
+				{quiz ? (
+					<PrintablePdfButton
+						path={`learning/quizzes/${encodeURIComponent(quiz.documentId)}/pdf`}
+						fileName={`ketalearn-${lesson.slug}-quiz.pdf`}
+						label="Quiz PDF"
+						signedOutLabel="Giriş yap, quizi PDF indir"
+						returnTo={returnTo}
+					/>
+				) : null}
+			</View>
+		</View>
+	);
+}
+
+/** Sign in, mark the lesson as completed, or show that it is. */
+function CompletionButton({
+	signedIn,
+	complete,
+	saving,
+	onSignIn,
+	onComplete,
+}: Readonly<{
+	signedIn: boolean;
+	complete: boolean;
+	saving: boolean;
+	onSignIn: () => void;
+	onComplete: () => void;
+}>) {
+	const colors = useThemeColors();
+	if (!signedIn) {
+		return (
+			<Pressable
+				onPress={onSignIn}
+				className="rounded-xl border border-input bg-card px-5 py-2.5 active:bg-muted"
+			>
+				<Text className="text-sm font-semibold text-foreground">Giriş Yap</Text>
+			</Pressable>
+		);
+	}
+	if (complete) {
+		return (
+			<View className="flex-row items-center gap-2 rounded-xl bg-success/10 px-5 py-2.5">
+				<CheckCircle size={16} color={colors.success} />
+				<Text className="text-sm font-semibold text-success">Tamamlandı</Text>
+			</View>
+		);
+	}
+	return (
+		<Pressable
+			onPress={onComplete}
+			disabled={saving}
+			className="flex-row items-center gap-2 rounded-full bg-primary px-5 py-2.5 active:bg-primary/90 disabled:opacity-50"
+		>
+			<Circle size={16} color={colors.primaryForeground} />
+			<Text className="text-sm font-semibold text-primary-foreground">
+				{saving ? 'Kaydediliyor...' : 'Tamamlandı İşaretle'}
+			</Text>
+		</Pressable>
+	);
+}
+
+function AboutCard({
+	course,
+	totalLessons,
+}: Readonly<{ course: CourseData['course']; totalLessons: number }>) {
+	const colors = useThemeColors();
+	const thumbnail = mediaUrl(course.thumbnail?.url);
+	return (
+		<View className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5">
+			<View className="mb-3 flex-row items-center gap-2">
+				<BookOpen size={20} color={colors.foreground} />
+				<Text className="text-lg font-bold text-foreground">Bu Ders Hakkında</Text>
+			</View>
+			<Text className="mb-2 font-semibold text-foreground">Açıklama</Text>
+			<Text className="mb-4 text-muted-foreground">{course.description}</Text>
+			<View className="gap-2">
+				{course.subject ? <InfoRow icon={Target} text={`Konu: ${course.subject.title}`} /> : null}
+				<InfoRow
+					icon={GraduationCap}
+					text={`Sınıf: ${(course.grades ?? []).map((grade) => grade.title).join(', ')}`}
+				/>
+				{course.duration > 0 ? (
+					<InfoRow icon={Clock} text={`Toplam Süre: ${formatDuration(course.duration)}`} />
+				) : null}
+				<InfoRow icon={BookOpen} text={`${totalLessons} Ders`} />
+			</View>
+			{thumbnail ? (
+				<Image
+					source={{ uri: thumbnail }}
+					accessibilityLabel={course.thumbnail?.alternativeText || course.title}
+					style={{ width: '100%', height: 192, borderRadius: 12, marginTop: 16 }}
+				/>
+			) : null}
+		</View>
+	);
+}
+
+function LessonList({
+	links,
+	currentIndex,
+	completedIds,
+	onSelect,
+}: Readonly<{
+	links: CourseLink[];
+	currentIndex: number;
+	completedIds: ReadonlySet<string>;
+	onSelect: (index: number) => void;
+}>) {
+	const colors = useThemeColors();
+	const totalLessons = links.length;
+	const completedLessons = links.filter((link) => completedIds.has(link.lesson.documentId)).length;
+	return (
+		<View className="rounded-3xl border border-border bg-card p-4 shadow-sm shadow-black/5">
+			<View className="flex-row items-center justify-between">
+				<Text className="text-lg font-bold text-foreground">Konular</Text>
+				<View className="rounded-full bg-muted px-2.5 py-1">
+					<Text className="text-xs font-semibold text-muted-foreground">
+						{completedLessons}/{totalLessons}
+					</Text>
+				</View>
+			</View>
+			<Text className="mt-1 mb-3 text-sm text-muted-foreground">
+				Dersteki ilerlemenizi takip edin
+			</Text>
+			<View className="gap-2">
+				{links.map((link, index) => {
+					const lesson = link.lesson;
+					const done = completedIds.has(lesson.documentId);
+					const active = index === currentIndex;
+					return (
+						<Pressable
+							key={lesson.documentId}
+							onPress={() => onSelect(index)}
+							className={cn(
+								'flex-row items-start gap-3 rounded-xl border-2 p-3',
+								active
+									? 'border-primary bg-primary/10'
+									: 'border-transparent bg-card active:bg-muted',
+							)}
+						>
+							<View className="mt-0.5">
+								{done ? (
+									<CheckCircle size={20} color={colors.success} />
+								) : (
+									<Circle size={20} color={colors.mutedForeground} />
+								)}
+							</View>
+							<View className="flex-1">
+								<View className="flex-row items-center gap-2">
+									<Text className="flex-1 text-sm font-medium text-foreground" numberOfLines={1}>
+										{index + 1}. {lesson.title}
+									</Text>
+									{lesson.quiz ? (
+										<View className="rounded-full border border-input px-2 py-0.5">
+											<Text className="text-xs text-muted-foreground">Quiz</Text>
+										</View>
+									) : null}
+								</View>
+								<Text className="mt-1 text-xs text-muted-foreground" numberOfLines={2}>
+									{lesson.description}
+								</Text>
+							</View>
+						</Pressable>
+					);
+				})}
+			</View>
+		</View>
+	);
+}
+
+function YaziliLinks({
+	title,
+	groups,
+}: Readonly<{ title: string; groups: CourseData['yazililar'] }>) {
+	return (
+		<View>
+			<Text
+				accessibilityRole="header"
+				className="mb-3 font-display text-lg tracking-tight text-foreground"
+			>
+				{title} yazılı soruları
+			</Text>
+			<View className="flex-row flex-wrap gap-2">
+				{groups.map((group) => (
+					<LinkChip
+						key={yaziliPath(group)}
+						href={appHref(yaziliPath(group))}
+						label={yaziliLabel(group)}
+					/>
+				))}
+			</View>
 		</View>
 	);
 }

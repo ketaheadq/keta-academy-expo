@@ -30,24 +30,23 @@ function TabItem({
 	focused,
 	onPress,
 	onLongPress,
-}: {
+}: Readonly<{
 	name: string;
 	label: string;
 	Icon: LucideIcon;
 	focused: boolean;
 	onPress: () => void;
 	onLongPress: () => void;
-}) {
+}>) {
 	const reduceMotion = useReducedMotion();
 	const colors = useThemeColors();
 	const progress = useSharedValue(focused ? 1 : 0);
 
 	useEffect(() => {
+		const target = focused ? 1 : 0;
 		progress.value = reduceMotion
-			? focused
-				? 1
-				: 0
-			: withTiming(focused ? 1 : 0, { duration: 320, easing: Easing.out(Easing.cubic) });
+			? target
+			: withTiming(target, { duration: 320, easing: Easing.out(Easing.cubic) });
 	}, [focused, progress, reduceMotion]);
 
 	const pill = useAnimatedStyle(() => ({
@@ -89,7 +88,7 @@ function TabItem({
 }
 
 /** Floating card capsule above the home indicator, like the web's plain card menu bar. */
-function FloatingTabBar({ state, descriptors, emitter, navigateToTab }: TabBarProps) {
+function FloatingTabBar({ state, descriptors, emitter, navigateToTab }: Readonly<TabBarProps>) {
 	const insets = useSafeAreaInsets();
 	return (
 		<View

@@ -103,31 +103,13 @@ export default function BlogScreen() {
 				</View>
 			}
 			ListEmptyComponent={
-				loading ? (
-					<CardSkeletonList cover label="Blog yazıları yükleniyor" />
-				) : failed ? (
-					<EmptyState
-						icon={BookText}
-						title="Blog yazıları yüklenemedi"
-						description="Lütfen bağlantını kontrol edip tekrar dene."
-						actionLabel="Tekrar Dene"
-						onAction={retry}
-					/>
-				) : searching ? (
-					<EmptyState
-						icon={BookText}
-						title="Blog yazısı bulunamadı"
-						description="Aramana uyan yazı yok."
-						actionLabel="Aramayı temizle"
-						onAction={() => setQuery('')}
-					/>
-				) : (
-					<EmptyState
-						icon={BookText}
-						title="Henüz yazı yok"
-						description="Yeni yazılar eklendiğinde burada görünecek."
-					/>
-				)
+				<BlogListEmpty
+					loading={loading}
+					failed={failed}
+					searching={searching}
+					onRetry={retry}
+					onClear={() => setQuery('')}
+				/>
 			}
 			renderItem={({ item }) => (
 				<BlogCard
@@ -139,6 +121,52 @@ export default function BlogScreen() {
 					}}
 				/>
 			)}
+		/>
+	);
+}
+
+/** What the list shows instead of posts: loading, failed, nothing found or nothing published. */
+function BlogListEmpty({
+	loading,
+	failed,
+	searching,
+	onRetry,
+	onClear,
+}: Readonly<{
+	loading: boolean;
+	failed: boolean;
+	searching: boolean;
+	onRetry: () => void;
+	onClear: () => void;
+}>) {
+	if (loading) return <CardSkeletonList cover label="Blog yazıları yükleniyor" />;
+	if (failed) {
+		return (
+			<EmptyState
+				icon={BookText}
+				title="Blog yazıları yüklenemedi"
+				description="Lütfen bağlantını kontrol edip tekrar dene."
+				actionLabel="Tekrar Dene"
+				onAction={onRetry}
+			/>
+		);
+	}
+	if (searching) {
+		return (
+			<EmptyState
+				icon={BookText}
+				title="Blog yazısı bulunamadı"
+				description="Aramana uyan yazı yok."
+				actionLabel="Aramayı temizle"
+				onAction={onClear}
+			/>
+		);
+	}
+	return (
+		<EmptyState
+			icon={BookText}
+			title="Henüz yazı yok"
+			description="Yeni yazılar eklendiğinde burada görünecek."
 		/>
 	);
 }

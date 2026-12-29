@@ -6,7 +6,7 @@ import { useAsync } from '@/hooks/use-async';
 import { getMyDenemeResults, type MyDenemeResult } from '@/lib/deneme';
 import { formatDateTR, formatNumberTR } from '@/lib/utils';
 
-function ResultRow({ result }: { result: MyDenemeResult }) {
+function ResultRow({ result }: Readonly<{ result: MyDenemeResult }>) {
 	const router = useRouter();
 	const { denemeSlug, rapor } = result;
 	return (
@@ -40,7 +40,7 @@ function ResultRow({ result }: { result: MyDenemeResult }) {
 }
 
 /** "Derslerim": the exams the member solved while signed in, newest first, with their reports. */
-export function MyExamResults({ jwt }: { jwt: string }) {
+export function MyExamResults({ jwt }: Readonly<{ jwt: string }>) {
 	const { data, loading, error, reload } = useAsync(() => getMyDenemeResults(jwt), [jwt]);
 	if (loading && !data) return null;
 	return (

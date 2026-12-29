@@ -1,0 +1,56 @@
+# A course page works without an account: moving between lessons, and the way to sign in.
+# A blog post opens from the Blog tab.
+appId: cloud.ketalearn.app
+name: Course page and blog post
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: "tab-courses"
+- extendedWaitUntil:
+    visible:
+      id: "courses-count"
+    timeout: 20000
+- tapOn:
+    text: "Derslere başla"
+    index: 0
+- extendedWaitUntil:
+    visible: "Not: İlerlemeni kaydetmek için giriş yap."
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Sonraki"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Sonraki"
+- scrollUntilVisible:
+    element: "Bu Ders Hakkında"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Dersteki ilerlemenizi takip edin"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Giriş Yap"
+    direction: UP
+    centerElement: true
+- tapOn: "Giriş Yap"
+- extendedWaitUntil:
+    visible: "Google ile Devam Et"
+    timeout: 10000
+- back
+- back
+- tapOn:
+    id: "tab-blog"
+- extendedWaitUntil:
+    visible:
+      id: "blog-count"
+    timeout: 20000
+- tapOn:
+    text: ".*Yazıyı oku"
+    index: 0
+- extendedWaitUntil:
+    notVisible:
+      id: "blog-count"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ".*dk okuma.*"
+    timeout: 20000
+- assertNotVisible: "Blog verisi yüklenirken bir hata oluştu.*"

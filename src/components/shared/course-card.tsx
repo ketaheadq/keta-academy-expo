@@ -23,6 +23,108 @@ function coverUrl(image?: ApiImage | null): string | null {
 	return mediaUrl(formats?.medium?.url ?? formats?.small?.url ?? image.url);
 }
 
+/** Subject on the left, "Popüler" on the right. */
+function CoverBadges({
+	course,
+	subjectClassName,
+	subjectColor: background,
+}: Readonly<{ course: ApiCourse; subjectClassName?: string; subjectColor?: string }>) {
+	return (
+		<>
+			{course.subject?.title ? (
+				<View
+					className={cn('rounded-full px-3 py-1', subjectClassName)}
+					style={background ? { backgroundColor: background } : undefined}
+				>
+					<Text className="text-xs font-semibold text-white">{course.subject.title}</Text>
+				</View>
+			) : (
+				<View />
+			)}
+			{course.isPopular ? (
+				<View className="rounded-full bg-accent px-3 py-1">
+					<Text className="text-xs font-semibold text-accent-foreground">Popüler</Text>
+				</View>
+			) : null}
+		</>
+	);
+}
+
+/** "9–12. sınıf" for a course of several grades, else null. */
+function gradeRange(grades: number[]): string | null {
+	return grades.length > 1 ? `${grades[0]}–${grades[grades.length - 1]}. sınıf` : null;
+}
+
+/** The uploaded cover with its badges. */
+function PhotoCover({ course, uri }: Readonly<{ course: ApiCourse; uri: string }>) {
+	const grades = courseGradeNumbers(course);
+	const grade = grades[0];
+	return (
+		<View className="aspect-video w-full bg-secondary">
+			<Image source={{ uri }} accessibilityIgnoresInvertColors className="size-full" />
+			<View className="absolute inset-x-3 top-3 flex-row items-center justify-between gap-2">
+				<CoverBadges course={course} subjectColor={subjectColor(course.subject)} />
+			</View>
+			{grade ? (
+				<View className="absolute bottom-3 left-3 rounded-full bg-card/95 px-3 py-1">
+					<Text className="text-xs font-bold text-card-foreground">
+						{gradeRange(grades) ?? `${grade}. sınıf`} · {schoolLevel(grade)}
+					</Text>
+				</View>
+			) : null}
+		</View>
+	);
+}
+
+/** The cover drawn for a course without an image: its grade, large, on the subject's color. */
+function DrawnCover({ course }: Readonly<{ course: ApiCourse }>) {
+	const grades = courseGradeNumbers(course);
+	const grade = grades[0];
+	const mark = String(grade ?? course.subject?.title.charAt(0) ?? course.title.charAt(0));
+	return (
+		<View
+			className="h-40 justify-between overflow-hidden p-5"
+			style={{ backgroundColor: subjectColor(course.subject) }}
+		>
+			<Text
+				aria-hidden
+				className="absolute -right-2 -bottom-16 font-display-bold text-[180px] leading-[200px] text-white opacity-15"
+			>
+				{mark}
+			</Text>
+			<View className="flex-row items-center justify-between gap-2">
+				<CoverBadges course={course} subjectClassName="bg-white/20" />
+			</View>
+			<View className="flex-row items-baseline gap-2">
+				<Text className="font-display-bold text-[44px] leading-[48px] text-white">{mark}</Text>
+				{grade ? (
+					<Text className="text-sm font-semibold text-white">
+						{gradeRange(grades) ?? 'Sınıf'} · {schoolLevel(grade)}
+					</Text>
+				) : null}
+			</View>
+		</View>
+	);
+}
+
+function CourseProgressBar({ title, progress }: Readonly<{ title: string; progress: number }>) {
+	return (
+		<View className="gap-2">
+			<View className="flex-row items-center justify-between">
+				<Text className="text-xs font-semibold text-foreground">
+					{progress === 100 ? 'Tamamlandı' : 'Devam ediyorsun'}
+				</Text>
+				<Text className="text-xs font-semibold text-foreground">%{progress}</Text>
+			</View>
+			<AnimatedProgress
+				progress={progress}
+				tone="primary"
+				accessibilityLabel={`${title} ilerlemesi`}
+			/>
+		</View>
+	);
+}
+
 /**
  * Course card, as on the web: the course's uploaded thumbnail with subject and grade
  * badges on it; a course without one gets a cover drawn in its subject's color.
@@ -33,25 +135,19 @@ export function CourseCard({
 	hasJwt,
 	onPress,
 	className,
-}: {
+}: Readonly<{
 	course: ApiCourse;
 	/** 0-100, or null when progress hasn't loaded / the user is signed out. */
 	progress?: number | null;
 	hasJwt?: boolean;
 	onPress?: () => void;
 	className?: string;
-}) {
+}>) {
 	const colors = useThemeColors();
 	const lessonCount = course.course_lessons?.length ?? 0;
 	const done = progress === 100;
 	const label = courseButtonLabel(progress ?? null, !!hasJwt);
 
-	const color = subjectColor(course.subject);
-	const grades = courseGradeNumbers(course);
-	const grade = grades[0] ?? null;
-	const gradeLabel =
-		grades.length > 1 ? `${grades[0]}–${grades[grades.length - 1]}. sınıf` : grade ? 'Sınıf' : null;
-	const coverMark = String(grade ?? course.subject?.title.charAt(0) ?? course.title.charAt(0));
 	const cover = coverUrl(course.thumbnail) ?? coverUrl(course.image);
 
 	return (
@@ -66,70 +162,7 @@ export function CourseCard({
 				)}
 				style={SHADOW_FLOAT}
 			>
-				{cover ? (
-					<View className="aspect-video w-full bg-secondary">
-						<Image source={{ uri: cover }} accessibilityIgnoresInvertColors className="size-full" />
-						<View className="absolute inset-x-3 top-3 flex-row items-center justify-between gap-2">
-							{course.subject?.title ? (
-								<View className="rounded-full px-3 py-1" style={{ backgroundColor: color }}>
-									<Text className="text-xs font-semibold text-white">{course.subject.title}</Text>
-								</View>
-							) : (
-								<View />
-							)}
-							{course.isPopular ? (
-								<View className="rounded-full bg-accent px-3 py-1">
-									<Text className="text-xs font-semibold text-accent-foreground">Popüler</Text>
-								</View>
-							) : null}
-						</View>
-						{gradeLabel ? (
-							<View className="absolute bottom-3 left-3 rounded-full bg-card/95 px-3 py-1">
-								<Text className="text-xs font-bold text-card-foreground">
-									{grades.length > 1 ? gradeLabel : `${grade}. sınıf`}
-									{grade ? ` · ${schoolLevel(grade)}` : ''}
-								</Text>
-							</View>
-						) : null}
-					</View>
-				) : (
-					<View
-						className="h-40 justify-between overflow-hidden p-5"
-						style={{ backgroundColor: color }}
-					>
-						<Text
-							aria-hidden
-							className="absolute -right-2 -bottom-16 font-display-bold text-[180px] leading-[200px] text-white opacity-15"
-						>
-							{coverMark}
-						</Text>
-						<View className="flex-row items-center justify-between gap-2">
-							{course.subject?.title ? (
-								<View className="rounded-full bg-white/20 px-3 py-1">
-									<Text className="text-xs font-semibold text-white">{course.subject.title}</Text>
-								</View>
-							) : (
-								<View />
-							)}
-							{course.isPopular ? (
-								<View className="rounded-full bg-accent px-3 py-1">
-									<Text className="text-xs font-semibold text-accent-foreground">Popüler</Text>
-								</View>
-							) : null}
-						</View>
-						<View className="flex-row items-baseline gap-2">
-							<Text className="font-display-bold text-[44px] leading-[48px] text-white">
-								{coverMark}
-							</Text>
-							{gradeLabel ? (
-								<Text className="text-sm font-semibold text-white">
-									{gradeLabel}
-									{grade ? ` · ${schoolLevel(grade)}` : ''}
-								</Text>
-							) : null}
-						</View>
-					</View>
-				)}
+				{cover ? <PhotoCover course={course} uri={cover} /> : <DrawnCover course={course} />}
 
 				<View className="gap-3 p-5">
 					<Text
@@ -157,21 +190,7 @@ export function CourseCard({
 						</View>
 					</View>
 
-					{progress && progress > 0 ? (
-						<View className="gap-2">
-							<View className="flex-row items-center justify-between">
-								<Text className="text-xs font-semibold text-foreground">
-									{done ? 'Tamamlandı' : 'Devam ediyorsun'}
-								</Text>
-								<Text className="text-xs font-semibold text-foreground">%{progress}</Text>
-							</View>
-							<AnimatedProgress
-								progress={progress}
-								tone="primary"
-								accessibilityLabel={`${course.title} ilerlemesi`}
-							/>
-						</View>
-					) : null}
+					{progress ? <CourseProgressBar title={course.title} progress={progress} /> : null}
 
 					<View
 						className={cn(

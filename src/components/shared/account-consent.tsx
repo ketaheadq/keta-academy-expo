@@ -52,10 +52,10 @@ type AccountConsent = ReturnType<typeof useAccountConsent>;
 export function AccountConsentFields({
 	consent,
 	note,
-}: {
+}: Readonly<{
 	consent: AccountConsent;
 	note?: string;
-}) {
+}>) {
 	const router = useRouter();
 	const colors = useThemeColors();
 	const reduceMotion = useReducedMotion();
@@ -141,18 +141,15 @@ export function AccountConsentFields({
 	);
 }
 
-function CheckBox({ checked, invalid }: { checked: boolean; invalid: boolean }) {
+function CheckBox({ checked, invalid }: Readonly<{ checked: boolean; invalid: boolean }>) {
 	const colors = useThemeColors();
 
 	return (
 		<View
 			className={cn(
 				'mt-0.5 size-5 shrink-0 items-center justify-center rounded border-2',
-				checked
-					? 'border-primary bg-primary'
-					: invalid
-						? 'border-destructive bg-card'
-						: 'border-input bg-card',
+				checked ? 'border-primary bg-primary' : 'border-input bg-card',
+				!checked && invalid && 'border-destructive',
 			)}
 		>
 			{checked ? <Check size={14} color={colors.primaryForeground} strokeWidth={3} /> : null}

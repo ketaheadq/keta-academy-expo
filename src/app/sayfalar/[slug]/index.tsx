@@ -40,7 +40,7 @@ function ItemListing<T extends ListableItem>({
 	emptyDescription,
 	emptyIcon,
 	renderItem,
-}: {
+}: Readonly<{
 	items: T[];
 	search: string;
 	onSearchChange: (value: string) => void;
@@ -50,7 +50,7 @@ function ItemListing<T extends ListableItem>({
 	emptyDescription: string;
 	emptyIcon?: typeof GraduationCap;
 	renderItem: (item: T) => ReactElement;
-}) {
+}>) {
 	const colors = useThemeColors();
 	const term = normalizeTurkish(search.trim());
 	const filtered = term

@@ -21,12 +21,12 @@ export function VeliForm({
 	denemeBaslik,
 	kaynak,
 	onSuccess,
-}: {
+}: Readonly<{
 	raporAnahtari: string;
 	denemeBaslik: string;
 	kaynak: string;
 	onSuccess?: () => void;
-}) {
+}>) {
 	const colors = useThemeColors();
 	const [adSoyad, setAdSoyad] = useState('');
 	const [telefon, setTelefon] = useState('');

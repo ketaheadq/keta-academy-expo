@@ -18,7 +18,7 @@ export function PrintablePdfButton({
 	signedOutLabel,
 	returnTo,
 	onDownloaded,
-}: {
+}: Readonly<{
 	path: string;
 	fileName: string;
 	label: string;
@@ -26,7 +26,7 @@ export function PrintablePdfButton({
 	/** Where to come back after signing in; this screen when left out. */
 	returnTo?: string;
 	onDownloaded?: () => void;
-}) {
+}>) {
 	const jwt = useJWT();
 	const router = useRouter();
 	const pathname = usePathname();

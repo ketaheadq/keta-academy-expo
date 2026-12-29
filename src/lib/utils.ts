@@ -151,11 +151,23 @@ export function formatDateTR(value?: string | Date | null, long = false): string
 		.padStart(2, '0')}.${date.getFullYear()}`;
 }
 
+/** "-1234567" → "-1.234.567"; anything but a plain whole number is returned as it is. */
+function groupThousands(int: string): string {
+	if (!/^-?\d+$/.test(int)) return int;
+	const sign = int.startsWith('-') ? '-' : '';
+	const digits = int.slice(sign.length);
+	const groups: string[] = [];
+	for (let end = digits.length; end > 0; end -= 3) {
+		groups.unshift(digits.slice(Math.max(0, end - 3), end));
+	}
+	return sign + groups.join('.');
+}
+
 /** tr-TR thousands separator ("1234" → "1.234"). */
 export function formatNumberTR(value?: number | null): string {
 	if (value == null) return '';
 	const [int, dec] = value.toString().split('.');
-	const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+	const grouped = groupThousands(int);
 	return dec ? `${grouped},${dec}` : grouped;
 }
 

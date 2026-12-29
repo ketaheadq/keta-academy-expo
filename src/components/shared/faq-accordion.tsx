@@ -10,10 +10,10 @@ export type FaqItem = { question: string; answer: string };
 export function FaqAccordion({
 	items,
 	initialOpen = -1,
-}: {
+}: Readonly<{
 	items: FaqItem[];
 	initialOpen?: number;
-}) {
+}>) {
 	const colors = useThemeColors();
 	const [openIndex, setOpenIndex] = useState(initialOpen);
 

@@ -132,14 +132,16 @@ export default function TutoringListScreen() {
 		setSelectedSubject('all');
 	};
 
+	// Tutors already on screen stay there while the list reloads, or when the reload fails.
+	const waiting = loading && !data;
+	const failed = !loading && error && !data;
+
 	return (
 		<View className="flex-1">
 			<Stack.Screen options={{ title: 'Özel Ders' }} />
-			{loading && !data ? (
-				<LoadingState />
-			) : error && !data ? (
-				<ErrorState message={error} onRetry={reload} />
-			) : (
+			{waiting ? <LoadingState /> : null}
+			{failed ? <ErrorState message={error} onRetry={reload} /> : null}
+			{waiting || failed ? null : (
 				<ScrollView ref={scrollRef} className="flex-1" showsVerticalScrollIndicator={false}>
 					<PageTitle
 						title="Öğretmeninizle"

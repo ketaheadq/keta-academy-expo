@@ -13,7 +13,7 @@ import {
 	type YaziliGroup,
 } from '@/lib/yazili';
 
-function GradeSection({ sinif, groups }: { sinif: number; groups: YaziliGroup[] }) {
+function GradeSection({ sinif, groups }: Readonly<{ sinif: number; groups: YaziliGroup[] }>) {
 	const dersler = [...new Map(groups.map((group) => [group.dersSlug, group])).values()];
 	return (
 		<Section title={`${sinifLabel(sinif)} yazılı soruları`}>

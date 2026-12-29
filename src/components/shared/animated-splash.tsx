@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { type DimensionValue, Image, StyleSheet, Text, View } from 'react-native';
 import Animated, {
 	Easing,
-	runOnJS,
 	useAnimatedStyle,
 	useReducedMotion,
 	useSharedValue,
@@ -10,6 +9,7 @@ import Animated, {
 	withRepeat,
 	withTiming,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 const splashIcon = require('@/assets/images/splash.png');
 
@@ -32,7 +32,10 @@ const PARTICLES = [
 	{ left: '15%', top: '43%', size: 4, delay: 360, duration: 2700, driftX: 10, driftY: -20 },
 ] as const;
 
-export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: () => void }) {
+export function AnimatedSplash({
+	ready,
+	onFinish,
+}: Readonly<{ ready: boolean; onFinish: () => void }>) {
 	const reduceMotion = useReducedMotion();
 	const opacity = useSharedValue(1);
 	const copyOpacity = useSharedValue(reduceMotion ? 1 : 0);
@@ -57,7 +60,7 @@ export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: 
 			reduceMotion ? 180 : 850,
 			withTiming(0, { duration: reduceMotion ? 0 : 360 }, (finished) => {
 				'worklet';
-				if (finished) runOnJS(onFinish)();
+				if (finished) scheduleOnRN(onFinish);
 			}),
 		);
 	}, [onFinish, opacity, ready, reduceMotion]);
@@ -117,7 +120,7 @@ export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: 
 	);
 }
 
-function ParticleField({ reduceMotion }: { reduceMotion: boolean }) {
+function ParticleField({ reduceMotion }: Readonly<{ reduceMotion: boolean }>) {
 	return (
 		<View pointerEvents="none" style={StyleSheet.absoluteFill}>
 			{PARTICLES.map((particle, index) => (
@@ -136,7 +139,7 @@ function Particle({
 	driftX,
 	driftY,
 	reduceMotion,
-}: {
+}: Readonly<{
 	left: DimensionValue;
 	top: DimensionValue;
 	size: number;
@@ -145,7 +148,7 @@ function Particle({
 	driftX: number;
 	driftY: number;
 	reduceMotion: boolean;
-}) {
+}>) {
 	const progress = useSharedValue(0);
 
 	useEffect(() => {
@@ -192,7 +195,7 @@ function OrbitRing({
 	height,
 	duration,
 	color,
-}: {
+}: Readonly<{
 	reduceMotion: boolean;
 	reverse?: boolean;
 	delay?: number;
@@ -201,7 +204,7 @@ function OrbitRing({
 	height: number;
 	duration: number;
 	color: string;
-}) {
+}>) {
 	const rotation = useSharedValue(initialRotation);
 	const ringOpacity = useSharedValue(reduceMotion ? 1 : 0);
 
@@ -246,7 +249,7 @@ function OrbitRing({
 	);
 }
 
-function PulseRing({ reduceMotion }: { reduceMotion: boolean }) {
+function PulseRing({ reduceMotion }: Readonly<{ reduceMotion: boolean }>) {
 	const progress = useSharedValue(0);
 
 	useEffect(() => {
@@ -283,7 +286,7 @@ function PulseRing({ reduceMotion }: { reduceMotion: boolean }) {
 	);
 }
 
-function LoadingLine({ reduceMotion }: { reduceMotion: boolean }) {
+function LoadingLine({ reduceMotion }: Readonly<{ reduceMotion: boolean }>) {
 	const progress = useSharedValue(0);
 
 	useEffect(() => {

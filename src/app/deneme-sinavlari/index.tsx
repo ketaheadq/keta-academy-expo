@@ -56,11 +56,9 @@ export default function DenemeSinavlariScreen() {
 	return (
 		<>
 			<Stack.Screen options={{ title: 'Deneme Sınavları' }} />
-			{loading ? (
-				<LoadingState />
-			) : error ? (
-				<ErrorState message={error} onRetry={reload} />
-			) : (
+			{loading ? <LoadingState /> : null}
+			{!loading && error ? <ErrorState message={error} onRetry={reload} /> : null}
+			{loading || error ? null : (
 				<ScrollView
 					testID="exams-scroll"
 					className="flex-1"

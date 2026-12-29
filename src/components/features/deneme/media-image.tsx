@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { Image } from '@/components/ui/image';
 import { type Media, resolveMedia } from '@/lib/deneme';
 
-export function MediaImage({ media, className }: { media: Media; className?: string }) {
+export function MediaImage({ media, className }: Readonly<{ media: Media; className?: string }>) {
 	const resolved = resolveMedia(media);
 	if (!resolved?.url) return null;
 	return (

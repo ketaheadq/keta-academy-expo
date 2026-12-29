@@ -6,7 +6,7 @@ import type { ApiVideo } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { cn, extractYouTubeVideoId, formatDateTR } from '@/lib/utils';
 
-export function VideoPage({ video }: { video: ApiVideo }) {
+export function VideoPage({ video }: Readonly<{ video: ApiVideo }>) {
 	const colors = useThemeColors();
 	const allVideos = useMemo(() => [video, ...(video.related_datas ?? [])], [video]);
 	const [currentIndex, setCurrentIndex] = useState(0);

@@ -10,7 +10,7 @@ import { appHref } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import { type YaziliGroup, yaziliDonemi, yaziliLabel, yaziliPath } from '@/lib/yazili';
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
 	return (
 		<View className="px-5 pb-10">
 			<Text
@@ -25,7 +25,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
 }
 
 /** A link inside a sentence. */
-export function InlineLink({ href, children }: { href: Href; children: ReactNode }) {
+export function InlineLink({ href, children }: Readonly<{ href: Href; children: ReactNode }>) {
 	const router = useRouter();
 	return (
 		<Text
@@ -39,7 +39,11 @@ export function InlineLink({ href, children }: { href: Href; children: ReactNode
 }
 
 /** A rounded link, used for lists of grades and subjects. */
-export function LinkChip({ href, label, testID }: { href: Href; label: string; testID?: string }) {
+export function LinkChip({
+	href,
+	label,
+	testID,
+}: Readonly<{ href: Href; label: string; testID?: string }>) {
 	const router = useRouter();
 	return (
 		<Pressable
@@ -54,7 +58,7 @@ export function LinkChip({ href, label, testID }: { href: Href; label: string; t
 }
 
 /** A link card to one yazılı page: when it is held, its topics and its number of questions. */
-export function YaziliCard({ group, title }: { group: YaziliGroup; title?: string }) {
+export function YaziliCard({ group, title }: Readonly<{ group: YaziliGroup; title?: string }>) {
 	const router = useRouter();
 	const colors = useThemeColors();
 	const soru = group.denemeler.reduce((total, deneme) => total + deneme.soruSayisi, 0);
@@ -91,7 +95,7 @@ export function YaziliCard({ group, title }: { group: YaziliGroup; title?: strin
 	);
 }
 
-export function TopicList({ topics }: { topics: string[] }) {
+export function TopicList({ topics }: Readonly<{ topics: string[] }>) {
 	return (
 		<View className="gap-1.5">
 			{topics.map((topic) => (
@@ -105,7 +109,7 @@ export function TopicList({ topics }: { topics: string[] }) {
 }
 
 /** The first questions of an exam, without answers, so a student sees the level first. */
-export function SoruOnizleme({ sorular }: { sorular: Soru[] }) {
+export function SoruOnizleme({ sorular }: Readonly<{ sorular: Soru[] }>) {
 	return (
 		<View className="gap-4">
 			{sorular.map((soru) => (

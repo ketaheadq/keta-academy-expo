@@ -111,7 +111,7 @@ const HEADING_CLASS: Record<number, string> = {
 	6: 'mb-2 font-semibold text-sm text-foreground',
 };
 
-function Block({ block, index }: { block: ApiBlock; index: number }) {
+function Block({ block, index }: Readonly<{ block: ApiBlock; index: number }>) {
 	const colors = useThemeColors();
 	const children = block.children as InlineChild[] | undefined;
 	const key = `block-${index}`;
@@ -208,7 +208,7 @@ function Block({ block, index }: { block: ApiBlock; index: number }) {
  * Renders the API's rich-text blocks with native components, mirroring the web app's
  * `BlocksRenderer` configuration (paragraph, heading, list, quote, code, image, link).
  */
-export function RichText({ blocks }: { blocks?: ApiBlock[] | null }) {
+export function RichText({ blocks }: Readonly<{ blocks?: ApiBlock[] | null }>) {
 	if (!blocks?.length) return null;
 	return (
 		<View>

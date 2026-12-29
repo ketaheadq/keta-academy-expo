@@ -53,11 +53,11 @@ function WebYouTubePlayer({
 	videoId,
 	onEnded,
 	onError,
-}: {
+}: Readonly<{
 	videoId: string;
 	onEnded: () => void;
 	onError: () => void;
-}) {
+}>) {
 	const frameRef = useRef<HTMLIFrameElement>(null);
 	const startListening = React.useCallback(() => {
 		frameRef.current?.contentWindow?.postMessage(
@@ -68,11 +68,9 @@ function WebYouTubePlayer({
 
 	React.useEffect(() => {
 		const handleMessage = (event: MessageEvent) => {
-			if (
-				event.origin !== 'https://www.youtube.com' ||
-				event.source !== frameRef.current?.contentWindow
-			)
-				return;
+			const player = frameRef.current?.contentWindow;
+			if (!player || event.source !== player) return;
+			if (event.origin !== 'https://www.youtube.com') return;
 			try {
 				const payload = JSON.parse(event.data);
 				if (payload.event === 'listening') {
@@ -120,13 +118,13 @@ export function YouTubePlayer({
 	title,
 	height = 220,
 	onEnded,
-}: {
+}: Readonly<{
 	videoURL?: string | null;
 	/** Shown on our own cover: YouTube's thumbnail belongs to the channel. */
 	title?: string;
 	height?: number;
 	onEnded?: () => void;
-}) {
+}>) {
 	const colors = useThemeColors();
 	const videoId = useMemo(() => extractYouTubeVideoId(videoURL), [videoURL]);
 	const [playing, setPlaying] = useState(false);

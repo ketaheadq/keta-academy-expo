@@ -10,11 +10,11 @@ export function YaziliScreen<T>({
 	title,
 	state,
 	children,
-}: {
+}: Readonly<{
 	title: string;
 	state: { data: T | null; loading: boolean; error: string | null; reload: () => void };
 	children: (data: T) => ReactNode;
-}) {
+}>) {
 	const router = useRouter();
 	const { data, loading, error, reload } = state;
 

@@ -177,13 +177,13 @@ function Bolum({
 	aciklama,
 	kayitlar,
 	kontrol,
-}: {
+}: Readonly<{
 	icon: LucideIcon;
 	baslik: string;
 	aciklama: string;
 	kayitlar: Kayit[];
 	kontrol?: ReactNode;
-}) {
+}>) {
 	const colors = useThemeColors();
 
 	return (

@@ -21,12 +21,12 @@ function ShortcutRow({
 	title,
 	text,
 	onPress,
-}: {
+}: Readonly<{
 	icon: LucideIcon;
 	title: string;
 	text: string;
 	onPress: () => void;
-}) {
+}>) {
 	const colors = useThemeColors();
 	return (
 		<Pressable

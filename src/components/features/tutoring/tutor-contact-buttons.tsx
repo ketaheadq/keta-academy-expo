@@ -11,11 +11,11 @@ export function TutorContactButtons({
 	tutor,
 	fallbackPhone = null,
 	compact = false,
-}: {
+}: Readonly<{
 	tutor: ApiTutoringProfile;
 	fallbackPhone?: string | null;
 	compact?: boolean;
-}) {
+}>) {
 	const colors = useThemeColors();
 	const phone = tutor.phone || fallbackPhone;
 	const whatsapp = whatsappUrl(phone, tutorWhatsappMessage(tutor.name));

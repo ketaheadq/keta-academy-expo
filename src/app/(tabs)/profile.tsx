@@ -121,7 +121,8 @@ export default function ProfileScreen() {
 					</Text>
 					{user?.email ? (
 						<Text className="mt-1 text-center text-sm text-bone/65">{user.email}</Text>
-					) : user ? null : (
+					) : null}
+					{user ? null : (
 						<Text className="mt-2 text-center text-sm leading-relaxed text-bone/65">
 							Giriş yap; ilerlemen kaydedilsin, kaldığın yerden devam et.
 						</Text>
@@ -271,11 +272,11 @@ function MenuSection({
 	entries,
 	onNavigate,
 	delay,
-}: {
+}: Readonly<{
 	entries: MenuEntry[];
 	onNavigate: (href: Href) => void;
 	delay: number;
-}) {
+}>) {
 	const colors = useThemeColors();
 	return (
 		<Reveal delay={delay}>
@@ -299,12 +300,12 @@ function ProfileItem({
 	label,
 	last = false,
 	onPress,
-}: {
+}: Readonly<{
 	icon: React.ReactNode;
 	label: string;
 	last?: boolean;
 	onPress?: () => void;
-}) {
+}>) {
 	const colors = useThemeColors();
 	return (
 		<Pressable

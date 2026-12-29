@@ -5,7 +5,7 @@ import type { PropsWithChildren } from 'react';
 // web page during static rendering.
 // The contents of this function only run in Node.js environments and
 // do not have access to the DOM or browser APIs.
-export default function Root({ children }: PropsWithChildren) {
+export default function Root({ children }: Readonly<PropsWithChildren>) {
 	// Since SDK 58 the router hands the page's stylesheets, scripts and metadata to the root
 	// HTML as nodes; a root that leaves them out serves a page with no CSS and no JavaScript.
 	const { htmlAttributes, bodyAttributes, headNodes, bodyNodes } = useServerDocumentContext();

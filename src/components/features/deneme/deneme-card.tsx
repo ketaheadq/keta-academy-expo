@@ -6,7 +6,10 @@ import { type DenemeSummary, SINAV_TURU_LABEL } from '@/lib/deneme';
 import { useThemeColors } from '@/lib/theme';
 import { cn, formatNumberTR } from '@/lib/utils';
 
-export function DenemeCard({ deneme, onPress }: { deneme: DenemeSummary; onPress: () => void }) {
+export function DenemeCard({
+	deneme,
+	onPress,
+}: Readonly<{ deneme: DenemeSummary; onPress: () => void }>) {
 	const colors = useThemeColors();
 	return (
 		<Reveal>
@@ -64,7 +67,10 @@ export function DenemeCard({ deneme, onPress }: { deneme: DenemeSummary; onPress
 	);
 }
 
-function Badge({ label, tone = 'slate' }: { label: string; tone?: 'slate' | 'blue' | 'outline' }) {
+function Badge({
+	label,
+	tone = 'slate',
+}: Readonly<{ label: string; tone?: 'slate' | 'blue' | 'outline' }>) {
 	return (
 		<View
 			className={cn(

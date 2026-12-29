@@ -14,10 +14,10 @@ import { cn } from '@/lib/utils';
 export function Skeleton({
 	className,
 	style,
-}: {
+}: Readonly<{
 	className?: string;
 	style?: StyleProp<ViewStyle>;
-}) {
+}>) {
 	const reduceMotion = useReducedMotion();
 	const pulse = useSharedValue(1);
 
@@ -45,7 +45,7 @@ export function Skeleton({
  * of text and the action bar. Matches `CourseCard` / `BlogCard` (with a cover) and
  * `DenemeCard` (without), so the list does not jump when the real cards arrive.
  */
-export function CardSkeleton({ cover = false }: { cover?: boolean }) {
+export function CardSkeleton({ cover = false }: Readonly<{ cover?: boolean }>) {
 	return (
 		<View className="overflow-hidden rounded-[22px] border border-border bg-card">
 			{cover ? <Skeleton className="aspect-video w-full rounded-none" /> : null}
@@ -70,11 +70,11 @@ export function CardSkeletonList({
 	count = 3,
 	cover = false,
 	label = 'Yükleniyor',
-}: {
+}: Readonly<{
 	count?: number;
 	cover?: boolean;
 	label?: string;
-}) {
+}>) {
 	return (
 		<View
 			accessible

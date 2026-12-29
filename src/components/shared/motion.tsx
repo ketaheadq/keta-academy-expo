@@ -17,12 +17,12 @@ export function Reveal({
 	delay = 0,
 	distance = 14,
 	style,
-}: {
+}: Readonly<{
 	children: ReactNode;
 	delay?: number;
 	distance?: number;
 	style?: StyleProp<ViewStyle>;
-}) {
+}>) {
 	const reduceMotion = useReducedMotion();
 	const progress = useSharedValue(reduceMotion ? 1 : 0);
 
@@ -47,14 +47,14 @@ export function AnimatedProgress({
 	tone = 'primary',
 	color: requestedColor,
 	accessibilityLabel = 'İlerleme',
-}: {
+}: Readonly<{
 	progress: number;
 	className?: string;
 	trackClassName?: string;
 	tone?: 'primary' | 'success';
 	color?: string;
 	accessibilityLabel?: string;
-}) {
+}>) {
 	const colors = useThemeColors();
 	const reduceMotion = useReducedMotion();
 	const color = requestedColor ?? (tone === 'success' ? colors.success : colors.primary);
@@ -90,7 +90,9 @@ export function AnimatedProgress({
 	);
 }
 
-export function LearningLoader({ label = 'Öğrenmeye hazırlanıyor...' }: { label?: string }) {
+export function LearningLoader({
+	label = 'Öğrenmeye hazırlanıyor...',
+}: Readonly<{ label?: string }>) {
 	const colors = useThemeColors();
 	const reduceMotion = useReducedMotion();
 
@@ -118,11 +120,11 @@ function LearningDot({
 	index,
 	reduceMotion,
 	color,
-}: {
+}: Readonly<{
 	index: number;
 	reduceMotion: boolean;
 	color: string;
-}) {
+}>) {
 	const progress = useSharedValue(0.35);
 
 	useEffect(() => {
@@ -189,12 +191,12 @@ function ConfettiPiece({
 	delay,
 	rotate,
 	x,
-}: {
+}: Readonly<{
 	color: string;
 	delay: number;
 	rotate: number;
 	x: number;
-}) {
+}>) {
 	const progress = useSharedValue(0);
 
 	useEffect(() => {

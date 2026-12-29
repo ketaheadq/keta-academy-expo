@@ -34,11 +34,11 @@ export function ReportRequestForm({
 	deneme,
 	result,
 	kaynak,
-}: {
+}: Readonly<{
 	deneme: Pick<DenemeDetail, 'slug' | 'baslik'>;
 	result: SonucOzeti;
 	kaynak: string;
-}) {
+}>) {
 	const router = useRouter();
 	const colors = useThemeColors();
 	const jwt = useJWT();

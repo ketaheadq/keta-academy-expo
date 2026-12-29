@@ -15,7 +15,10 @@ const GIVE_UP_MS = 3 * 60 * 1000;
  * open it or share its link from the system share sheet. After three minutes the buttons appear
  * anyway: the link itself reports "being prepared" until the file is ready.
  */
-export function RaporHazir({ raporKey, denemeBaslik }: { raporKey: string; denemeBaslik: string }) {
+export function RaporHazir({
+	raporKey,
+	denemeBaslik,
+}: Readonly<{ raporKey: string; denemeBaslik: string }>) {
 	const colors = useThemeColors();
 	const [ready, setReady] = useState(false);
 	const [timedOut, setTimedOut] = useState(false);

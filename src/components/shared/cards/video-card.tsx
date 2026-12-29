@@ -4,7 +4,7 @@ import type { ApiVideo } from '@/lib/api';
 import { useThemeColors } from '@/lib/theme';
 import { extractYouTubeVideoId, formatDateTR } from '@/lib/utils';
 
-export function VideoCard({ video, onPress }: { video: ApiVideo; onPress: () => void }) {
+export function VideoCard({ video, onPress }: Readonly<{ video: ApiVideo; onPress: () => void }>) {
 	const colors = useThemeColors();
 	const videoId = extractYouTubeVideoId(video.href);
 

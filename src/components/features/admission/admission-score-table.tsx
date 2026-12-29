@@ -28,7 +28,7 @@ function stripQuotes(value: string): string {
 	return value.replace(/^"(.*)"$/, '$1').trim();
 }
 
-function CellText({ value, column }: { value: string; column: ColumnInfo }) {
+function CellText({ value, column }: Readonly<{ value: string; column: ColumnInfo }>) {
 	if (!value) {
 		return <Text className="text-sm text-muted-foreground">—</Text>;
 	}
@@ -60,7 +60,10 @@ function CellText({ value, column }: { value: string; column: ColumnInfo }) {
 	);
 }
 
-export function AdmissionScoreTable({ title, csv }: { title: string; csv: string | null }) {
+export function AdmissionScoreTable({
+	title,
+	csv,
+}: Readonly<{ title: string; csv: string | null }>) {
 	const colors = useThemeColors();
 	const [searchTerm, setSearchTerm] = useState('');
 	const [selectedFilters, setSelectedFilters] = useState<Record<string, string>>({});
@@ -305,15 +308,7 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 									>
 										{column.label}
 									</Text>
-									{sortIndex === column.index ? (
-										sortDirection === 'asc' ? (
-											<ArrowUp size={13} color={colors.primary} />
-										) : (
-											<ArrowDown size={13} color={colors.primary} />
-										)
-									) : (
-										<ArrowUpDown size={13} color={colors.input} />
-									)}
+									<SortIcon direction={sortIndex === column.index ? sortDirection : null} />
 								</Pressable>
 							))}
 						</View>
@@ -353,4 +348,11 @@ export function AdmissionScoreTable({ title, csv }: { title: string; csv: string
 			</View>
 		</View>
 	);
+}
+
+function SortIcon({ direction }: Readonly<{ direction: 'asc' | 'desc' | null }>) {
+	const colors = useThemeColors();
+	if (direction === 'asc') return <ArrowUp size={13} color={colors.primary} />;
+	if (direction === 'desc') return <ArrowDown size={13} color={colors.primary} />;
+	return <ArrowUpDown size={13} color={colors.input} />;
 }

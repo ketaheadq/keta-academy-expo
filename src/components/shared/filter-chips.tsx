@@ -11,14 +11,14 @@ export function FilterChips({
 	value,
 	onChange,
 	testID,
-}: {
+}: Readonly<{
 	label: string;
 	options: ChipOption[];
 	value: string;
 	onChange: (value: string) => void;
 	/** Prefix of each chip's testID. */
 	testID?: string;
-}) {
+}>) {
 	return (
 		<View className="gap-2">
 			<Text className="text-sm font-semibold text-muted-foreground">{label}</Text>

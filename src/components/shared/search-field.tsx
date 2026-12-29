@@ -18,7 +18,7 @@ export function SearchField({
 	size = 'default',
 	className,
 	testID,
-}: {
+}: Readonly<{
 	value: string;
 	onChangeText: (next: string) => void;
 	onSubmit?: () => void;
@@ -27,7 +27,7 @@ export function SearchField({
 	size?: 'default' | 'lg';
 	className?: string;
 	testID?: string;
-}) {
+}>) {
 	const colors = useThemeColors();
 	const [focused, setFocused] = useState(false);
 	const large = size === 'lg';

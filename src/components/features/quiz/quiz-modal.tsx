@@ -40,9 +40,8 @@ interface QuizModalProps {
 	onClose: () => void;
 }
 
-export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProps) {
-	const colors = useThemeColors();
-	const reduceMotion = useReducedMotion();
+/** One sitting of a quiz: its answers, clock and submission. Opening the modal starts a new one. */
+function useQuizAttempt({ visible, quiz, jwt }: Readonly<Omit<QuizModalProps, 'onClose'>>) {
 	const [currentIndex, setCurrentIndex] = useState(0);
 	const [answers, setAnswers] = useState<Record<number, number>>({});
 	const [result, setResult] = useState<QuizResult | null>(null);
@@ -86,16 +85,8 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProp
 	}, [visible]);
 
 	const questions = quiz.questions;
-	const totalQuestions = questions.length;
-	const question = questions[currentIndex];
-	const progress = totalQuestions ? ((currentIndex + 1) / totalQuestions) * 100 : 0;
 	const allAnswered = questions.every((q) => answers[q.id] !== undefined);
 	const timeSeconds = quiz.timeLimit ? quiz.timeLimit * 60 : null;
-
-	const options = useMemo(
-		() => [...(question?.options ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
-		[question],
-	);
 
 	useEffect(() => {
 		if (!visible || result || timeSeconds === null) return;
@@ -140,7 +131,31 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProp
 		}
 	}, [visible, remainingSeconds, result, isSubmitting, handleSubmit]);
 
-	const timeExpiring = remainingSeconds !== null && remainingSeconds <= 10;
+	return {
+		currentIndex,
+		answers,
+		result,
+		isSubmitting,
+		submitError,
+		remainingSeconds,
+		timeSeconds,
+		allAnswered,
+		choose: (questionId: number, optionId: number) =>
+			setAnswers((prev) => ({ ...prev, [questionId]: optionId })),
+		go: (step: number) => setCurrentIndex((index) => index + step),
+		submit: handleSubmit,
+		reset,
+	};
+}
+
+type QuizAttempt = Readonly<ReturnType<typeof useQuizAttempt>>;
+
+export default function QuizModal({ visible, quiz, jwt, onClose }: Readonly<QuizModalProps>) {
+	const colors = useThemeColors();
+	const reduceMotion = useReducedMotion();
+	const attempt = useQuizAttempt({ visible, quiz, jwt });
+	const { currentIndex, result, isSubmitting } = attempt;
+	const question = quiz.questions[currentIndex];
 
 	return (
 		<Modal
@@ -171,162 +186,208 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: QuizModalProp
 						</Pressable>
 					</View>
 					{result ? null : (
-						<>
-							<View className="flex-row items-center justify-between">
-								{timeSeconds ? (
-									<View className="flex-row items-center gap-1.5">
-										<Clock
-											size={14}
-											color={timeExpiring ? colors.destructive : colors.mutedForeground}
-										/>
-										<Text
-											className={cn(
-												'text-sm',
-												timeExpiring ? 'text-destructive' : 'text-muted-foreground',
-											)}
-										>
-											{formatClock(remainingSeconds ?? timeSeconds)}
-										</Text>
-									</View>
-								) : (
-									<View />
-								)}
-								<View className="rounded-full border border-input px-2.5 py-1">
-									<Text className="text-xs font-semibold text-muted-foreground">
-										{currentIndex + 1} / {totalQuestions}
-									</Text>
-								</View>
-							</View>
-							<AnimatedProgress
-								progress={progress}
-								className="h-2"
-								accessibilityLabel="Quiz ilerlemesi"
-							/>
-						</>
+						<QuizStatus
+							index={currentIndex}
+							total={quiz.questions.length}
+							seconds={
+								attempt.timeSeconds === null
+									? null
+									: (attempt.remainingSeconds ?? attempt.timeSeconds)
+							}
+						/>
 					)}
 				</View>
 
 				{result ? (
-					<ResultScreen questions={questions} result={result} onRetake={reset} onClose={onClose} />
-				) : question ? (
-					<ScrollView
-						className="flex-1"
-						contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}
-						pointerEvents={isSubmitting ? 'none' : 'auto'}
-					>
-						<Reveal key={question.id}>
-							<View className="gap-4">
-								<View className="flex-row gap-3">
-									<View className="h-7 w-7 items-center justify-center rounded-lg bg-primary">
-										<Text className="text-sm font-bold text-primary-foreground">
-											{currentIndex + 1}
-										</Text>
-									</View>
-									<View className="flex-1">
-										<RichText blocks={question.text} />
-									</View>
-								</View>
-
-								<View className="gap-3">
-									{options.map((option, index) => (
-										<Reveal key={option.id} delay={index * 45} distance={8}>
-											<OptionRow
-												option={option}
-												selected={answers[question.id] === option.id}
-												disabled={isSubmitting || remainingSeconds === 0}
-												onSelect={() =>
-													setAnswers((prev) => ({ ...prev, [question.id]: option.id }))
-												}
-											/>
-										</Reveal>
-									))}
-								</View>
-							</View>
-						</Reveal>
-
-						<View className="flex-row items-center gap-2">
-							<Text className="text-sm text-muted-foreground">Puan: 1</Text>
-							{answers[question.id] !== undefined ? (
-								<View className="flex-row items-center gap-1 rounded-full bg-success/10 px-2.5 py-1">
-									<CheckCircle size={12} color={colors.success} />
-									<Text className="text-xs font-semibold text-success">Cevaplanmış</Text>
-								</View>
-							) : null}
-						</View>
-
-						{submitError ? (
-							<View className="gap-2">
-								<Text className="text-sm text-destructive">{submitError}</Text>
-								{remainingSeconds !== 0 || allAnswered ? (
-									<Pressable
-										onPress={() => void handleSubmit(true)}
-										disabled={isSubmitting}
-										className="self-start rounded-full border border-input bg-card px-4 py-2 active:bg-muted"
-									>
-										<Text className="text-sm font-semibold text-foreground">
-											Gönderimi tekrar dene
-										</Text>
-									</Pressable>
-								) : null}
-							</View>
-						) : null}
-
-						<View className="items-center gap-3">
-							{!allAnswered && remainingSeconds !== 0 ? (
-								<View className="flex-row items-center gap-1.5">
-									<AlertCircle size={14} color={colors.warning} />
-									<Text className="text-sm text-warning">
-										Göndermek için tüm soruları cevaplayın
-									</Text>
-								</View>
-							) : null}
-							<View className="flex-row items-center justify-between gap-3 self-stretch">
-								<Pressable
-									disabled={currentIndex === 0 || isSubmitting || remainingSeconds === 0}
-									onPress={() => setCurrentIndex((i) => i - 1)}
-									accessibilityRole="button"
-									accessibilityLabel="Önceki soru"
-									className={cn(
-										'flex-row items-center gap-2 rounded-xl border border-input bg-card px-5 py-3 active:bg-muted',
-										currentIndex === 0 && 'opacity-40',
-									)}
-								>
-									<ArrowLeft size={16} color={colors.mutedForeground} />
-									<Text className="text-sm font-semibold text-foreground">Önceki</Text>
-								</Pressable>
-								{currentIndex === totalQuestions - 1 ? (
-									<Pressable
-										disabled={!allAnswered || isSubmitting}
-										onPress={() => void handleSubmit()}
-										accessibilityRole="button"
-										className={cn(
-											'flex-row items-center gap-2 rounded-full bg-primary px-5 py-3 active:bg-primary/90',
-											(!allAnswered || isSubmitting) && 'opacity-40',
-										)}
-									>
-										<Trophy size={16} color={colors.primaryForeground} />
-										<Text className="text-sm font-semibold text-primary-foreground">
-											{isSubmitting ? 'Gönderiliyor...' : 'Quizi Gönder'}
-										</Text>
-									</Pressable>
-								) : (
-									<Pressable
-										onPress={() => setCurrentIndex((i) => i + 1)}
-										disabled={isSubmitting || remainingSeconds === 0}
-										accessibilityRole="button"
-										accessibilityLabel="Sonraki soru"
-										className="flex-row items-center gap-2 rounded-full bg-primary px-5 py-3 active:bg-primary/90 disabled:opacity-40"
-									>
-										<Text className="text-sm font-semibold text-primary-foreground">Sonraki</Text>
-										<ArrowRight size={16} color={colors.primaryForeground} />
-									</Pressable>
-								)}
-							</View>
-						</View>
-					</ScrollView>
+					<ResultScreen
+						questions={quiz.questions}
+						result={result}
+						onRetake={attempt.reset}
+						onClose={onClose}
+					/>
+				) : null}
+				{!result && question ? (
+					<QuestionScreen question={question} total={quiz.questions.length} attempt={attempt} />
 				) : null}
 			</View>
 		</Modal>
+	);
+}
+
+/** The clock (for a timed quiz), "3 / 10" and the progress bar. */
+function QuizStatus({
+	index,
+	total,
+	seconds,
+}: Readonly<{ index: number; total: number; seconds: number | null }>) {
+	const colors = useThemeColors();
+	const timeExpiring = seconds !== null && seconds <= 10;
+	return (
+		<>
+			<View className="flex-row items-center justify-between">
+				{seconds === null ? (
+					<View />
+				) : (
+					<View className="flex-row items-center gap-1.5">
+						<Clock size={14} color={timeExpiring ? colors.destructive : colors.mutedForeground} />
+						<Text
+							className={cn('text-sm', timeExpiring ? 'text-destructive' : 'text-muted-foreground')}
+						>
+							{formatClock(seconds)}
+						</Text>
+					</View>
+				)}
+				<View className="rounded-full border border-input px-2.5 py-1">
+					<Text className="text-xs font-semibold text-muted-foreground">
+						{index + 1} / {total}
+					</Text>
+				</View>
+			</View>
+			<AnimatedProgress
+				progress={total ? ((index + 1) / total) * 100 : 0}
+				className="h-2"
+				accessibilityLabel="Quiz ilerlemesi"
+			/>
+		</>
+	);
+}
+
+function QuestionScreen({
+	question,
+	total,
+	attempt,
+}: Readonly<{ question: ApiQuestion; total: number; attempt: QuizAttempt }>) {
+	const colors = useThemeColors();
+	const { answers, choose, currentIndex, isSubmitting, remainingSeconds } = attempt;
+	const options = useMemo(
+		() => [...(question.options ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+		[question],
+	);
+	return (
+		<ScrollView
+			className="flex-1"
+			contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}
+			pointerEvents={isSubmitting ? 'none' : 'auto'}
+		>
+			<Reveal key={question.id}>
+				<View className="gap-4">
+					<View className="flex-row gap-3">
+						<View className="h-7 w-7 items-center justify-center rounded-lg bg-primary">
+							<Text className="text-sm font-bold text-primary-foreground">{currentIndex + 1}</Text>
+						</View>
+						<View className="flex-1">
+							<RichText blocks={question.text} />
+						</View>
+					</View>
+
+					<View className="gap-3">
+						{options.map((option, index) => (
+							<Reveal key={option.id} delay={index * 45} distance={8}>
+								<OptionRow
+									option={option}
+									selected={answers[question.id] === option.id}
+									disabled={isSubmitting || remainingSeconds === 0}
+									onSelect={() => choose(question.id, option.id)}
+								/>
+							</Reveal>
+						))}
+					</View>
+				</View>
+			</Reveal>
+
+			<View className="flex-row items-center gap-2">
+				<Text className="text-sm text-muted-foreground">Puan: 1</Text>
+				{answers[question.id] !== undefined ? (
+					<View className="flex-row items-center gap-1 rounded-full bg-success/10 px-2.5 py-1">
+						<CheckCircle size={12} color={colors.success} />
+						<Text className="text-xs font-semibold text-success">Cevaplanmış</Text>
+					</View>
+				) : null}
+			</View>
+
+			<SubmitError attempt={attempt} />
+
+			<QuestionNav total={total} attempt={attempt} />
+		</ScrollView>
+	);
+}
+
+function SubmitError({ attempt }: Readonly<{ attempt: QuizAttempt }>) {
+	const { allAnswered, isSubmitting, remainingSeconds, submit, submitError } = attempt;
+	if (!submitError) return null;
+	return (
+		<View className="gap-2">
+			<Text className="text-sm text-destructive">{submitError}</Text>
+			{remainingSeconds !== 0 || allAnswered ? (
+				<Pressable
+					onPress={() => void submit(true)}
+					disabled={isSubmitting}
+					className="self-start rounded-full border border-input bg-card px-4 py-2 active:bg-muted"
+				>
+					<Text className="text-sm font-semibold text-foreground">Gönderimi tekrar dene</Text>
+				</Pressable>
+			) : null}
+		</View>
+	);
+}
+
+/** Previous and next; the last question has the submit button instead of next. */
+function QuestionNav({ total, attempt }: Readonly<{ total: number; attempt: QuizAttempt }>) {
+	const colors = useThemeColors();
+	const { allAnswered, currentIndex, go, isSubmitting, remainingSeconds, submit } = attempt;
+	const locked = isSubmitting || remainingSeconds === 0;
+	const submittable = allAnswered && !isSubmitting;
+	return (
+		<View className="items-center gap-3">
+			{!allAnswered && remainingSeconds !== 0 ? (
+				<View className="flex-row items-center gap-1.5">
+					<AlertCircle size={14} color={colors.warning} />
+					<Text className="text-sm text-warning">Göndermek için tüm soruları cevaplayın</Text>
+				</View>
+			) : null}
+			<View className="flex-row items-center justify-between gap-3 self-stretch">
+				<Pressable
+					disabled={currentIndex === 0 || locked}
+					onPress={() => go(-1)}
+					accessibilityRole="button"
+					accessibilityLabel="Önceki soru"
+					className={cn(
+						'flex-row items-center gap-2 rounded-xl border border-input bg-card px-5 py-3 active:bg-muted',
+						currentIndex === 0 && 'opacity-40',
+					)}
+				>
+					<ArrowLeft size={16} color={colors.mutedForeground} />
+					<Text className="text-sm font-semibold text-foreground">Önceki</Text>
+				</Pressable>
+				{currentIndex === total - 1 ? (
+					<Pressable
+						disabled={!submittable}
+						onPress={() => void submit()}
+						accessibilityRole="button"
+						className={cn(
+							'flex-row items-center gap-2 rounded-full bg-primary px-5 py-3 active:bg-primary/90',
+							!submittable && 'opacity-40',
+						)}
+					>
+						<Trophy size={16} color={colors.primaryForeground} />
+						<Text className="text-sm font-semibold text-primary-foreground">
+							{isSubmitting ? 'Gönderiliyor...' : 'Quizi Gönder'}
+						</Text>
+					</Pressable>
+				) : (
+					<Pressable
+						onPress={() => go(1)}
+						disabled={locked}
+						accessibilityRole="button"
+						accessibilityLabel="Sonraki soru"
+						className="flex-row items-center gap-2 rounded-full bg-primary px-5 py-3 active:bg-primary/90 disabled:opacity-40"
+					>
+						<Text className="text-sm font-semibold text-primary-foreground">Sonraki</Text>
+						<ArrowRight size={16} color={colors.primaryForeground} />
+					</Pressable>
+				)}
+			</View>
+		</View>
 	);
 }
 
@@ -335,12 +396,12 @@ function OptionRow({
 	selected,
 	disabled,
 	onSelect,
-}: {
+}: Readonly<{
 	option: ApiAnswerOption;
 	selected: boolean;
 	disabled: boolean;
 	onSelect: () => void;
-}) {
+}>) {
 	const reduceMotion = useReducedMotion();
 	const scale = useSharedValue(1);
 
@@ -396,12 +457,12 @@ function ResultScreen({
 	result,
 	onRetake,
 	onClose,
-}: {
+}: Readonly<{
 	questions: ApiQuestion[];
 	result: QuizResult;
 	onRetake: () => void;
 	onClose: () => void;
-}) {
+}>) {
 	const colors = useThemeColors();
 
 	return (
@@ -500,40 +561,28 @@ function ResultScreen({
 	);
 }
 
+const TILE_TONES = {
+	primary: { background: 'bg-primary/10', text: 'text-primary' },
+	success: { background: 'bg-success/10', text: 'text-success' },
+	destructive: { background: 'bg-destructive/10', text: 'text-destructive' },
+};
+
 function StatTile({
 	value,
 	label,
 	tone,
 	delay,
-}: {
+}: Readonly<{
 	value: string;
 	label: string;
-	tone: 'primary' | 'success' | 'destructive';
+	tone: keyof typeof TILE_TONES;
 	delay: number;
-}) {
+}>) {
 	return (
 		<View style={{ flexGrow: 1, flexBasis: '44%' }}>
 			<Reveal delay={delay} distance={10}>
-				<View
-					className={cn(
-						'items-center rounded-xl p-4',
-						tone === 'success'
-							? 'bg-success/10'
-							: tone === 'destructive'
-								? 'bg-destructive/10'
-								: 'bg-primary/10',
-					)}
-				>
-					<Text
-						className={cn(
-							'font-display text-xl tracking-tight',
-							tone === 'success'
-								? 'text-success'
-								: tone === 'destructive'
-									? 'text-destructive'
-									: 'text-primary',
-						)}
-					>
+				<View className={cn('items-center rounded-xl p-4', TILE_TONES[tone].background)}>
+					<Text className={cn('font-display text-xl tracking-tight', TILE_TONES[tone].text)}>
 						{value}
 					</Text>
 					<Text className="text-sm text-muted-foreground">{label}</Text>
@@ -546,10 +595,10 @@ function StatTile({
 function AttemptRow({
 	attempt,
 	questions,
-}: {
+}: Readonly<{
 	attempt: QuizResult['attempts'][number];
 	questions: ApiQuestion[];
-}) {
+}>) {
 	const colors = useThemeColors();
 	const index = questions.findIndex((q) => q.id === attempt.questionId);
 	const question = index >= 0 ? questions[index] : undefined;

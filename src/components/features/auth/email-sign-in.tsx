@@ -8,7 +8,7 @@ import { useAuthStore } from '@/stores/auth-store';
 const FIELD = 'h-12 rounded-xl border border-input bg-background px-4 text-base text-foreground';
 
 /** Sign-in for accounts made with e-mail and password on the website. */
-export function EmailSignIn({ onSignedIn }: { onSignedIn: () => void }) {
+export function EmailSignIn({ onSignedIn }: Readonly<{ onSignedIn: () => void }>) {
 	const colors = useThemeColors();
 	const setAuth = useAuthStore((state) => state.setAuth);
 	const [identifier, setIdentifier] = useState('');

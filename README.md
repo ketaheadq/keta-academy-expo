@@ -351,6 +351,7 @@ If a hook dependency warning is intentional, suppress it on the line directly ab
 | `09-calculators.yaml` | the calculator hub opens; two calculators give exact results |
 | `10-tutors.yaml` | tutors sort by price, a profile opens, no ratings anywhere |
 | `11-exam-finish.yaml` | handing in an exam shows the net (tag `writes-result`, left out of the normal run) |
+| `12-course-and-post.yaml` | a course page works signed out: next lesson, the way to sign in; a blog post opens |
 
 `11-exam-finish.yaml` saves an anonymous result on the server the build points at. Run it only with a build whose `EXPO_PUBLIC_API_URL` is a test server; `config.yaml` excludes its tag, so take that line out for the run.
 

@@ -1,6 +1,6 @@
 import { Link, router, Stack, useLocalSearchParams } from 'expo-router';
 import { ChevronDown, ChevronRight, ChevronUp, School } from 'lucide-react-native';
-import { type ReactNode, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AdmissionScoreTable } from '@/components/features/admission/admission-score-table';
 import { BlogArticle } from '@/components/features/blog/blog-article';
@@ -60,7 +60,7 @@ function buildPreviewBlocks(blocks: ApiBlock[]): ApiBlock[] {
 	return preview;
 }
 
-function ExpandableDetailsCard({ title, blocks }: { title: string; blocks: ApiBlock[] }) {
+function ExpandableDetailsCard({ title, blocks }: Readonly<{ title: string; blocks: ApiBlock[] }>) {
 	const [expanded, setExpanded] = useState(false);
 	const colors = useThemeColors();
 	const preview = useMemo(() => buildPreviewBlocks(blocks), [blocks]);
@@ -93,9 +93,107 @@ function ExpandableDetailsCard({ title, blocks }: { title: string; blocks: ApiBl
 	);
 }
 
+function pageTitle(data: DetailData | null): string {
+	if (!data || data.kind === 'missing-page') return 'Sayfa';
+	if (data.kind === 'unsupported') return data.page.title;
+	return data.item?.title ?? data.page.title;
+}
+
+function detailsTitle(item: ApiAdmissionScore): string {
+	if (item.university) return 'Okul Detayları';
+	return item.department ? 'Bölüm Detayları' : 'Genel Detaylar';
+}
+
+function LoadFailed({ what, onRetry }: Readonly<{ what: string; onRetry: () => void }>) {
+	return (
+		<ErrorState
+			message={`${what} verisi yüklenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.`}
+			onRetry={onRetry}
+		/>
+	);
+}
+
+function AdmissionDetail({
+	item,
+	tableData,
+	slug,
+}: Readonly<{ item: ApiAdmissionScore; tableData: string | null; slug: string }>) {
+	const colors = useThemeColors();
+	const detailsBlocks = item.university?.content ?? item.department?.content ?? item.content ?? [];
+	return (
+		<ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
+			{detailsBlocks.length > 0 ? (
+				<ExpandableDetailsCard title={detailsTitle(item)} blocks={detailsBlocks} />
+			) : null}
+			<AdmissionScoreTable title={item.title} csv={tableData} />
+			{item.related_datas?.length ? (
+				<View className="mt-8">
+					<SectionHeading title="İlgili Sayfalar" />
+					{item.related_datas.map((related) => (
+						<Link key={related.id} href={`/sayfalar/${slug}/${related.slug}`} asChild>
+							<Pressable className="mb-2 flex-row items-center justify-between gap-2 rounded-xl border border-input bg-card p-4 active:bg-muted">
+								<Text className="flex-1 font-medium text-foreground" numberOfLines={2}>
+									{related.title}
+								</Text>
+								<ChevronRight size={18} color={colors.mutedForeground} />
+							</Pressable>
+						</Link>
+					))}
+				</View>
+			) : null}
+		</ScrollView>
+	);
+}
+
+function DetailContent({
+	data,
+	slug,
+	onRetry,
+}: Readonly<{ data: DetailData | null; slug: string; onRetry: () => void }>) {
+	switch (data?.kind) {
+		case 'admission':
+			return data.item ? (
+				<AdmissionDetail item={data.item} tableData={data.tableData} slug={slug} />
+			) : (
+				<LoadFailed what={data.page.pageType} onRetry={onRetry} />
+			);
+		case 'video':
+			return data.item ? (
+				<ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+					<VideoPage video={data.item} />
+				</ScrollView>
+			) : (
+				<LoadFailed what="Video" onRetry={onRetry} />
+			);
+		case 'blog':
+			return data.item ? (
+				<ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+					<BlogArticle blog={data.item} />
+				</ScrollView>
+			) : (
+				<LoadFailed what="Blog" onRetry={onRetry} />
+			);
+		case 'unsupported':
+			return (
+				<View className="items-center px-6 py-16">
+					<Text className="text-center text-lg font-bold text-foreground">
+						Desteklenmeyen sayfa türü
+					</Text>
+				</View>
+			);
+		default:
+			return (
+				<EmptyState
+					title="Sayfa bulunamadı"
+					actionLabel="Tüm sayfalar"
+					onAction={() => router.replace('/sayfalar')}
+				/>
+			);
+	}
+}
+
 export default function SayfaDetayScreen() {
 	const { slug, subSlug } = useLocalSearchParams<{ slug: string; subSlug: string }>();
-	const colors = useThemeColors();
 
 	const { data, loading, error, reload } = useAsync(async (): Promise<DetailData> => {
 		const page = await getPageBySlug(slug);
@@ -118,102 +216,12 @@ export default function SayfaDetayScreen() {
 		}
 	}, [slug, subSlug]);
 
-	let headerTitle = 'Sayfa';
-	let content: ReactNode;
-
-	if (loading) {
-		content = <LoadingState />;
-	} else if (error) {
-		content = <ErrorState message={error} onRetry={reload} />;
-	} else if (!data || data.kind === 'missing-page') {
-		content = (
-			<EmptyState
-				title="Sayfa bulunamadı"
-				actionLabel="Tüm sayfalar"
-				onAction={() => router.replace('/sayfalar')}
-			/>
-		);
-	} else if (data.kind === 'unsupported') {
-		headerTitle = data.page.title;
-		content = (
-			<View className="items-center px-6 py-16">
-				<Text className="text-center text-lg font-bold text-foreground">
-					Desteklenmeyen sayfa türü
-				</Text>
-			</View>
-		);
-	} else if (data.kind === 'admission') {
-		headerTitle = data.item?.title ?? data.page.title;
-		if (!data.item) {
-			content = (
-				<ErrorState
-					message={`${data.page.pageType} verisi yüklenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.`}
-					onRetry={reload}
-				/>
-			);
-		} else {
-			const item = data.item;
-			const detailsTitle = item.university
-				? 'Okul Detayları'
-				: item.department
-					? 'Bölüm Detayları'
-					: 'Genel Detaylar';
-			const detailsBlocks =
-				item.university?.content ?? item.department?.content ?? item.content ?? [];
-			content = (
-				<ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
-					{detailsBlocks.length > 0 ? (
-						<ExpandableDetailsCard title={detailsTitle} blocks={detailsBlocks} />
-					) : null}
-					<AdmissionScoreTable title={item.title} csv={data.tableData} />
-					{item.related_datas?.length ? (
-						<View className="mt-8">
-							<SectionHeading title="İlgili Sayfalar" />
-							{item.related_datas.map((related) => (
-								<Link key={related.id} href={`/sayfalar/${slug}/${related.slug}`} asChild>
-									<Pressable className="mb-2 flex-row items-center justify-between gap-2 rounded-xl border border-input bg-card p-4 active:bg-muted">
-										<Text className="flex-1 font-medium text-foreground" numberOfLines={2}>
-											{related.title}
-										</Text>
-										<ChevronRight size={18} color={colors.mutedForeground} />
-									</Pressable>
-								</Link>
-							))}
-						</View>
-					) : null}
-				</ScrollView>
-			);
-		}
-	} else if (data.kind === 'video') {
-		headerTitle = data.item?.title ?? data.page.title;
-		content = data.item ? (
-			<ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-				<VideoPage video={data.item} />
-			</ScrollView>
-		) : (
-			<ErrorState
-				message="Video verisi yüklenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin."
-				onRetry={reload}
-			/>
-		);
-	} else {
-		headerTitle = data.item?.title ?? data.page.title;
-		content = data.item ? (
-			<ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-				<BlogArticle blog={data.item} />
-			</ScrollView>
-		) : (
-			<ErrorState
-				message="Blog verisi yüklenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin."
-				onRetry={reload}
-			/>
-		);
-	}
-
 	return (
 		<View className="flex-1">
-			<Stack.Screen options={{ title: headerTitle }} />
-			{content}
+			<Stack.Screen options={{ title: pageTitle(loading || error ? null : data) }} />
+			{loading ? <LoadingState /> : null}
+			{!loading && error ? <ErrorState message={error} onRetry={reload} /> : null}
+			{loading || error ? null : <DetailContent data={data} slug={slug} onRetry={reload} />}
 		</View>
 	);
 }

@@ -16,11 +16,11 @@ export function DenemeResult({
 	deneme,
 	result,
 	onRestart,
-}: {
+}: Readonly<{
 	deneme: DenemeDetail;
 	result: SonucOzeti;
 	onRestart: () => void;
-}) {
+}>) {
 	const router = useRouter();
 	const [choice, setChoice] = useState<'ask' | 'yes' | 'no'>('ask');
 	const colors = useThemeColors();
@@ -139,7 +139,10 @@ export function DenemeResult({
 	);
 }
 
-function VideoSolutions({ deneme, result }: { deneme: DenemeDetail; result: SonucOzeti }) {
+function VideoSolutions({
+	deneme,
+	result,
+}: Readonly<{ deneme: DenemeDetail; result: SonucOzeti }>) {
 	const videos = result.videoCozumler;
 	if (!videos || (!videos.deneme && !videos.sorular.length)) return null;
 	const track = (soru: number | 'tumu') => trackDeneme('video_cozum', deneme.baslik, { soru });
@@ -178,12 +181,12 @@ function ResultStat({
 	value,
 	highlight,
 	testID,
-}: {
+}: Readonly<{
 	label: string;
 	value: string | number;
 	highlight?: boolean;
 	testID?: string;
-}) {
+}>) {
 	return (
 		<View
 			className={cn('flex-1 items-center rounded-xl p-3', highlight ? 'bg-primary' : 'bg-muted')}

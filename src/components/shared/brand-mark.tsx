@@ -5,10 +5,10 @@ const brandIcon = require('@/assets/images/icon.png');
 export function BrandMark({
 	size = 64,
 	accessibilityLabel = 'KetaLearn logosu',
-}: {
+}: Readonly<{
 	size?: number;
 	accessibilityLabel?: string;
-}) {
+}>) {
 	return (
 		<Image
 			source={brandIcon}

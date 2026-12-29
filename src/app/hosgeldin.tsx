@@ -13,7 +13,7 @@ import { useAuthStore, useUser } from '@/stores/auth-store';
 
 const STEPS = [1, 2];
 
-function StepTitle({ title, text }: { title: string; text: string }) {
+function StepTitle({ title, text }: Readonly<{ title: string; text: string }>) {
 	return (
 		<View className="mb-5 gap-1">
 			<Text accessibilityRole="header" className="font-display text-xl text-foreground">
@@ -27,10 +27,10 @@ function StepTitle({ title, text }: { title: string; text: string }) {
 function GradeStep({
 	value,
 	onChange,
-}: {
+}: Readonly<{
 	value: number | null;
 	onChange: (grade: number) => void;
-}) {
+}>) {
 	return (
 		<View>
 			<StepTitle title="Kaçıncı sınıftasın?" text="Sana bu sınıfın derslerini göstereceğiz." />
@@ -78,7 +78,10 @@ function GradeStep({
 	);
 }
 
-function GoalStep({ value, onChange }: { value: Hedef | null; onChange: (goal: Hedef) => void }) {
+function GoalStep({
+	value,
+	onChange,
+}: Readonly<{ value: Hedef | null; onChange: (goal: Hedef) => void }>) {
 	const colors = useThemeColors();
 	return (
 		<View>

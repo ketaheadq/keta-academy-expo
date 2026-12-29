@@ -13,17 +13,16 @@ export default function SayfalarScreen() {
 	return (
 		<View className="flex-1">
 			<Stack.Screen options={{ title: 'Tüm Sayfalar' }} />
-			{loading ? (
-				<LoadingState />
-			) : error ? (
-				<ErrorState message={error} onRetry={reload} />
-			) : !data?.length ? (
+			{loading ? <LoadingState /> : null}
+			{!loading && error ? <ErrorState message={error} onRetry={reload} /> : null}
+			{!loading && !error && !data?.length ? (
 				<EmptyState
 					icon={Files}
 					title="Sayfa bulunamadı"
 					description="Henüz yayınlanmış sayfa yok."
 				/>
-			) : (
+			) : null}
+			{!loading && !error && data?.length ? (
 				<ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
 					<Text className="mb-6 font-display text-xl tracking-tight text-foreground">
 						Tüm Sayfalar
@@ -51,7 +50,7 @@ export default function SayfalarScreen() {
 						))}
 					</View>
 				</ScrollView>
-			)}
+			) : null}
 		</View>
 	);
 }

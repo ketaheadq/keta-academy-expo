@@ -11,12 +11,12 @@ export function OpenReportButton({
 	raporKey,
 	denemeBaslik,
 	yer,
-}: {
+}: Readonly<{
 	raporKey: string;
 	denemeBaslik: string;
 	/** Where the button is, for the usage statistics. */
 	yer: string;
-}) {
+}>) {
 	const colors = useThemeColors();
 	return (
 		<Pressable
@@ -34,7 +34,7 @@ export function OpenReportButton({
 	);
 }
 
-function ReportRow({ report }: { report: ShownReport }) {
+function ReportRow({ report }: Readonly<{ report: ShownReport }>) {
 	const colors = useThemeColors();
 	return (
 		<View className="gap-3 rounded-2xl border border-border bg-card p-4">
@@ -97,7 +97,7 @@ export function SavedReportsSection() {
 }
 
 /** Exam intro: tells a returning student they already have a report for this exam. */
-export function SavedReportNotice({ denemeSlug }: { denemeSlug: string }) {
+export function SavedReportNotice({ denemeSlug }: Readonly<{ denemeSlug: string }>) {
 	const report = useSavedReports().find((saved) => saved.denemeSlug === denemeSlug);
 	if (!report) return null;
 	return (
