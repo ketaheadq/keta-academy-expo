@@ -13,9 +13,13 @@ const FIELD = 'h-12 rounded-xl border border-input bg-background px-4 text-base 
 const DELETED = [
 	'Hesap bilgilerin: kullanıcı adın, e-posta adresin, sınıfın ve hedefin',
 	'Derslerdeki ilerlemen ve quiz sonuçların',
-	'Deneme sınavı sonuçların ve raporların',
-	'Rapor ve iletişim formlarında bıraktığın bilgiler',
+	'Deneme sınavı sonuçların ve konu raporların',
+	'İletişim formundan gönderdiğin mesajlar',
 ];
+
+/** What the backend leaves: report requests, kept as the record of the consent to be called. */
+const KEPT =
+	'Rapor için ad ve telefon bıraktıysan o talep, izin kaydıyla birlikte en fazla 1 yıl daha saklanır.';
 
 /**
  * Deletes the member's account from inside the app. The second step is the password, or for a
@@ -66,7 +70,7 @@ export default function DeleteAccountScreen() {
 					Hesabın silindi
 				</Text>
 				<Text className="text-center text-base leading-6 text-muted-foreground">
-					Hesabın ve ona bağlı bilgiler kalıcı olarak silindi. Seni yeniden görmek isteriz.
+					Hesabın ve hesabındaki bilgiler kalıcı olarak silindi. Seni yeniden görmek isteriz.
 				</Text>
 				<Pressable
 					onPress={() => router.replace('/')}
@@ -104,7 +108,7 @@ export default function DeleteAccountScreen() {
 				<View>
 					<Text className="font-display text-2xl tracking-tight text-foreground">Hesabını sil</Text>
 					<Text className="mt-2 text-base leading-6 text-muted-foreground">
-						Hesabın ve ona bağlı her şey kalıcı olarak silinir. Bu işlem geri alınamaz.
+						Hesabın ve hesabındaki bilgiler kalıcı olarak silinir. Bu işlem geri alınamaz.
 					</Text>
 				</View>
 				<View className="gap-2 rounded-3xl border border-border bg-card p-4">
@@ -114,6 +118,7 @@ export default function DeleteAccountScreen() {
 							• {item}
 						</Text>
 					))}
+					<Text className="mt-1 text-sm leading-5 text-muted-foreground">{KEPT}</Text>
 				</View>
 				<View className="gap-1.5">
 					<Text className="text-sm font-semibold text-foreground">{label}</Text>
