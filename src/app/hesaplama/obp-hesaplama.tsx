@@ -7,7 +7,7 @@ import {
 } from '@/components/features/hesaplama/hesaplama-sayfasi';
 import { ObpHesaplayici } from '@/components/features/hesaplama/obp-hesaplayici';
 import type { FaqItem } from '@/components/shared/faq-accordion';
-import { DENEMELER_HREF } from '@/lib/hesaplama/araclar';
+import { aracPath } from '@/lib/hesaplama/araclar';
 
 const SSS: FaqItem[] = [
 	{
@@ -40,9 +40,9 @@ export default function ObpScreen() {
 			sss={SSS}
 			uyari="Hesap ÖSYM'nin yayımladığı kurala göre yapılır. Kesin OBP'n ÖSYM'nin sistemindeki diploma notuna göre belirlenir."
 			cta={{
-				metin: 'Diploma katkını bildin, sıra netlerinde: TYT ve AYT denemelerini online çöz.',
-				href: DENEMELER_HREF,
-				etiket: 'Denemelere git',
+				metin: 'Diploma katkını bildin; şimdi netlerinle tahmini YKS puanını gör.',
+				href: aracPath('yks-puan-hesaplama'),
+				etiket: 'Puanını hesapla',
 			}}
 		>
 			<Bolum baslik="OBP hesaplama nasıl yapılır?">

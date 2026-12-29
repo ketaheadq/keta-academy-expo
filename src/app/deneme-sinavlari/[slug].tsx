@@ -24,6 +24,7 @@ import Animated, {
 	withTiming,
 } from 'react-native-reanimated';
 import { DenemeResult } from '@/components/features/deneme/deneme-result';
+import { HataBildir } from '@/components/features/deneme/hata-bildir';
 import {
 	ARACLAR_BOYU,
 	KalemYeri,
@@ -59,7 +60,7 @@ import { appHref } from '@/lib/routes';
 import { saveReport } from '@/lib/saved-reports';
 import { secureStorage } from '@/lib/storage';
 import { useThemeColors } from '@/lib/theme';
-import { cn, formatClock, formatNumberTR, generateUuid } from '@/lib/utils';
+import { cn, formatClock, formatDateTR, formatNumberTR, generateUuid } from '@/lib/utils';
 import { parseYazili, yaziliFullLabel, yaziliPath } from '@/lib/yazili';
 import { useJWT } from '@/stores/auth-store';
 
@@ -342,6 +343,16 @@ function useExamSitting(deneme: DenemeDetail) {
 		go: (index: number) => {
 			if (!submitting) setCurrent(Math.min(total - 1, Math.max(0, index)));
 		},
+		/** The next blank question, else the first blank one before it, else simply the next. */
+		goNext: () => {
+			if (submitting) return;
+			const blank = deneme.sorular
+				.map((_, index) => index)
+				.filter((index) => index !== current && !answers[index]);
+			setCurrent(
+				blank.find((index) => index > current) ?? blank[0] ?? Math.min(total - 1, current + 1),
+			);
+		},
 		finish: () => void finish(),
 	};
 }
@@ -400,6 +411,7 @@ function DenemeRunner({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
 					{heading}
 					<View className="gap-4 p-4">
 						<DenemeResult deneme={deneme} result={result} onRestart={sitting.restart} />
+						<Duzeltmeler deneme={deneme} />
 						<RelatedLinks deneme={deneme} />
 					</View>
 				</ScrollView>
@@ -467,16 +479,20 @@ function IntroStage({
 							<PrintablePdfButton
 								path={`denemeler/${encodeURIComponent(deneme.slug)}/pdf`}
 								fileName={`ketalearn-${deneme.slug}.pdf`}
-								label="PDF olarak indir"
-								signedOutLabel="Giriş yap, PDF indir"
+								label="Cevap anahtarlı PDF indir"
 								onDownloaded={() => trackDeneme('pdf_indir', deneme.baslik)}
 							/>
 						) : null}
 						<Text className="mt-3 text-sm text-muted-foreground">
 							{startable
-								? 'Süre başla dediğinde başlar. Bitirince netin, çözümler ve konu raporun hemen açılır.'
+								? "Süre başla dediğinde başlar. Bitirince netin, çözümler ve konu raporun hemen açılır. Kâğıtta çözmek için PDF'i yazdır: cevap anahtarı son sayfada, üyelik gerekmez."
 								: 'Bu denemenin soruları henüz eklenmedi. Kısa süre sonra yeniden bak.'}
 						</Text>
+						{startable ? (
+							<Text className="mt-3 text-sm font-medium text-foreground">
+								Öğrenci raporunu veliye WhatsApp'tan gönderebilir.
+							</Text>
+						) : null}
 						{startable ? (
 							<Text className="mt-3 text-xs leading-4 text-muted-foreground">
 								Rapordaki yorumları yapay zekâ yazar: ona cevapların ve sonuçların gider, adın ya da
@@ -493,6 +509,7 @@ function IntroStage({
 					</View>
 				</Reveal>
 				<SampleReport />
+				<Duzeltmeler deneme={deneme} />
 				<RelatedLinks deneme={deneme} />
 			</View>
 		</ScrollView>
@@ -622,6 +639,8 @@ function RunningStage({
 							</KaralamaKarti>
 						</Reveal>
 
+						<HataBildir key={question.no} deneme={deneme} soruNo={question.no} />
+
 						<ExamOverview deneme={deneme} answered={answered} sitting={sitting} />
 					</View>
 				) : null}
@@ -692,7 +711,7 @@ function ExamOption({
 /** Previous and next; the last question has the finish button instead of next. */
 function ExamNav({ total, sitting }: Readonly<{ total: number; sitting: ExamSitting }>) {
 	const colors = useThemeColors();
-	const { current, finish, go, submitting } = sitting;
+	const { current, finish, go, goNext, submitting } = sitting;
 	return (
 		<View className="mt-6 flex-row items-center justify-between gap-2">
 			<Pressable
@@ -717,7 +736,7 @@ function ExamNav({ total, sitting }: Readonly<{ total: number; sitting: ExamSitt
 			{current < total - 1 ? (
 				<Pressable
 					testID="exam-next"
-					onPress={() => go(current + 1)}
+					onPress={goNext}
 					className="flex-row items-center gap-1 rounded-full bg-primary px-4 py-2.5 active:bg-primary/90"
 				>
 					<Text className="text-sm font-semibold text-primary-foreground">Sonraki</Text>
@@ -837,6 +856,30 @@ function Wave({
 	}, [index, play, reduceMotion, y]);
 	const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
 	return <Animated.View style={style}>{children}</Animated.View>;
+}
+
+/** What was put right in the questions after the exam came out. */
+function Duzeltmeler({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
+	if (!deneme.duzeltmeler?.length) return null;
+	return (
+		<View className="gap-2 rounded-2xl border border-border p-5">
+			<Text accessibilityRole="header" className="font-semibold text-foreground">
+				Düzeltmeler
+			</Text>
+			{deneme.duzeltmeler.map((duzeltme) => (
+				<Text
+					key={`${duzeltme.tarih}-${duzeltme.soruNo}-${duzeltme.aciklama}`}
+					className="text-sm leading-5 text-foreground"
+				>
+					<Text className="text-muted-foreground">{formatDateTR(duzeltme.tarih, true)}: </Text>
+					{duzeltme.soruNo ? (
+						<Text className="font-semibold">{duzeltme.soruNo}. soru. </Text>
+					) : null}
+					{duzeltme.aciklama}
+				</Text>
+			))}
+		</View>
+	);
 }
 
 /** Where to go from this exam: its yazılı page and the calculator that turns nets into points. */

@@ -125,6 +125,8 @@ export interface ApiBlog {
 	content: ApiBlock[];
 	image?: ApiImage;
 	category?: string;
+	/** Sent with the lists. */
+	wordCount?: number;
 	related_datas?: ApiBlog[];
 	page?: ApiPage;
 	isPopular: boolean;
@@ -386,6 +388,8 @@ export interface QuizResult {
 	passed: boolean;
 	/** The whole quiz explained in one video. */
 	videoCozum?: string | null;
+	/** Points this attempt earned. */
+	puan?: number | null;
 	attempts: {
 		questionId: number;
 		selectedAnswer: string;

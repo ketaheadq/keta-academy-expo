@@ -2,6 +2,7 @@ import { Stack, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { MyExamResults } from '@/components/features/deneme/my-exam-results';
 import { ProfileSummary } from '@/components/features/onboarding/grade-shortcuts';
+import { Puanlarim } from '@/components/features/puan/puanlarim';
 import { CourseCard } from '@/components/shared/course-card';
 import { Reveal } from '@/components/shared/motion';
 import { EmptyState, ErrorState, LoadingState, SectionHeading } from '@/components/shared/states';
@@ -68,6 +69,7 @@ export default function DerslerimScreen() {
 						<Reveal delay={20}>
 							<ProfileSummary />
 						</Reveal>
+						<Puanlarim />
 						<SectionHeading
 							title="Devam ettiğin dersler"
 							description="Başladığın derslerin ve ilerleme durumun"

@@ -40,7 +40,8 @@ export default function LgsNetScreen() {
 			sss={SSS}
 			uyari="Netler MEB'in kuralına göre hesaplanır: her testte üç yanlış bir doğruyu götürür."
 			cta={{
-				metin: 'Netlerini düzenli ölçmek için LGS denemesi çöz, netini hemen gör.',
+				metin:
+					'Netlerini düzenli ölçmek için LGS denemesi çöz, hangi konularda net kaybettiğini gör.',
 				href: DENEMELER_HREF,
 				etiket: 'LGS denemelerine git',
 			}}

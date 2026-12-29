@@ -13,6 +13,10 @@ type DenemeEvent =
 	| 'rapor_talebi'
 	| 'rapor_ac_tiklama'
 	| 'rapor_paylas'
+	/** The free 15-minute call about the report was opened on WhatsApp. */
+	| 'rapor_gorusme_tiklama'
+	/** "Bu soruda hata var" was sent. */
+	| 'soru_hata_bildirimi'
 	| 'video_cozum'
 	| 'pdf_indir';
 

@@ -26,16 +26,28 @@ export function withAppReturn(path: string, returnTo?: string | null): Href {
 	);
 }
 
+/** The public website, for files that only exist there. */
+export const SITE_ORIGIN = 'https://ketalearn.cloud';
+
 /**
  * Maps a web-app path (what editors type in the admin panel into `link` fields) onto the equivalent
  * expo-router route. The course listing is a tab named `courses`, so `/kurslar` needs rewriting;
  * every other web path has a native screen at the same path.
  */
-/** The public website, for files that only exist there. */
-export const SITE_ORIGIN = 'https://ketalearn.cloud';
-
 export function toAppRoute(link?: string | null): string | null {
 	if (!link) return null;
+	// The website's own address, today's and the old one, is a screen of the app.
+	const own = /^https?:\/\/(?:www\.)?(?:ketalearn\.cloud|ketaakademi\.app)(?=[/?#]|$)/i.exec(link);
+	if (own) {
+		const rest = link.slice(own[0].length).replace(/^(?!\/)/, '/');
+		const [ownPath] = rest.split(/[?#]/);
+		// The API and its uploads live at the same address and have no screen; neither has a file
+		// other than a PDF, which is handled below.
+		const noScreen =
+			/^\/(?:api|uploads|admin)(?:\/|$)/i.test(ownPath) ||
+			(/\.[a-z\d]{2,5}$/i.test(ownPath) && !/\.pdf$/i.test(ownPath));
+		return noScreen ? link : toAppRoute(rest);
+	}
 	if (/^https?:\/\//.test(link)) return link;
 	const suffixIndex = link.search(/[?#]/);
 	const path = suffixIndex === -1 ? link : link.slice(0, suffixIndex);

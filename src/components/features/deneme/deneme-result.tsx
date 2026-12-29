@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Cevaplarin } from '@/components/features/deneme/cevaplarin';
+import { HataBildir } from '@/components/features/deneme/hata-bildir';
 import { KonuAnalizi } from '@/components/features/deneme/konu-analizi';
 import { NumaraFormu } from '@/components/features/deneme/numara-formu';
 import { RaporHazir } from '@/components/features/deneme/rapor-hazir';
 import { SonucKartlari } from '@/components/features/deneme/sonuc-kartlari';
+import { Kazanc, MisafirKazanci } from '@/components/features/puan/kazanc';
 import { Reveal } from '@/components/shared/motion';
 import { VideoSolutionLink } from '@/components/shared/video-solution-link';
 import { trackDeneme } from '@/lib/analytics-events';
 import type { DenemeDetail, SonucOzeti } from '@/lib/deneme';
+import { denemeSayilir, PUAN } from '@/lib/puan';
+import { useJWT } from '@/stores/auth-store';
 
 /** The finished exam: net, topics, answers with solutions and the PDF report, all without a form. */
 export function DenemeResult({
@@ -30,6 +34,8 @@ export function DenemeResult({
 					<SonucKartlari result={result} />
 				</View>
 			</Reveal>
+
+			<DenemeKazanci result={result} />
 
 			{result.konuSonuclari ? <KonuAnalizi konular={result.konuSonuclari} /> : null}
 
@@ -64,8 +70,18 @@ export function DenemeResult({
 			>
 				<Text className="text-sm font-bold text-foreground">Denemeyi yeniden çöz</Text>
 			</Pressable>
+
+			<HataBildir deneme={deneme} />
 		</>
 	);
+}
+
+/** The points of the sitting; a guest sees what an account would have earned. */
+function DenemeKazanci({ result }: Readonly<{ result: SonucOzeti }>) {
+	const jwt = useJWT();
+	if (jwt) return <Kazanc puan={result.puan} />;
+	if (!denemeSayilir(result.dogru + result.yanlis, result.soruSayisi)) return null;
+	return <MisafirKazanci text={`Bu deneme üyelere ${PUAN.deneme} puan kazandırıyor.`} />;
 }
 
 function VideoSolutions({

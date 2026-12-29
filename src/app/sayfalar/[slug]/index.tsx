@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { FileText, GraduationCap, Search, Video } from 'lucide-react-native';
+import { Calculator, FileText, GraduationCap, Search, Video } from 'lucide-react-native';
 import { type ReactElement, type ReactNode, useState } from 'react';
 import { FlatList, Text, TextInput, View } from 'react-native';
 import { AdmissionScoreCard } from '@/components/shared/cards/admission-score-card';
@@ -31,6 +31,7 @@ type ListingData =
 type ListableItem = { id: number; slug: string; title: string; isPopular: boolean };
 
 function ItemListing<T extends ListableItem>({
+	page,
 	items,
 	search,
 	onSearchChange,
@@ -41,6 +42,7 @@ function ItemListing<T extends ListableItem>({
 	emptyIcon,
 	renderItem,
 }: Readonly<{
+	page: ApiPage;
 	items: T[];
 	search: string;
 	onSearchChange: (value: string) => void;
@@ -72,6 +74,11 @@ function ItemListing<T extends ListableItem>({
 			renderItem={({ item }) => renderItem(item)}
 			ListHeaderComponent={
 				<View>
+					<Text className="mb-4 leading-6 text-muted-foreground">
+						{page.SEO?.metaDescription ||
+							'Güncel içerikleri keşfet, filtrele ve aradığın bilgiye hızlıca ulaş.'}{' '}
+						<Text className="font-semibold text-foreground">{items.length} içerik</Text>
+					</Text>
 					<View className="mb-4 flex-row items-center gap-2 rounded-full border border-input bg-card px-4 py-2.5">
 						<Search size={16} color={colors.mutedForeground} />
 						<TextInput
@@ -143,6 +150,7 @@ export default function SayfaListeScreen() {
 			case 'admission':
 				content = (
 					<ItemListing
+						page={data.page}
 						items={data.items}
 						search={search}
 						onSearchChange={setSearch}
@@ -160,6 +168,7 @@ export default function SayfaListeScreen() {
 			case 'video':
 				content = (
 					<ItemListing
+						page={data.page}
 						items={data.items}
 						search={search}
 						onSearchChange={setSearch}
@@ -175,6 +184,7 @@ export default function SayfaListeScreen() {
 			case 'blog':
 				content = (
 					<ItemListing
+						page={data.page}
 						items={data.items}
 						search={search}
 						onSearchChange={setSearch}
@@ -189,14 +199,13 @@ export default function SayfaListeScreen() {
 				break;
 			case 'tools':
 				content = (
-					<View className="items-center px-6 py-16">
-						<Text className="font-display text-lg tracking-tight text-foreground">
-							Hesaplama Araçları
-						</Text>
-						<Text className="mt-2 text-center text-muted-foreground">
-							Calculation tools will be implemented here
-						</Text>
-					</View>
+					<EmptyState
+						icon={Calculator}
+						title="Hesaplama Araçları"
+						description="LGS ve YKS puanı, net, OBP, takdir teşekkür ve ders ortalaması."
+						actionLabel="Araçları aç"
+						onAction={() => router.push('/hesaplama')}
+					/>
 				);
 				break;
 			default:

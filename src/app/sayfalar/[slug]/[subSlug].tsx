@@ -167,9 +167,11 @@ function DetailContent({
 			);
 		case 'blog':
 			return data.item ? (
-				<ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-					<BlogArticle blog={data.item} />
-				</ScrollView>
+				<BlogArticle
+					key={data.item.documentId}
+					blog={data.item}
+					page={data.item.page ?? data.page}
+				/>
 			) : (
 				<LoadFailed what="Blog" onRetry={onRetry} />
 			);

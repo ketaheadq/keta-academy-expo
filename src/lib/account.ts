@@ -1,23 +1,97 @@
 import { API_URL } from '@/lib/api';
+import type { ApiAuthResponse } from '@/lib/auth';
 
-/** What the delete screen needs from GET /api/hesap (the website's settings page reads the rest). */
+/** The account screens' calls to /api/hesap (the website's frontend/src/lib/account.ts). */
+
+const USERNAME_MIN = 3;
+export const USERNAME_MAX = 30;
+export const PASSWORD_MIN = 6;
+
+/**
+ * What is wrong with a new username, in Turkish, or null. No "@": sign-in looks a member up by
+ * e-mail or username, so a name shaped like an address could stand in for someone else's.
+ */
+export function usernameProblem(value: string): string | null {
+	const name = value.trim();
+	if (name.length < USERNAME_MIN) return `Kullanıcı adı en az ${USERNAME_MIN} karakter olmalı.`;
+	if (name.length > USERNAME_MAX) {
+		return `Kullanıcı adı en fazla ${USERNAME_MAX} karakter olabilir.`;
+	}
+	if (name.includes('@')) return 'Kullanıcı adında @ işareti olamaz.';
+	return null;
+}
+
+/** Whether the text looks like an e-mail address: something@domain.tld, without spaces. */
+export function isEmail(value: string): boolean {
+	if (value.length > 254 || /\s/.test(value)) return false;
+	const [name, domain, ...rest] = value.split('@');
+	if (!name || !domain || rest.length) return false;
+	const dot = domain.lastIndexOf('.');
+	return dot > 0 && domain.length - dot > 2;
+}
+
+/** GET /api/hesap. */
 export type AccountSummary = {
+	username: string;
 	email: string;
-	/** False for accounts made with Google: there is no password to ask for. */
+	/** False for accounts made with Google: there is no password to ask for or change. */
 	sifreVar: boolean;
-	/** The shared demo learner cannot be deleted. */
+	/** The shared demo learner: its name, password and the account itself cannot be changed. */
 	demo: boolean;
+	createdAt: string;
 };
 
-const headers = (jwt: string) => ({
-	Authorization: `Bearer ${jwt}`,
-	'Content-Type': 'application/json',
-});
+/** A refused request, with the API's own message when it sent one. */
+class AccountError extends Error {
+	constructor(
+		readonly status: number,
+		message: string,
+	) {
+		super(message);
+	}
+}
 
-export async function getAccount(jwt: string): Promise<AccountSummary> {
-	const response = await fetch(`${API_URL}/api/hesap`, { headers: headers(jwt) });
-	if (!response.ok) throw new Error(`Hesap bilgisi alınamadı (${response.status})`);
-	return (await response.json()) as AccountSummary;
+/** What to tell the member: the API's own reason for a refusal, else a general one. */
+export function accountProblem(error: unknown): string {
+	if (error instanceof AccountError) {
+		if (error.status === 401) return 'Oturumunun süresi dolmuş. Tekrar giriş yap.';
+		// The one reason the API gives in English.
+		if (/current password/i.test(error.message)) return 'Mevcut şifren hatalı.';
+		if (error.status < 500 && error.status !== 404 && error.message) return error.message;
+	}
+	return 'İşlem tamamlanamadı. Bağlantını kontrol edip tekrar dene.';
+}
+
+async function call<T>(jwt: string, path: string, init?: RequestInit): Promise<T> {
+	const response = await fetch(`${API_URL}/api/${path}`, {
+		...init,
+		headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+	});
+	const body = await response.json().catch(() => null);
+	if (!response.ok) throw new AccountError(response.status, body?.error?.message ?? '');
+	return body as T;
+}
+
+export const getAccount = (jwt: string) => call<AccountSummary>(jwt, 'hesap');
+
+/** Returns the stored username. */
+export async function renameAccount(jwt: string, username: string): Promise<string> {
+	const body = JSON.stringify({ username });
+	return (await call<{ username: string }>(jwt, 'hesap', { method: 'PUT', body })).username;
+}
+
+/** Moves the account to another e-mail address; the current password is the proof. */
+export async function changeEmail(jwt: string, email: string, password: string): Promise<string> {
+	const body = JSON.stringify({ email, password });
+	return (await call<{ email: string }>(jwt, 'hesap', { method: 'PUT', body })).email;
+}
+
+/** Changes the password and returns the new session, which replaces the old one. */
+export function changePassword(jwt: string, currentPassword: string, password: string) {
+	return call<ApiAuthResponse>(jwt, 'auth/change-password', {
+		method: 'POST',
+		body: JSON.stringify({ currentPassword, password, passwordConfirmation: password }),
+	});
 }
 
 /**
@@ -30,22 +104,9 @@ export async function deleteAccount(
 	proof: { password: string } | { onay: string },
 ): Promise<string | null> {
 	try {
-		const response = await fetch(`${API_URL}/api/hesap`, {
-			method: 'DELETE',
-			headers: headers(jwt),
-			body: JSON.stringify(proof),
-		});
-		if (response.ok) return null;
-		if (response.status === 401) return 'Oturumunun süresi dolmuş. Tekrar giriş yap.';
-		const body = (await response.json().catch(() => null)) as {
-			error?: { message?: string };
-		} | null;
-		// 400 and 409 carry the API's own Turkish reason (wrong password, demo account).
-		if (response.status < 500 && response.status !== 404 && body?.error?.message) {
-			return body.error.message;
-		}
-		return 'Hesap şu anda silinemiyor. Biraz sonra tekrar dene.';
-	} catch {
-		return 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.';
+		await call(jwt, 'hesap', { method: 'DELETE', body: JSON.stringify(proof) });
+		return null;
+	} catch (error) {
+		return accountProblem(error);
 	}
 }

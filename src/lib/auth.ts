@@ -2,6 +2,7 @@ import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { API_URL } from '@/lib/api';
+import { readDavet } from '@/lib/davet';
 import { safeAppReturnPath } from '@/lib/routes';
 import { secureStorage } from '@/lib/storage';
 
@@ -79,9 +80,11 @@ export async function signInWithGoogle(returnTo?: string | null, onay?: string) 
 		} satisfies PendingGoogleAuth),
 	);
 
+	// The invitation the visitor came with; the backend counts it for a new account only.
+	const davet = await readDavet();
 	const authUrl = `${API_URL}/api/auth/google?mobile=true&redirect=${encodeURIComponent(redirectUri)}${
 		onay ? `&onay=${encodeURIComponent(onay)}` : ''
-	}`;
+	}${davet ? `&davet=${davet}` : ''}`;
 	try {
 		return await WebBrowser.openAuthSessionAsync(authUrl, redirectUri);
 	} catch (error) {
@@ -215,7 +218,7 @@ function emailSignInProblem(status: number, message = ''): EmailSignInProblem {
 	return { message: 'E-posta, kullanıcı adı ya da şifre hatalı.' };
 }
 
-/** Sign-in for accounts made with an e-mail address and a password on the website. */
+/** Sign-in for accounts made with an e-mail address and a password. */
 export async function signInWithEmail(
 	identifier: string,
 	password: string,
@@ -231,6 +234,51 @@ export async function signInWithEmail(
 		};
 		if (response.ok && body.jwt && isApiUser(body.user)) return { jwt: body.jwt, user: body.user };
 		return emailSignInProblem(response.status, body.error?.message);
+	} catch {
+		return { message: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.' };
+	}
+}
+
+/** The API's English sign-up errors, in Turkish. */
+function signUpProblem(status: number, message = ''): string {
+	if (status === 429) return 'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.';
+	if (/already taken/i.test(message)) return 'Bu e-posta ya da kullanıcı adı zaten kullanılıyor.';
+	if (/password/i.test(message)) return 'Şifre en az 6 karakter olmalı.';
+	if (/must be a valid email/i.test(message)) return 'Geçerli bir e-posta adresi yaz.';
+	return 'Kayıt tamamlanamadı. Bilgilerini kontrol edip tekrar dene.';
+}
+
+/** Opens an account with an e-mail address and a password, and signs it in. */
+export async function signUpWithEmail(input: {
+	username: string;
+	email: string;
+	password: string;
+	/** The account-text version the student agreed to. */
+	onay: string;
+}): Promise<ApiAuthResponse | { message: string }> {
+	try {
+		const response = await fetch(`${API_URL}/api/auth/local/register`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				username: input.username.trim(),
+				email: input.email.trim(),
+				password: input.password,
+				onaySurumu: input.onay,
+				davet: await readDavet(),
+			}),
+		});
+		const body = (await response.json().catch(() => ({}))) as Partial<ApiAuthResponse> & {
+			error?: { message?: string };
+		};
+		if (response.ok && body.jwt && isApiUser(body.user)) return { jwt: body.jwt, user: body.user };
+		// The account was opened but waits for its e-mail to be confirmed: no session yet.
+		if (response.ok && body.user) {
+			return {
+				message: 'Hesabın açıldı. E-postana gönderdiğimiz bağlantıyla onayla, sonra giriş yap.',
+			};
+		}
+		return { message: signUpProblem(response.status, body.error?.message) };
 	} catch {
 		return { message: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.' };
 	}

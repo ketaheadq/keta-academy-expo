@@ -43,17 +43,11 @@ function openLink(url: string) {
 		router.push(appHref(route));
 		return;
 	}
+	const target = route ?? url;
 	try {
-		const parsed = new URL(url);
-		if (
-			(parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
-			(parsed.hostname === 'ketaakademi.app' || parsed.hostname === 'www.ketaakademi.app')
-		) {
-			router.push(appHref(toAppRoute(`${parsed.pathname}${parsed.search}${parsed.hash}`) ?? '/'));
-			return;
-		}
+		const parsed = new URL(target);
 		if (!['http:', 'https:', 'mailto:', 'tel:'].includes(parsed.protocol)) return;
-		void Linking.openURL(url).catch(() => Alert.alert('Bağlantı açılamadı', url));
+		void Linking.openURL(target).catch(() => Alert.alert('Bağlantı açılamadı', target));
 	} catch {
 		Alert.alert('Bağlantı açılamadı', url);
 	}
@@ -111,7 +105,14 @@ const HEADING_CLASS: Record<number, string> = {
 	6: 'mb-2 font-semibold text-sm text-foreground',
 };
 
-function Block({ block, index }: Readonly<{ block: ApiBlock; index: number }>) {
+/** Told where each heading ends up, by its place in the blocks. */
+type OnHeadingLayout = (index: number, y: number) => void;
+
+function Block({
+	block,
+	index,
+	onHeadingLayout,
+}: Readonly<{ block: ApiBlock; index: number; onHeadingLayout?: OnHeadingLayout }>) {
 	const colors = useThemeColors();
 	const children = block.children as InlineChild[] | undefined;
 	const key = `block-${index}`;
@@ -120,7 +121,11 @@ function Block({ block, index }: Readonly<{ block: ApiBlock; index: number }>) {
 		case 'heading': {
 			const level = typeof block.level === 'number' ? block.level : 2;
 			return (
-				<Text className={HEADING_CLASS[level] ?? HEADING_CLASS[2]}>
+				<Text
+					accessibilityRole="header"
+					className={HEADING_CLASS[level] ?? HEADING_CLASS[2]}
+					onLayout={({ nativeEvent }) => onHeadingLayout?.(index, nativeEvent.layout.y)}
+				>
 					{renderInline(children, key, colors)}
 				</Text>
 			);
@@ -208,12 +213,20 @@ function Block({ block, index }: Readonly<{ block: ApiBlock; index: number }>) {
  * Renders the API's rich-text blocks with native components, mirroring the web app's
  * `BlocksRenderer` configuration (paragraph, heading, list, quote, code, image, link).
  */
-export function RichText({ blocks }: Readonly<{ blocks?: ApiBlock[] | null }>) {
+export function RichText({
+	blocks,
+	onHeadingLayout,
+}: Readonly<{ blocks?: ApiBlock[] | null; onHeadingLayout?: OnHeadingLayout }>) {
 	if (!blocks?.length) return null;
 	return (
 		<View>
 			{blocks.map((block, index) => (
-				<Block key={`block-${index}`} block={block} index={index} />
+				<Block
+					key={`block-${index}`}
+					block={block}
+					index={index}
+					onHeadingLayout={onHeadingLayout}
+				/>
 			))}
 		</View>
 	);

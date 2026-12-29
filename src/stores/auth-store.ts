@@ -12,6 +12,7 @@ import {
 	toAppUser,
 	updateProfile,
 } from '@/lib/auth';
+import { clearDavet } from '@/lib/davet';
 import { secureStorage } from '@/lib/storage';
 
 interface User extends StudentProfile {
@@ -39,6 +40,8 @@ interface AuthActions {
 	setLoading: (loading: boolean) => void;
 	setAuth: (jwt: string, apiUser: ApiUser, returnTo?: string | null) => void;
 	refreshUser: () => Promise<void>;
+	/** Shows the name or e-mail address the member just changed. */
+	patchUser: (changes: Partial<Pick<User, 'name' | 'email'>>) => void;
 	/** Saves the student's grade and goal to the account; rejects when that fails. */
 	saveProfile: (profile: { sinif: number; hedef: Hedef }) => Promise<void>;
 	setHydrated: (hydrated: boolean) => void;
@@ -103,6 +106,8 @@ export const useAuthStore = create<AuthStore>()(
 			},
 
 			setAuth: (jwt: string, apiUser: ApiUser, returnTo: string | null = null) => {
+				// An invitation is used up by the first sign-in after it.
+				void clearDavet();
 				set({
 					jwt,
 					user: toAppUser(apiUser),
@@ -132,6 +137,9 @@ export const useAuthStore = create<AuthStore>()(
 					console.error('Failed to refresh user:', error);
 				}
 			},
+
+			patchUser: (changes) =>
+				set((state) => (state.user ? { user: { ...state.user, ...changes } } : {})),
 
 			saveProfile: async (profile) => {
 				const { jwt } = get();

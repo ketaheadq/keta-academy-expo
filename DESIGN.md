@@ -160,6 +160,10 @@ Reuse these before writing new UI.
 | `LoadingState`, `ErrorState`, `EmptyState` | `shared/states.tsx` | Standard async states, Turkish copy |
 | `Skeleton`, `CardSkeleton`, `CardSkeletonList` | `shared/skeleton.tsx` | Placeholder cards while a list loads; `cover` for course and blog cards |
 | `SearchField` | `shared/search-field.tsx` | The one search box: icon, field, clear button; `lg` on the home hero |
+| `Field`, `FormButton`, `FormMessage` | `shared/form.tsx` | A labelled input with its hint, the save button with its busy state, and the line that says what went wrong or was saved |
+| `SettingsSection` | `features/settings/settings-section.tsx` | One card of the account settings |
+| `LegalText` | `shared/legal-text.tsx` | The legal pages: rich text with its date |
+| `Kazanc`, `MisafirKazanci` | `features/puan/kazanc.tsx` | "+50 puan kazandın" for a member; what a guest would have earned |
 | `Reveal` | `shared/motion.tsx` | Fade-and-rise entrance |
 | `AnimatedProgress` | `shared/motion.tsx` | Progress bar, `primary` or `success` tone |
 | `Pop`, `Bump`, `CountUp` | `shared/motion.tsx` | A small part that jumps into place, a figure that bounces when it changes, a number that counts up |

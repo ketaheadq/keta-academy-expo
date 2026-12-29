@@ -1,8 +1,10 @@
+import { Check, ChevronDown, ChevronUp, Minus, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { MediaImage } from '@/components/features/deneme/media-image';
 import { RichText } from '@/components/shared/rich-text';
 import type { DenemeDetail, SonucOzeti } from '@/lib/deneme';
+import { useThemeColors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 type Cevap = NonNullable<SonucOzeti['cevaplar']>[number];
@@ -32,14 +34,19 @@ export function Cevaplarin({
 	cevaplar: Cevap[];
 	cozumler?: SonucOzeti['cozumler'];
 }>) {
-	const [open, setOpen] = useState<number | null>(null);
-	const soru = deneme.sorular.find((item) => item.no === open);
-	const cevap = cevaplar.find((item) => item.no === open);
-	const cozum = cozumler?.find((item) => item.no === open)?.cozum;
+	const colors = useThemeColors();
+	/** One question by number, or every question. */
+	const [open, setOpen] = useState<number | 'hepsi' | null>(null);
+	const icons = {
+		dogru: <Check size={14} color={colors.success} strokeWidth={3} />,
+		yanlis: <X size={14} color={colors.destructive} strokeWidth={3} />,
+		bos: <Minus size={14} color={colors.mutedForeground} strokeWidth={3} />,
+	};
+	const shown = cevaplar.filter((item) => open === 'hepsi' || item.no === open);
 	return (
 		<View className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-black/5">
 			<Text className="font-display text-lg tracking-tight text-foreground">
-				Sorular ve cevapların
+				Bu sınavdaki {cevaplar.length} soru ve cevapların
 			</Text>
 			<Text className="mt-1 text-sm text-muted-foreground">
 				{cozumler?.length
@@ -48,7 +55,8 @@ export function Cevaplarin({
 			</Text>
 			<View className="mt-4 flex-row flex-wrap gap-2">
 				{cevaplar.map((item) => {
-					const durum = DURUM[cevapDurumu(item)];
+					const durumu = cevapDurumu(item);
+					const durum = DURUM[durumu];
 					const selected = item.no === open;
 					return (
 						<Pressable
@@ -59,17 +67,45 @@ export function Cevaplarin({
 							accessibilityLabel={`${item.no}. soru, ${durum.label.toLowerCase()}`}
 							accessibilityState={{ expanded: selected }}
 							className={cn(
-								'size-11 items-center justify-center rounded-xl border-2',
+								'h-11 min-w-14 flex-row items-center justify-center gap-1 rounded-xl border-2 px-2',
 								durum.box,
 								selected && 'border-foreground',
 							)}
 						>
 							<Text className={cn('text-sm font-bold', durum.text)}>{item.no}</Text>
+							{icons[durumu]}
 						</Pressable>
 					);
 				})}
 			</View>
-			{soru && cevap ? <SoruCevabi soru={soru} cevap={cevap} cozum={cozum} /> : null}
+			<Pressable
+				testID="answers-all"
+				onPress={() => setOpen(open === 'hepsi' ? null : 'hepsi')}
+				accessibilityRole="button"
+				accessibilityState={{ expanded: open === 'hepsi' }}
+				className="mt-3 min-h-11 flex-row items-center gap-1 self-start active:opacity-70"
+			>
+				<Text className="text-sm font-semibold text-primary">
+					{open === 'hepsi' ? 'Soruları gizle' : 'Bütün soruları cevaplarıyla göster'}
+				</Text>
+				{open === 'hepsi' ? (
+					<ChevronUp size={16} color={colors.primary} />
+				) : (
+					<ChevronDown size={16} color={colors.primary} />
+				)}
+			</Pressable>
+			{shown.map((cevap) => {
+				const soru = deneme.sorular.find((item) => item.no === cevap.no);
+				if (!soru) return null;
+				return (
+					<SoruCevabi
+						key={cevap.no}
+						soru={soru}
+						cevap={cevap}
+						cozum={cozumler?.find((item) => item.no === cevap.no)?.cozum}
+					/>
+				);
+			})}
 		</View>
 	);
 }

@@ -5,7 +5,7 @@ tags:
   - smoke
 ---
 - runFlow: subflows/launch.yaml
-- assertVisible: 'Ders izle, deneme çöz, eksiğini gör\.'
+- assertVisible: 'Sadece net değil, eksik konular da'
 - assertVisible:
     id: "home-search"
 
@@ -26,4 +26,4 @@ tags:
 
 - tapOn:
     id: "tab-index"
-- assertVisible: 'Ders izle, deneme çöz, eksiğini gör\.'
+- assertVisible: 'Sadece net değil, eksik konular da'

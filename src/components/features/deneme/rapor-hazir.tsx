@@ -1,7 +1,7 @@
-import { Link } from 'expo-router';
-import { ArrowRight, FileText, GraduationCap, Share2 } from 'lucide-react-native';
+import { FileText, Share2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Share, Text, View } from 'react-native';
+import { RaporOgretmeni } from '@/components/features/deneme/rapor-ogretmeni';
 import { trackDeneme } from '@/lib/analytics-events';
 import { getRaporOzeti, raporUrl } from '@/lib/deneme';
 import { openExternalUrl } from '@/lib/routes';
@@ -99,27 +99,7 @@ export function RaporHazir({
 				Linki kaydetmek için kendine ya da veline gönderebilirsin.
 			</Text>
 
-			<View className="mt-3 gap-4 rounded-2xl border border-border bg-card p-5">
-				<View className="flex-row gap-3">
-					<View className="size-11 items-center justify-center rounded-2xl bg-primary/10">
-						<GraduationCap size={20} color={colors.primary} />
-					</View>
-					<View className="flex-1">
-						<Text className="font-semibold text-foreground">
-							Eksik konuları birebir çalışmak ister misin?
-						</Text>
-						<Text className="mt-1 text-sm leading-5 text-muted-foreground">
-							Raporundaki konularda ders veren öğretmenleri tanı, WhatsApp'tan yaz.
-						</Text>
-					</View>
-				</View>
-				<Link href="/ozel-ders" asChild>
-					<Pressable className="flex-row items-center justify-center gap-2 rounded-full border border-input bg-card px-5 py-3 active:bg-muted">
-						<Text className="text-sm font-semibold text-foreground">Öğretmenleri gör</Text>
-						<ArrowRight size={16} color={colors.foreground} />
-					</Pressable>
-				</Link>
-			</View>
+			<RaporOgretmeni denemeBaslik={denemeBaslik} />
 		</View>
 	);
 }

@@ -104,7 +104,7 @@ export function ForYourGrade() {
 				icon={Play}
 				title={`${sinif}. sınıf dersleri`}
 				text="Sınıfının bütün konu anlatımları"
-				onPress={() => router.push({ pathname: '/courses', params: { sinif: String(sinif) } })}
+				onPress={() => router.push({ pathname: '/courses', params: { sinif, istek: Date.now() } })}
 			/>
 			<ShortcutRow
 				icon={ClipboardCheck}

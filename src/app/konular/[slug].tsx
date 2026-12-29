@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { createElement, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { CourseCard } from '@/components/shared/course-card';
+import { FilterChips } from '@/components/shared/filter-chips';
 import { Reveal } from '@/components/shared/motion';
 import { EmptyState, ErrorState, LoadingState, SectionHeading } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
@@ -13,6 +14,7 @@ import {
 	getSubjectBySlug,
 } from '@/lib/api';
 import { getCourseIcon } from '@/lib/icons';
+import { courseGradeNumbers } from '@/lib/subject-style';
 import { useThemeColors } from '@/lib/theme';
 import { normalizeTurkish } from '@/lib/utils';
 import { useJWT } from '@/stores/auth-store';
@@ -29,6 +31,7 @@ export default function SubjectScreen() {
 	const { slug } = useLocalSearchParams<{ slug: string }>();
 	const jwt = useJWT();
 	const [query, setQuery] = useState('');
+	const [grade, setGrade] = useState('');
 	const colors = useThemeColors();
 
 	const { data, loading, error, reload } = useAsync(async () => {
@@ -85,11 +88,13 @@ export default function SubjectScreen() {
 
 	const { subject, courses, progress } = data;
 	const normalizedQuery = normalizeTurkish(query.trim());
+	const grades = [...new Set(courses.flatMap(courseGradeNumbers))].sort((a, b) => a - b);
 	const filtered = courses.filter(
 		(course) =>
-			!normalizedQuery ||
-			normalizeTurkish(course.title ?? '').includes(normalizedQuery) ||
-			normalizeTurkish(course.description ?? '').includes(normalizedQuery),
+			(!grade || courseGradeNumbers(course).includes(Number(grade))) &&
+			(!normalizedQuery ||
+				normalizeTurkish(course.title ?? '').includes(normalizedQuery) ||
+				normalizeTurkish(course.description ?? '').includes(normalizedQuery)),
 	);
 	const inProgress = filtered.filter((course) => (progress.get(course.documentId) ?? 0) > 0);
 	const popular = filtered.filter((course) => course.isPopular).slice(0, 3);
@@ -155,6 +160,22 @@ export default function SubjectScreen() {
 									className="rounded-xl border border-input bg-card px-4 py-3 text-base text-foreground"
 								/>
 							</Reveal>
+
+							{grades.length > 1 ? (
+								<FilterChips
+									label="Sınıf"
+									testID="subject-grade"
+									options={[
+										{ value: '', label: 'Tümü' },
+										...grades.map((number) => ({
+											value: String(number),
+											label: `${number}. sınıf`,
+										})),
+									]}
+									value={grade}
+									onChange={setGrade}
+								/>
+							) : null}
 
 							{filtered.length === 0 ? (
 								<EmptyState title="Aradığınız kriterlere uygun ders bulunamadı" />

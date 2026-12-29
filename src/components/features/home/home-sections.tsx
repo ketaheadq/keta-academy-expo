@@ -15,9 +15,9 @@ import { AnimatedProgress } from '@/components/shared/motion';
 import { SectionHeading } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
 import { type ApiBlog, getBlogs } from '@/lib/api';
+import { blogMinutes } from '@/lib/blog';
 import { appHref, openExternalUrl, SITE_ORIGIN } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
-import { readingMinutes } from '@/lib/utils';
 import {
 	getYaziliCatalog,
 	sinifLabel,
@@ -95,7 +95,7 @@ export function HomeYazililar() {
 	);
 }
 
-const GUIDE_COUNT = 4;
+const GUIDE_COUNT = 8;
 
 /** Popular posts first, then the newest; only posts whose page is known can be opened. */
 async function getGuides(): Promise<ApiBlog[]> {
@@ -133,9 +133,7 @@ export function HomeGuides() {
 						) : null}
 						<Text className="leading-snug font-semibold text-foreground">{post.title}</Text>
 						<View className="flex-row items-center justify-between">
-							<Text className="text-xs text-muted-foreground">
-								{readingMinutes(post.content)} dk okuma
-							</Text>
+							<Text className="text-xs text-muted-foreground">{blogMinutes(post)} dk okuma</Text>
 							<ArrowUpRight size={14} color={colors.mutedForeground} />
 						</View>
 					</Pressable>

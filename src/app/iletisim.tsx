@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { BookOpen, Clock, Mail, MessageCircle, Phone, Users } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ContactForm } from '@/components/features/contact-form';
 import { FaqAccordion } from '@/components/shared/faq-accordion';
 import { PageTitle } from '@/components/shared/states';
 import { useAsync } from '@/hooks/use-async';
@@ -61,7 +62,7 @@ export default function ContactScreen() {
 	return (
 		<View className="flex-1">
 			<Stack.Screen options={{ title: 'İletişim' }} />
-			<ScrollView className="flex-1">
+			<ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
 				<PageTitle
 					title="Bizimle"
 					highlight="iletişime geçin."
@@ -81,7 +82,21 @@ export default function ContactScreen() {
 				</PageTitle>
 
 				<View className="px-5 pb-5">
-					<View className="rounded-3xl border border-border bg-card p-5">
+					<ContactForm />
+
+					<View className="mt-6 rounded-3xl border border-border bg-card p-5">
+						<Text className="text-sm font-semibold text-muted-foreground">
+							Sitenin arkasında kim var?
+						</Text>
+						<Text className="mt-2 font-display text-lg tracking-tight text-foreground">
+							Çağlar Hoca
+						</Text>
+						<Text className="mt-1 text-sm leading-5 text-muted-foreground">
+							KetaLearn'ü Çağlar Hoca yürütür; isteyen velilerle deneme raporunu da o değerlendirir.
+						</Text>
+					</View>
+
+					<View className="mt-6 rounded-3xl border border-border bg-card p-5">
 						<View className="mb-1 flex-row items-center gap-2">
 							<MessageCircle size={22} color={colors.primary} />
 							<Text className="font-display text-lg tracking-tight text-foreground">

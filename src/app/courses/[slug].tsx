@@ -1,11 +1,19 @@
 import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
-import { BookOpen, CheckCircle, Circle, Clock, GraduationCap, Target } from 'lucide-react-native';
+import {
+	BookOpen,
+	CheckCircle,
+	Circle,
+	Clock,
+	GraduationCap,
+	Share2,
+	Target,
+} from 'lucide-react-native';
 import { type ComponentRef, type ReactNode, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { LessonAttachments } from '@/components/features/course/lesson-attachments';
 import QuizModal from '@/components/features/quiz/quiz-modal';
-import { LinkChip } from '@/components/features/yazili/yazili-parts';
+import { InlineLink, LinkChip } from '@/components/features/yazili/yazili-parts';
 import { Reveal } from '@/components/shared/motion';
 import { PrintablePdfButton } from '@/components/shared/printable-pdf-button';
 import { RichText } from '@/components/shared/rich-text';
@@ -23,10 +31,10 @@ import {
 	updateLessonProgress,
 } from '@/lib/api';
 import { getLessonExams } from '@/lib/deneme';
-import { appHref, withAppReturn } from '@/lib/routes';
+import { appHref, SITE_ORIGIN, withAppReturn } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import { cn, formatDuration } from '@/lib/utils';
-import { yaziliForCourse, yaziliLabel, yaziliPath } from '@/lib/yazili';
+import { dersPath, sinifLabel, yaziliForCourse, yaziliLabel, yaziliPath } from '@/lib/yazili';
 import { useJWT } from '@/stores/auth-store';
 
 async function loadCourse(slug: string, jwt: string | null) {
@@ -141,6 +149,13 @@ export default function CourseDetailScreen() {
 		}
 	};
 
+	const shareLesson = () => {
+		if (!current) return;
+		const url = `${SITE_ORIGIN}/kurslar/${encodeURIComponent(slug)}?ders_ismi=${encodeURIComponent(current.slug)}`;
+		// Closing the share sheet is not an error.
+		Share.share({ message: `${current.title} — ${url}` }).catch(() => {});
+	};
+
 	const openQuiz = (quiz: ApiQuiz) => {
 		if (!jwt) {
 			goToSignIn();
@@ -167,6 +182,7 @@ export default function CourseDetailScreen() {
 								onSelect={selectLesson}
 								onEnded={() => void markComplete(current.documentId)}
 								onQuiz={openQuiz}
+								onShare={shareLesson}
 							>
 								<CompletionButton
 									signedIn={Boolean(jwt)}
@@ -250,6 +266,7 @@ function LessonCard({
 	onSelect,
 	onEnded,
 	onQuiz,
+	onShare,
 	children,
 }: Readonly<{
 	lesson: CourseLink['lesson'];
@@ -260,6 +277,7 @@ function LessonCard({
 	onSelect: (index: number) => void;
 	onEnded: () => void;
 	onQuiz: (quiz: ApiQuiz) => void;
+	onShare: () => void;
 	children: ReactNode;
 }>) {
 	const colors = useThemeColors();
@@ -308,6 +326,7 @@ function LessonCard({
 					<Pressable
 						disabled={index === 0}
 						onPress={() => onSelect(index - 1)}
+						accessibilityRole="button"
 						className={cn(
 							'rounded-xl border border-input bg-card px-5 py-2.5 active:bg-muted',
 							index === 0 && 'opacity-40',
@@ -318,6 +337,7 @@ function LessonCard({
 					<Pressable
 						disabled={index >= total - 1}
 						onPress={() => onSelect(index + 1)}
+						accessibilityRole="button"
 						className={cn(
 							'rounded-xl border border-input bg-card px-5 py-2.5 active:bg-muted',
 							index >= total - 1 && 'opacity-40',
@@ -331,12 +351,25 @@ function LessonCard({
 					{quiz ? (
 						<Pressable
 							onPress={() => onQuiz(quiz)}
+							testID="lesson-quiz"
+							accessibilityRole="button"
 							className="flex-row items-center gap-2 rounded-xl border border-input bg-secondary px-5 py-2.5 active:bg-primary/10"
 						>
 							<Target size={16} color={colors.secondaryForeground} />
 							<Text className="text-sm font-semibold text-secondary-foreground">Quiz Çöz</Text>
 						</Pressable>
 					) : null}
+
+					<Pressable
+						testID="lesson-share"
+						onPress={onShare}
+						accessibilityRole="button"
+						accessibilityLabel="Dersi paylaş"
+						className="flex-row items-center gap-2 rounded-xl border border-input bg-card px-5 py-2.5 active:bg-muted"
+					>
+						<Share2 size={16} color={colors.foreground} />
+						<Text className="text-sm font-semibold text-foreground">Paylaş</Text>
+					</Pressable>
 				</View>
 				{quiz ? (
 					<PrintablePdfButton
@@ -512,23 +545,38 @@ function YaziliLinks({
 	title,
 	groups,
 }: Readonly<{ title: string; groups: CourseData['yazililar'] }>) {
+	const [first] = groups;
+	const severalGrades = groups.some((group) => group.sinif !== first.sinif);
 	return (
 		<View>
 			<Text
 				accessibilityRole="header"
-				className="mb-3 font-display text-lg tracking-tight text-foreground"
+				className="font-display text-lg tracking-tight text-foreground"
 			>
 				{title} yazılı soruları
+			</Text>
+			<Text className="mt-1 mb-3 text-sm leading-5 text-muted-foreground">
+				Konuları izledikten sonra yazılıya özel seviye tespit sınavını kayıt olmadan çöz; bitince
+				netini ve hangi konuları tekrar etmen gerektiğini gör.
 			</Text>
 			<View className="flex-row flex-wrap gap-2">
 				{groups.map((group) => (
 					<LinkChip
 						key={yaziliPath(group)}
 						href={appHref(yaziliPath(group))}
-						label={yaziliLabel(group)}
+						label={
+							severalGrades
+								? `${sinifLabel(group.sinif)} ${yaziliLabel(group)}`
+								: yaziliLabel(group)
+						}
 					/>
 				))}
 			</View>
+			<Text className="mt-3">
+				<InlineLink href={appHref(dersPath(first))}>
+					{sinifLabel(first.sinif)} {first.ders} yazılılarının hepsi
+				</InlineLink>
+			</Text>
 		</View>
 	);
 }

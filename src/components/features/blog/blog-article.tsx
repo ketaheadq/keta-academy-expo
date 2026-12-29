@@ -1,106 +1,283 @@
-import { setStringAsync } from 'expo-clipboard';
-import { Link } from 'expo-router';
-import { Calendar, ChevronRight, Clock, Link2, Share2, User } from 'lucide-react-native';
-import { Alert, Pressable, Share, Text, View } from 'react-native';
+import { Link, useRouter } from 'expo-router';
+import {
+	ArrowRight,
+	Calculator,
+	Calendar,
+	ChevronDown,
+	ChevronUp,
+	ClipboardCheck,
+	Clock,
+	FileText,
+	type LucideIcon,
+	RefreshCw,
+} from 'lucide-react-native';
+import { type ComponentRef, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { BlogShare } from '@/components/features/blog/blog-share';
+import { BlogSurpriz } from '@/components/features/blog/blog-surpriz';
+import { BrandMark } from '@/components/shared/brand-mark';
+import { BlogCard } from '@/components/shared/cards/blog-card';
 import { RichText } from '@/components/shared/rich-text';
 import { SectionHeading } from '@/components/shared/states';
-import type { ApiBlog } from '@/lib/api';
+import { Image } from '@/components/ui/image';
+import { useAsync } from '@/hooks/use-async';
+import { type ApiBlog, type ApiPage, mediaUrl } from '@/lib/api';
+import { blogMinutes, buildArticle, getMorePosts } from '@/lib/blog';
+import { type BlogLink, blogLinks } from '@/lib/blog-links';
+import { getDenemeler } from '@/lib/deneme';
+import { appHref, SITE_ORIGIN } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
-import { formatDateTR, readingMinutes } from '@/lib/utils';
+import { cn, formatDateTR } from '@/lib/utils';
 
-export function BlogArticle({ blog }: Readonly<{ blog: ApiBlog }>) {
-	const colors = useThemeColors();
-	const webUrl = `https://ketalearn.cloud/sayfalar/${blog.page?.slug ?? ''}/${blog.slug}`;
-	const readingTime = readingMinutes(blog.content);
+/** The text card's padding and border, between its edge and the first line. */
+const CARD_INSET = 21;
 
-	const share = () => {
-		Share.share({ message: `${blog.title} — ${webUrl}` }).catch(() => {});
-	};
+/** A blog post: title, summary and cover, the text with its contents, then where to go next. */
+export function BlogArticle({
+	blog,
+	page,
+}: Readonly<{ blog: ApiBlog; page: Pick<ApiPage, 'slug' | 'title'> }>) {
+	const { height } = useWindowDimensions();
+	const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+	const article = useMemo(() => buildArticle(blog), [blog]);
+	// Where the text starts, each heading in it, and where it ends, for the contents list and
+	// the surprise question.
+	const textTop = useRef(0);
+	const headingTops = useRef<Record<number, number>>({});
+	const [textEnd, setTextEnd] = useState<number | null>(null);
+	const [finished, setFinished] = useState(false);
+	if (!finished && textEnd !== null && textEnd < height / 2) setFinished(true);
 
-	const copyLink = async () => {
-		await setStringAsync(webUrl);
-		Alert.alert('Link kopyalandı', webUrl);
-	};
+	const cover = mediaUrl(blog.image?.url);
+	const summary = blog.SEO?.metaDescription?.trim();
+	const published = formatDateTR(blog.publishedAt, true);
+	const updated = formatDateTR(blog.updatedAt, true);
 
 	return (
-		<View className="px-4 py-6">
-			<Text className="text-center font-display text-2xl leading-tight tracking-tight text-foreground">
-				{blog.title}
-			</Text>
-
-			<View className="mt-4 flex-row flex-wrap justify-center gap-2">
-				<View className="flex-row items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2">
-					<Calendar size={14} color={colors.primary} />
-					<Text className="text-xs font-medium text-muted-foreground">
-						{formatDateTR(blog.publishedAt, true)}
-					</Text>
-				</View>
-				<View className="flex-row items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2">
-					<Clock size={14} color={colors.primary} />
-					<Text className="text-xs font-medium text-muted-foreground">{readingTime} dk okuma</Text>
-				</View>
-				<View className="flex-row items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2">
-					<User size={14} color={colors.primary} />
-					<Text className="text-xs font-medium text-muted-foreground">KetaLearn</Text>
-				</View>
-			</View>
-
-			<View className="mt-4 flex-row justify-center gap-3">
-				<Pressable
-					onPress={share}
-					className="flex-row items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 active:bg-muted"
-				>
-					<Share2 size={15} color={colors.primary} />
-					<Text className="text-sm font-bold text-primary">Paylaş</Text>
-				</Pressable>
-				<Pressable
-					onPress={() => void copyLink()}
-					className="flex-row items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 active:bg-muted"
-				>
-					<Link2 size={15} color={colors.primary} />
-					<Text className="text-sm font-bold text-primary">Linki Kopyala</Text>
-				</Pressable>
-			</View>
-
-			<View className="mt-6 rounded-3xl border border-border bg-card p-5">
-				<RichText blocks={blog.content} />
-			</View>
-
-			<View className="mt-6 items-center rounded-3xl bg-primary p-6">
-				<Text className="text-center font-display text-lg tracking-tight text-primary-foreground">
-					Bu yazıyı beğendiniz mi?
+		<ScrollView
+			ref={scrollRef}
+			testID="blog-article"
+			contentContainerStyle={{ paddingBottom: 40 }}
+			scrollEventThrottle={100}
+			onScroll={({ nativeEvent }) => {
+				if (finished || textEnd === null) return;
+				const { contentOffset, layoutMeasurement } = nativeEvent;
+				if (contentOffset.y + layoutMeasurement.height >= textEnd) setFinished(true);
+			}}
+		>
+			<View className="px-4 pt-6">
+				<Text className="text-sm font-semibold text-muted-foreground">
+					<Link href={appHref(`/sayfalar/${page.slug}`)}>
+						<Text className="text-primary">{page.title}</Text>
+					</Link>
+					{blog.category ? `  ·  ${blog.category}` : ''}
 				</Text>
-				<Text className="mt-2 text-center text-sm text-primary-foreground/80">
-					Daha fazla eğitim içeriği için blog sayfamızı takip edin.
-				</Text>
-				<Pressable
-					onPress={share}
-					className="mt-4 flex-row items-center gap-2 rounded-full bg-card px-5 py-2.5 active:bg-primary/10"
+				<Text
+					accessibilityRole="header"
+					className="mt-3 font-display-bold text-[28px] leading-[34px] tracking-tight text-foreground"
 				>
-					<Share2 size={15} color={colors.primary} />
-					<Text className="text-sm font-bold text-primary">Paylaş</Text>
-				</Pressable>
+					{blog.title}
+				</Text>
+				{summary ? (
+					<Text className="mt-3 text-base leading-6 text-muted-foreground">{summary}</Text>
+				) : null}
+				<View className="mt-4 flex-row flex-wrap gap-x-4 gap-y-2">
+					<Meta icon={Calendar} text={published} />
+					<Meta icon={Clock} text={`${blogMinutes(blog)} dk okuma`} />
+					{updated && updated !== published ? (
+						<Meta icon={RefreshCw} text={`Güncellendi: ${updated}`} />
+					) : null}
+				</View>
+				{cover ? (
+					<View className="mt-5">
+						<Image
+							source={{ uri: cover }}
+							accessibilityLabel={blog.image?.alternativeText || blog.title}
+							className="w-full rounded-2xl bg-muted"
+							style={{ aspectRatio: 16 / 9 }}
+						/>
+						{article.coverCaption ? (
+							<Text className="mt-2 text-xs leading-4 text-muted-foreground">
+								{article.coverCaption}
+							</Text>
+						) : null}
+					</View>
+				) : null}
+				{article.outline.length > 1 ? (
+					<Contents
+						outline={article.outline}
+						onPick={(index) =>
+							scrollRef.current?.scrollTo({
+								y: textTop.current + CARD_INSET + (headingTops.current[index] ?? 0) - 12,
+								animated: true,
+							})
+						}
+					/>
+				) : null}
 			</View>
 
-			{blog.related_datas?.length ? (
-				<View className="mt-8">
-					<SectionHeading title="İlgili Blog Yazıları" />
-					{blog.related_datas.map((related) => (
-						<Link
-							key={related.id}
-							href={`/sayfalar/${blog.page?.slug ?? ''}/${related.slug}`}
-							asChild
+			<View
+				className="mx-4 mt-5 rounded-3xl border border-border bg-card p-5"
+				onLayout={({ nativeEvent: { layout } }) => {
+					textTop.current = layout.y;
+					setTextEnd(layout.y + layout.height);
+				}}
+			>
+				<RichText
+					blocks={article.blocks}
+					onHeadingLayout={(index, y) => {
+						headingTops.current[index] = y;
+					}}
+				/>
+			</View>
+
+			<View className="px-4">
+				{finished ? <BlogSurpriz documentId={blog.documentId} /> : null}
+				<ApplyIt blog={blog} pageSlug={page.slug} />
+				<BlogShare url={`${SITE_ORIGIN}/sayfalar/${page.slug}/${blog.slug}`} title={blog.title} />
+				<View className="mt-6 flex-row gap-4 rounded-3xl border border-border bg-card p-5">
+					<BrandMark size={44} />
+					<View className="flex-1">
+						<Text className="text-xs font-semibold text-muted-foreground">Yayıncı</Text>
+						<Text className="mt-0.5 font-display text-lg tracking-tight text-foreground">
+							KetaLearn
+						</Text>
+						<Text className="mt-1 text-sm leading-5 text-muted-foreground">
+							5–12. sınıf öğrencileri için ücretsiz dersler, deneme sınavları ve rehber yazılar
+							hazırlayan eğitim platformu.
+						</Text>
+					</View>
+				</View>
+				<MorePosts blog={blog} pageSlug={page.slug} />
+			</View>
+		</ScrollView>
+	);
+}
+
+function Meta({ icon: Icon, text }: Readonly<{ icon: LucideIcon; text: string }>) {
+	const colors = useThemeColors();
+	return (
+		<View className="flex-row items-center gap-1.5">
+			<Icon size={15} color={colors.mutedForeground} />
+			<Text className="text-sm text-muted-foreground">{text}</Text>
+		</View>
+	);
+}
+
+/** The post's headings, folded until asked for; a tap goes to one. */
+function Contents({
+	outline,
+	onPick,
+}: Readonly<{
+	outline: ReturnType<typeof buildArticle>['outline'];
+	onPick: (index: number) => void;
+}>) {
+	const colors = useThemeColors();
+	const [open, setOpen] = useState(false);
+	const Chevron = open ? ChevronUp : ChevronDown;
+	return (
+		<View className="mt-5 rounded-2xl border border-border bg-card">
+			<Pressable
+				testID="blog-contents"
+				onPress={() => setOpen((value) => !value)}
+				accessibilityRole="button"
+				accessibilityState={{ expanded: open }}
+				className="min-h-12 flex-row items-center gap-2 px-4 active:opacity-70"
+			>
+				<Text className="flex-1 font-semibold text-foreground">İçindekiler</Text>
+				<Text className="text-sm text-muted-foreground">{outline.length} bölüm</Text>
+				<Chevron size={18} color={colors.mutedForeground} />
+			</Pressable>
+			{open ? (
+				<View className="border-t border-border px-4 py-2">
+					{outline.map((heading) => (
+						<Pressable
+							key={heading.index}
+							onPress={() => onPick(heading.index)}
+							accessibilityRole="link"
+							className={cn(
+								'min-h-11 justify-center py-1.5 active:opacity-70',
+								heading.sub && 'pl-4',
+							)}
 						>
-							<Pressable className="mb-2 flex-row items-center justify-between gap-2 rounded-xl border border-border bg-card p-4 active:bg-muted">
-								<Text className="flex-1 font-medium text-foreground" numberOfLines={2}>
-									{related.title}
-								</Text>
-								<ChevronRight size={18} color={colors.mutedForeground} />
-							</Pressable>
-						</Link>
+							<Text
+								className={cn(
+									'text-sm leading-5',
+									heading.sub ? 'text-muted-foreground' : 'font-medium text-foreground',
+								)}
+							>
+								{heading.text}
+							</Text>
+						</Pressable>
 					))}
 				</View>
 			) : null}
+		</View>
+	);
+}
+
+const LINK_ICONS: Record<BlogLink['tur'], LucideIcon> = {
+	hesaplama: Calculator,
+	deneme: ClipboardCheck,
+	yazili: FileText,
+};
+
+/** Under a post: the calculator, exam and written-exam page on its subject. */
+function ApplyIt({ blog, pageSlug }: Readonly<{ blog: ApiBlog; pageSlug: string }>) {
+	const router = useRouter();
+	const colors = useThemeColors();
+	const { data: denemeler } = useAsync(getDenemeler);
+	return (
+		<View className="mt-8">
+			<SectionHeading title="Okuduğunu uygula" />
+			<View className="gap-2">
+				{blogLinks(blog, pageSlug, denemeler ?? []).map((link) => {
+					const Icon = LINK_ICONS[link.tur];
+					return (
+						<Pressable
+							key={link.tur}
+							onPress={() => router.push(appHref(link.href))}
+							accessibilityRole="link"
+							className="flex-row items-center gap-3 rounded-2xl border border-border bg-card p-4 active:bg-muted"
+						>
+							<View className="size-11 items-center justify-center rounded-2xl bg-secondary">
+								<Icon size={20} color={colors.primary} />
+							</View>
+							<View className="flex-1">
+								<Text className="text-xs font-semibold text-muted-foreground">{link.etiket}</Text>
+								<Text className="mt-0.5 font-semibold text-foreground">{link.baslik}</Text>
+								<Text className="mt-0.5 text-sm leading-5 text-muted-foreground">
+									{link.aciklama}
+								</Text>
+							</View>
+							<ArrowRight size={18} color={colors.mutedForeground} />
+						</Pressable>
+					);
+				})}
+			</View>
+		</View>
+	);
+}
+
+function MorePosts({ blog, pageSlug }: Readonly<{ blog: ApiBlog; pageSlug: string }>) {
+	const router = useRouter();
+	const { data } = useAsync(() => getMorePosts(blog, pageSlug), [blog.documentId, pageSlug]);
+	if (!data?.length) return null;
+	return (
+		<View className="mt-8">
+			<SectionHeading
+				eyebrow="Okumaya devam et"
+				title="Sıradaki yazılar"
+				actionLabel="Tüm yazılar"
+				onAction={() => router.push(appHref(`/sayfalar/${pageSlug}`))}
+			/>
+			{data.map((post) => (
+				<BlogCard
+					key={post.documentId}
+					blog={post}
+					onPress={() => router.push(appHref(`/sayfalar/${pageSlug}/${post.slug}`))}
+				/>
+			))}
 		</View>
 	);
 }

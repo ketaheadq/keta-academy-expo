@@ -1,0 +1,35 @@
+# The forms stop an empty submission on the phone, so nothing is sent; settings ask for sign-in,
+# and an invitation link opens its own screen.
+appId: cloud.ketalearn.app
+name: Guest forms, settings and invitation
+---
+- runFlow: subflows/launch.yaml
+- openLink: ketaakademi://iletisim
+- extendedWaitUntil:
+    visible: "İletişim"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "contact-send"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "contact-send"
+- assertVisible: "Adınızı ve soyadınızı yazın."
+- openLink: ketaakademi://ayarlar
+- extendedWaitUntil:
+    visible: "Önce giriş yap"
+    timeout: 10000
+- openLink: ketaakademi://davet/abcd2345
+- extendedWaitUntil:
+    visible: "Arkadaşın seni birlikte çalışmaya çağırıyor."
+    timeout: 10000
+- tapOn: "Ücretsiz üye ol"
+- scrollUntilVisible:
+    element:
+      id: "sign-up-submit"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "sign-up-submit"
+- assertVisible: "Kullanıcı adı en az .* karakter olmalı.*"

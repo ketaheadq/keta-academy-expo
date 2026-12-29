@@ -8,7 +8,7 @@ import {
 } from '@/components/features/hesaplama/hesaplama-sayfasi';
 import { YksPuanHesaplayici } from '@/components/features/hesaplama/yks-puan-hesaplayici';
 import type { FaqItem } from '@/components/shared/faq-accordion';
-import { DENEMELER_HREF } from '@/lib/hesaplama/araclar';
+import { aracPath } from '@/lib/hesaplama/araclar';
 import { sayi } from '@/lib/hesaplama/bicim';
 import { netBasinaPuanlar, YKS_VERI_YILI } from '@/lib/hesaplama/yks-puan';
 
@@ -73,9 +73,9 @@ export default function YksPuanScreen() {
 			sss={SSS}
 			uyari={`Sonuçlar ${YKS_VERI_YILI} YKS verilerine göre yapılmış tahminlerdir, ÖSYM'nin resmî puanı değildir. Gerçek puanın ve sıralaman sınava girenlerin o yılki sonuçlarına göre belirlenir.`}
 			cta={{
-				metin: 'Netlerini bilmiyorsan önce bir TYT ya da AYT denemesi çöz, netin hemen çıksın.',
-				href: DENEMELER_HREF,
-				etiket: 'Denemelere git',
+				metin: 'Netlerini bilmiyorsan önce doğru ve yanlışlarından TYT ve AYT netlerini hesapla.',
+				href: aracPath('yks-net-hesaplama'),
+				etiket: 'Netini hesapla',
 			}}
 		>
 			<Bolum baslik="Bu araç puanı nasıl hesaplıyor?">

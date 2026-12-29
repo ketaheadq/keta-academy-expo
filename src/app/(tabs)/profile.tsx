@@ -16,6 +16,7 @@ import {
 	Moon,
 	NotebookPen,
 	PencilLine,
+	Settings,
 	ShieldCheck,
 	Smartphone,
 	Sun,
@@ -33,6 +34,7 @@ import {
 	Text,
 	View,
 } from 'react-native';
+import { PuanRozeti } from '@/components/features/puan/puan-rozeti';
 import { BrandMark } from '@/components/shared/brand-mark';
 import { Console } from '@/components/shared/fx';
 import { Reveal } from '@/components/shared/motion';
@@ -67,7 +69,10 @@ const LEGAL: MenuEntry[] = [
 ];
 
 /** Shown to a signed-in member only. */
-const ACCOUNT: MenuEntry[] = [{ icon: Trash2, label: 'Hesabı Sil', href: appHref('/hesabi-sil') }];
+const ACCOUNT: MenuEntry[] = [
+	{ icon: Settings, label: 'Ayarlar', href: appHref('/ayarlar') },
+	{ icon: Trash2, label: 'Hesabı Sil', href: appHref('/hesabi-sil') },
+];
 
 const SOCIAL = [
 	{ label: 'Instagram', url: 'https://www.instagram.com/ketalearn' },
@@ -131,6 +136,8 @@ export default function ProfileScreen() {
 							Giriş yap; ilerlemen kaydedilsin, kaldığın yerden devam et.
 						</Text>
 					)}
+
+					{user ? <PuanRozeti /> : null}
 
 					{user ? (
 						<Pressable
@@ -240,10 +247,10 @@ export default function ProfileScreen() {
 				</View>
 			</Reveal>
 
+			{user ? <MenuSection entries={ACCOUNT} onNavigate={router.push} delay={110} /> : null}
 			<MenuSection entries={LEARNING} onNavigate={router.push} delay={140} />
 			<MenuSection entries={SUPPORT} onNavigate={router.push} delay={200} />
 			<MenuSection entries={LEGAL} onNavigate={router.push} delay={260} />
-			{user ? <MenuSection entries={ACCOUNT} onNavigate={router.push} delay={320} /> : null}
 
 			<View className="mt-8 mb-4 items-center gap-4 px-8">
 				<View className="flex-row gap-6">

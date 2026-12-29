@@ -1,10 +1,14 @@
 import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, GraduationCap, HelpCircle, Sparkles, Trophy, Users } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { EmailSignUp } from '@/components/features/auth/email-sign-up';
 import { AccountConsentFields, useAccountConsent } from '@/components/shared/account-consent';
 import { BrandMark } from '@/components/shared/brand-mark';
+import { useAsync } from '@/hooks/use-async';
 import { HESAP_METNI_SURUMU } from '@/lib/account-consent';
+import { readDavet } from '@/lib/davet';
 import { afterSignInPath } from '@/lib/onboarding';
+import { PUAN } from '@/lib/puan';
 import { appHref, safeAppReturnPath, withAppReturn } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import { useAuthError, useAuthLoading, useAuthStore } from '@/stores/auth-store';
@@ -48,19 +52,27 @@ export default function SignUpScreen() {
 	const colors = useThemeColors();
 	// A new account always asks, even on a device that agreed before.
 	const consent = useAccountConsent();
+	const { data: davet } = useAsync(readDavet);
+
+	const leave = () => {
+		const auth = useAuthStore.getState();
+		router.replace(appHref(afterSignInPath(auth.user, auth.returnTo ?? returnTo)));
+	};
 
 	const handleGoogleSignIn = async () => {
 		if (!(await consent.require())) return;
-		if (await signInWithGoogle(returnTo, HESAP_METNI_SURUMU)) {
-			const auth = useAuthStore.getState();
-			router.replace(appHref(afterSignInPath(auth.user, auth.returnTo ?? returnTo)));
-		}
+		if (await signInWithGoogle(returnTo, HESAP_METNI_SURUMU)) leave();
 	};
 
 	return (
 		<View className="flex-1">
 			<Stack.Screen options={{ title: 'Kayıt Ol' }} />
-			<ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
+			<ScrollView
+				testID="sign-up-scroll"
+				className="flex-1"
+				contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+				keyboardShouldPersistTaps="handled"
+			>
 				<View className="items-center py-6">
 					<View className="mb-5">
 						<BrandMark size={72} />
@@ -105,6 +117,12 @@ export default function SignUpScreen() {
 						KetaLearn'e katılın ve potansiyelinizi açığa çıkarın
 					</Text>
 
+					{davet ? (
+						<Text className="mb-4 rounded-2xl bg-secondary px-4 py-3 text-sm leading-5 text-secondary-foreground">
+							Davetle geldin: ilk quizini ya da denemeni bitirince {PUAN.davet} puan kazanırsın.
+						</Text>
+					) : null}
+
 					{error ? (
 						<View className="mb-4 rounded-xl border border-destructive/30 bg-destructive/10 p-3">
 							<Text className="text-sm text-destructive">{error}</Text>
@@ -129,6 +147,14 @@ export default function SignUpScreen() {
 							<Text className="text-sm font-bold text-primary-foreground">Google ile Kayıt Ol</Text>
 						)}
 					</Pressable>
+
+					<View className="my-5 flex-row items-center gap-2">
+						<View className="h-px flex-1 bg-border" />
+						<Text className="text-sm text-muted-foreground">ya da e-posta ile</Text>
+						<View className="h-px flex-1 bg-border" />
+					</View>
+
+					<EmailSignUp requireConsent={consent.require} onSignedUp={leave} />
 
 					<View className="mt-5 border-t border-border pt-4">
 						<Text className="mb-3 text-sm font-semibold text-foreground">

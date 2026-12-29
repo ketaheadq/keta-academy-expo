@@ -47,7 +47,7 @@ export default function LgsLiseTahminiScreen() {
 			sss={SSS}
 			uyari="Bu araç geçen yılın yerleştirme verisiyle karşılaştırma yapar; yerleşme tahmini ya da garantisi değildir. Resmî tercih e-Okul üzerinden, MEB'in tercih kılavuzuna göre yapılır."
 			cta={{
-				metin: 'Yüzdeliğini yükseltmek için önce netini gör: LGS denemelerini online çöz.',
+				metin: 'Yüzdeliğini yükseltmek için önce eksiklerini gör: LGS denemelerini online çöz.',
 				href: DENEMELER_HREF,
 				etiket: 'Denemelere git',
 			}}

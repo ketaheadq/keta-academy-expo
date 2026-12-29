@@ -15,6 +15,7 @@ import { invalidateRequestCache } from '@/lib/request-cache';
 import { gradeNumber } from '@/lib/subject-style';
 import { useThemeColors } from '@/lib/theme';
 import { cn, normalizeTurkish } from '@/lib/utils';
+import { trSlug } from '@/lib/yazili';
 import { useJWT, useUser } from '@/stores/auth-store';
 
 const ALL_GRADES = 'Tüm Sınıflar';
@@ -74,7 +75,13 @@ export default function CoursesScreen() {
 	const jwt = useJWT();
 	const { courses, loading, failed, refreshing, retry, refresh } = useCourseList();
 	const progress = useCourseProgress(courses, jwt);
-	const { q, sinif } = useLocalSearchParams<{ q?: string; sinif?: string }>();
+	const { q, sinif, ders, istek } = useLocalSearchParams<{
+		q?: string;
+		sinif?: string;
+		ders?: string;
+		/** Changes with every tap on a shortcut, so the same one works again after "Temizle". */
+		istek?: string;
+	}>();
 	const [query, setQuery] = useState(typeof q === 'string' ? q : '');
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	const [grade, setGrade] = useState(ALL_GRADES);
@@ -104,9 +111,10 @@ export default function CoursesScreen() {
 		grades.find((title) => gradeNumber(title) === Number(number)) ?? null;
 	// ?sinif= comes from the shortcuts to the student's own grade; applied like ?q= above.
 	const [appliedSinif, setAppliedSinif] = useState<string>();
-	const requestedGrade = sinif && sinif !== appliedSinif ? gradeTitle(sinif) : null;
+	const sinifRequest = sinif ? `${sinif}/${istek ?? ''}` : undefined;
+	const requestedGrade = sinifRequest !== appliedSinif ? gradeTitle(sinif) : null;
 	if (requestedGrade) {
-		setAppliedSinif(sinif);
+		setAppliedSinif(sinifRequest);
 		setGrade(requestedGrade);
 	}
 	const suggestedGrade = grade === ALL_GRADES ? gradeTitle(ownGrade) : null;
@@ -114,6 +122,16 @@ export default function CoursesScreen() {
 		() => [...new Set(courses.map((course) => course.subject?.title).filter(Boolean))],
 		[courses],
 	) as string[];
+	// ?ders= names a subject by its title or its address ("fen-bilimleri").
+	const [appliedDers, setAppliedDers] = useState<string>();
+	const requestedSubject =
+		ders && ders !== appliedDers
+			? subjects.find((title) => trSlug(title) === trSlug(ders))
+			: undefined;
+	if (requestedSubject) {
+		setAppliedDers(ders);
+		setSubject(requestedSubject);
+	}
 
 	const filtered = useMemo(() => {
 		const needle = normalizeTurkish(query.trim());

@@ -192,11 +192,12 @@ Four tabs (`Ana Sayfa`, `Dersler`, `Blog`, `Profil`) plus a stack screen per web
 
 | Screen | Web equivalent |
 | --- | --- |
-| `/` | `/` (home: slider, shortcuts to the member's grade, saved reports, exams, yazılı, courses, guides, parents) |
+| `/` | `/` (home: free-exam button and grade chips, slider, shortcuts to the member's grade, saved reports, exams, yazılı, courses, guides, parents) |
 | `/courses` | `/kurslar` |
-| `/courses/[slug]` | `/kurslar/[slug]` (lesson player + quiz) |
+| `/courses/[slug]` | `/kurslar/[slug]` (lesson player + quiz, sharing a lesson) |
 | `/konular/[slug]` | `/konular/[slug]` |
-| `/derslerim` | `/derslerim` |
+| `/derslerim` | `/derslerim` (points and weekly goal, inviting a friend, started courses, exam results) |
+| `/davet/[kod]` | `/davet/[kod]`: remembers who invited the student, then opens `/kayit-ol` |
 | `/deneme-sinavlari` | `/deneme-sinavlari` |
 | `/deneme-sinavlari/[slug]` | `/deneme-sinavlari/[slug]` (exam runner + PDF report flow) |
 | `/rapor/[key]/veli` | `/rapor/[key]/veli` |
@@ -205,22 +206,23 @@ Four tabs (`Ana Sayfa`, `Dersler`, `Blog`, `Profil`) plus a stack screen per web
 | `/yazili-sorulari`, `/yazili-sorulari/[sinif]`, `…/[ders]`, `…/[yazili]` | same; the app groups the exam list itself (`src/lib/yazili.ts`) |
 | `/hesaplama` and its eight calculators | same; they run on the device (`src/lib/hesaplama/`) |
 | `/hosgeldin` | `/hosgeldin` (grade and goal, after a first sign-in) |
+| `/ayarlar` | `/ayarlar` (username, e-mail, grade and goal, password, a copy of the member's data) |
 | `/hesabi-sil` | the "Hesabı sil" block of `/ayarlar`: the member deletes their account in the app |
 | `/sayfalar` | `/sayfalar` |
 | `/sayfalar/[slug]` | `/sayfalar/[slug]` (taban puanları / videolar / bloglar) |
-| `/sayfalar/[slug]/[subSlug]` | `/sayfalar/[slug]/[subSlug]` |
+| `/sayfalar/[slug]/[subSlug]` | `/sayfalar/[slug]/[subSlug]` (a blog post has its contents list, a surprise question for members at the end, sharing and what to read next) |
 | `/blog` | blogs, otherwise reached via `/sayfalar/[slug]` |
 | `/sikca-sorulan-sorular` | `/sikca-sorulan-sorular` |
-| `/iletisim` | `/iletisim` |
+| `/iletisim` | `/iletisim` (with the contact form) |
 | `/gizlilik-politikasi`, `/hizmet-sartlari` | same |
 | `/cihazda-saklananlar` | the cookie preferences list: what the app keeps on the device, and the switch for usage statistics (shown only when Firebase is set up) |
-| `/giris`, `/kayit-ol` | `/giris`, `/kayit-ol` (sign-in with Google or e-mail, sign-up with Google; Google asks the account texts first, `src/components/shared/account-consent.tsx`) |
+| `/giris`, `/kayit-ol` | `/giris`, `/kayit-ol` (sign-in and sign-up with Google or e-mail; both ask the account texts first, `src/components/shared/account-consent.tsx`) |
 
 Not ported, because they are web-only: `sitemap.ts`, `robots.ts`, `/api/*` route handlers and `/auth/callback` (native Google sign-in uses the deep-link handler in `src/app/_layout.tsx` instead). JSON-LD structured data is omitted. Analytics uses Firebase instead of the web's GA4 tag; see [Analytics](#analytics-firebase--ga4).
 
 ## Roadmap
 
-What to build next in the app, in order. It follows the website's [feature roadmap](../frontend/README.md#-feature-roadmap) and the marketing roadmap of 2026-12-27; last matched on 2026-12-28. Before changing any text a user reads, read "Positioning and claims rules" in `../../marketing-mastermind/projects/ketalearn/profile.md`.
+What to build next in the app, in order. It follows the website's [feature roadmap](../frontend/README.md#-feature-roadmap) and the marketing roadmap of 2026-12-27; last matched on 2026-12-29. Before changing any text a user reads, read "Positioning and claims rules" in `../../marketing-mastermind/projects/ketalearn/profile.md`.
 
 ### 🟢 Now: say the same things as the website
 
@@ -231,7 +233,9 @@ What to build next in the app, in order. It follows the website's [feature roadm
 - [x] **The tutor screens describe the listing as it is** (2026-12-29): independent teachers who set their own price; KetaLearn does not give the lessons and takes no fee. Same wording as `/ozel-ders` on the website.
 - [x] **Open the topic report right after the exam** (2026-12-29), as on the website: topics, solutions and the PDF report without a form. A parent's number is asked only for a call, with "Sonra" as the way out; sharing asks for nothing.
 - [x] **Drawing on exam questions and the pen animations** (2026-12-29), as on the website but for touch: one finger draws, two scroll, circling an option picks it. See "Drawing on a question" in `DESIGN.md`.
-- [ ] **"Bu soruda hata var" button** in the exam runner and on the result screen: question number and a short note only. Same endpoint as the website.
+- [x] **"Bu soruda hata var" button** in the exam runner and on the result screen (2026-12-29): question number, reason and a short note only. Same endpoint as the website.
+- [x] **What the website had and the app did not** (2026-12-29): points with the weekly goal and invitations, account settings, e-mail sign-up, the contact form, the blog's filters, contents list, surprise question and sharing, the exam's PDF without an account, corrections on the exam page, and the teacher's free call after the report.
+- [ ] **Three things that need the website's API first:** searching the lessons of a course by topic (`frontend/src/lib/lesson-search.ts`), the YouTube channel's name under a video, and the number of questions per topic on a written-exam page (`frontend/src/lib/yazili-server.ts`).
 - [x] **The report is shared from the system share sheet** (2026-12-29).
 
 ### 🟡 Next
@@ -270,12 +274,12 @@ What to build next in the app, in order. It follows the website's [feature roadm
 src/
   app/            # expo-router screens
   components/
-    features/     # per-domain components (deneme, quiz, tutoring, admission, blog, video)
+    features/     # per-domain components (deneme, quiz, puan, settings, tutoring, admission, blog, video)
     shared/       # cross-screen components (rich-text, course-card, cards, states, …)
     ui/           # React Native Reusables primitives
   hooks/          # use-async
   lib/            # API clients (api, auth, deneme), formatting, icons, routes
-  stores/         # zustand auth store (persisted to SecureStore)
+  stores/         # zustand stores: the account (persisted to SecureStore) and the member's points
 ```
 
 Several API field names are misspelled upstream and are reproduced deliberately: `ApiDepartment.titile`, `ApiTutoringProfile.experties`, `ApiTutoringProfile.exprienceYears`.
@@ -290,6 +294,11 @@ There is no separate backend server: the website (`../frontend`, Next.js on Verc
 | --- | --- | --- |
 | Public content: courses, lessons, subjects, pages, blog, tutors, home slides, legal texts | `GET /api/mobile/…` | `src/lib/api.ts`, `src/lib/home.ts` |
 | Sign-in (Google, e-mail), the signed-in user, their grade and goal | `GET /api/auth/google`, `POST /api/auth/local`, `GET /api/users/me`, `PUT /api/profil` | `src/lib/auth.ts` |
+| E-mail sign-up | `POST /api/auth/local/register` | `src/lib/auth.ts` |
+| Account settings, a copy of the data, deleting the account | `/api/hesap…` | `src/lib/account.ts` |
+| Points, weekly goal, invitations | `/api/puan` | `src/lib/puan.ts`, `src/lib/davet.ts` |
+| The surprise question at the end of a blog post | `/api/blog-sorusu/<documentId>` | `src/lib/puan.ts` |
+| Contact form | `POST /api/iletisim-mesajlari` | `src/lib/contact.ts` |
 | Lesson progress, started courses, quiz attempts | `/api/learning/…` | `src/lib/api.ts` |
 | Mock exams and reports | `/api/denemeler/…`, `/api/raporlar/…` | `src/lib/deneme.ts` |
 

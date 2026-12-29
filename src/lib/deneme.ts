@@ -34,7 +34,10 @@ export type Soru = {
 	secenekler: { harf: string; metin: string; gorsel: Media }[];
 };
 
-export type DenemeDetail = DenemeSummary & { sorular: Soru[] };
+/** A mistake in a question that was put right after the exam came out. */
+export type Duzeltme = { tarih: string; soruNo: number | null; aciklama: string };
+
+export type DenemeDetail = DenemeSummary & { sorular: Soru[]; duzeltmeler?: Duzeltme[] };
 
 export type SonucOzeti = {
 	sonucAnahtari: string;
@@ -52,6 +55,8 @@ export type SonucOzeti = {
 	cozumler?: { no: number; cozum: ApiBlock[] }[];
 	/** YouTube solutions: one video for the whole exam and/or one per question. */
 	videoCozumler?: { deneme: string | null; sorular: { no: number; url: string }[] };
+	/** Points a member earned with this sitting. */
+	puan?: number | null;
 };
 
 /** One exam a member solved while signed in, with its report. */
@@ -186,6 +191,29 @@ export function submitDeneme(
 	jwt?: string | null,
 ) {
 	return post<SonucOzeti>(`denemeler/${encodeURIComponent(slug)}/sonuc`, body, jwt);
+}
+
+/** LGS exams first; the order within each group stays as it was. */
+export const lgsOnce = (denemeler: DenemeSummary[]) => [
+	...denemeler.filter((deneme) => deneme.sinavTuru === 'LGS'),
+	...denemeler.filter((deneme) => deneme.sinavTuru !== 'LGS'),
+];
+
+/** What can be wrong with a question ("Bu soruda hata var"). */
+export const HATA_NEDENLERI = [
+	{ value: 'yanlis_cevap', label: 'Doğru cevap yanlış ya da yok' },
+	{ value: 'soru_metni', label: 'Soruda yazım ya da bilgi hatası var' },
+	{ value: 'gorsel', label: 'Şekil eksik ya da yanlış' },
+	{ value: 'diger', label: 'Başka bir sorun' },
+] as const;
+export type HataNedeni = (typeof HATA_NEDENLERI)[number]['value'];
+export const HATA_ACIKLAMA_SINIRI = 500;
+
+export function reportQuestion(
+	slug: string,
+	input: { soruNo: number; neden: HataNedeni; aciklama: string },
+) {
+	return post<{ gonderildi: true }>(`denemeler/${encodeURIComponent(slug)}/hata-bildirimi`, input);
 }
 
 /** Every exam the signed-in member solved, newest first. */

@@ -2,14 +2,14 @@ import { usePathname, useRouter } from 'expo-router';
 import { FileDown } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
-import { downloadPrintablePdf } from '@/lib/printable-pdf';
+import { downloadFile } from '@/lib/download-file';
 import { withAppReturn } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import { useJWT } from '@/stores/auth-store';
 
 /**
- * Downloads a printable PDF for members; signed-out students are sent to sign in first. An
- * error stays on the button until the next tap.
+ * Downloads a printable PDF. With `signedOutLabel` the file is for members only: signed-out
+ * students are sent to sign in first. An error stays on the button until the next tap.
  */
 export function PrintablePdfButton({
 	path,
@@ -20,9 +20,9 @@ export function PrintablePdfButton({
 	onDownloaded,
 }: Readonly<{
 	path: string;
-	fileName: string;
+	fileName: `${string}.pdf`;
 	label: string;
-	signedOutLabel: string;
+	signedOutLabel?: string;
 	/** Where to come back after signing in; this screen when left out. */
 	returnTo?: string;
 	onDownloaded?: () => void;
@@ -33,14 +33,16 @@ export function PrintablePdfButton({
 	const colors = useThemeColors();
 	const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
 
+	const mustSignIn = signedOutLabel !== undefined && !jwt;
+
 	const download = async () => {
-		if (!jwt) {
+		if (mustSignIn) {
 			router.push(withAppReturn('/giris', returnTo ?? pathname));
 			return;
 		}
 		setState('loading');
 		try {
-			await downloadPrintablePdf(path, fileName, jwt);
+			await downloadFile(path, fileName, jwt);
 			onDownloaded?.();
 			setState('idle');
 		} catch (error) {
@@ -50,7 +52,7 @@ export function PrintablePdfButton({
 	};
 
 	const labels = {
-		idle: jwt ? label : signedOutLabel,
+		idle: mustSignIn ? signedOutLabel : label,
 		loading: 'PDF hazırlanıyor...',
 		error: 'PDF indirilemedi, tekrar dene',
 	};

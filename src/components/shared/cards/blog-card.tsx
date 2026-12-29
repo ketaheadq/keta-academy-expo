@@ -2,17 +2,14 @@ import { ArrowRight, Calendar, FileText } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { Image } from '@/components/ui/image';
 import { type ApiBlog, mediaUrl } from '@/lib/api';
+import { blogExcerpt, blogMinutes } from '@/lib/blog';
 import { useThemeColors } from '@/lib/theme';
-import { extractTextFromBlocks, formatDateTR } from '@/lib/utils';
+import { formatDateTR } from '@/lib/utils';
 
 export function BlogCard({ blog, onPress }: Readonly<{ blog: ApiBlog; onPress: () => void }>) {
 	const colors = useThemeColors();
 	const imageUri = mediaUrl(blog.image?.url);
-	const preview =
-		extractTextFromBlocks(blog.content)
-			.split('\n\n')
-			.map((paragraph) => paragraph.trim())
-			.find(Boolean) ?? 'İçerik mevcut';
+	const preview = blogExcerpt(blog);
 
 	return (
 		<Pressable
@@ -50,8 +47,13 @@ export function BlogCard({ blog, onPress }: Readonly<{ blog: ApiBlog; onPress: (
 				>
 					{blog.title}
 				</Text>
-				<Text className="mt-1.5 text-sm leading-relaxed text-muted-foreground" numberOfLines={3}>
-					{preview}
+				{preview ? (
+					<Text className="mt-1.5 text-sm leading-relaxed text-muted-foreground" numberOfLines={3}>
+						{preview}
+					</Text>
+				) : null}
+				<Text className="mt-2 text-xs font-medium text-muted-foreground">
+					{blogMinutes(blog)} dk okuma
 				</Text>
 				<View className="mt-3 flex-row items-center justify-center gap-2 rounded-full bg-primary py-3">
 					<Text className="text-sm font-bold text-primary-foreground">Yazıyı oku</Text>

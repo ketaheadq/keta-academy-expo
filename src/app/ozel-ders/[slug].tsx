@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { BookOpen, User } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TutorContactButtons } from '@/components/features/tutoring/tutor-contact-buttons';
 import { RichText } from '@/components/shared/rich-text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
@@ -22,6 +23,7 @@ function StatTile({ value, label }: Readonly<{ value: string; label: string }>) 
 export default function TutorProfileScreen() {
 	const { slug } = useLocalSearchParams<{ slug: string }>();
 	const colors = useThemeColors();
+	const insets = useSafeAreaInsets();
 
 	const { data, loading, error, reload } = useAsync(async () => {
 		const [tutor, contact] = await Promise.all([
@@ -117,15 +119,11 @@ export default function TutorProfileScreen() {
 						Ücretsiz deneme dersi, ders saatleri ve ödeme için {tutor.name} ile doğrudan iletişime
 						geçin.
 					</Text>
-					<View className="mt-4">
-						{tutor.phone || contactPhone ? (
-							<TutorContactButtons tutor={tutor} fallbackPhone={contactPhone} />
-						) : (
-							<Text className="text-sm text-muted-foreground">
-								İletişim bilgisi yakında eklenecek.
-							</Text>
-						)}
-					</View>
+					{tutor.phone || contactPhone ? null : (
+						<Text className="mt-4 text-sm text-muted-foreground">
+							İletişim bilgisi yakında eklenecek.
+						</Text>
+					)}
 				</View>
 			</ScrollView>
 		);
@@ -135,6 +133,21 @@ export default function TutorProfileScreen() {
 		<View className="flex-1">
 			<Stack.Screen options={{ title: tutor?.name ?? 'Özel Ders' }} />
 			{body}
+			{/* The price and the contact buttons stay in view while the profile is read. */}
+			{tutor && (tutor.phone || contactPhone) ? (
+				<View
+					className="flex-row items-center gap-4 border-t border-border bg-card px-4 pt-3"
+					style={{ paddingBottom: insets.bottom + 12 }}
+				>
+					<Text className="font-display text-lg tracking-tight text-foreground">
+						₺{tutor.price}
+						<Text className="text-xs font-normal text-muted-foreground">/saat</Text>
+					</Text>
+					<View className="flex-1">
+						<TutorContactButtons tutor={tutor} fallbackPhone={contactPhone} compact />
+					</View>
+				</View>
+			) : null}
 		</View>
 	);
 }

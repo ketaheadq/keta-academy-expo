@@ -37,6 +37,7 @@ function ResultRow({ result }: Readonly<{ result: MyDenemeResult }>) {
 
 /** "Derslerim": the exams the member solved while signed in, newest first, with their reports. */
 export function MyExamResults({ jwt }: Readonly<{ jwt: string }>) {
+	const router = useRouter();
 	const { data, loading, error, reload } = useAsync(() => getMyDenemeResults(jwt), [jwt]);
 	if (loading && !data) return null;
 	return (
@@ -55,9 +56,18 @@ export function MyExamResults({ jwt }: Readonly<{ jwt: string }>) {
 				</Pressable>
 			) : null}
 			{!error && !data?.length ? (
-				<Text className="text-sm leading-relaxed text-muted-foreground">
-					Henüz deneme çözmedin. Giriş yapmışken çözdüğün denemeler ve raporları burada görünür.
-				</Text>
+				<View className="items-start gap-3">
+					<Text className="text-sm leading-relaxed text-muted-foreground">
+						Henüz deneme çözmedin. Giriş yapmışken çözdüğün denemeler ve raporları burada görünür.
+					</Text>
+					<Pressable
+						onPress={() => router.push('/deneme-sinavlari')}
+						accessibilityRole="button"
+						className="rounded-full bg-primary px-6 py-3 active:bg-primary/90"
+					>
+						<Text className="text-sm font-bold text-primary-foreground">Ücretsiz deneme çöz</Text>
+					</Pressable>
+				</View>
 			) : null}
 			<View className="gap-3">
 				{(data ?? []).map((result) => (

@@ -49,9 +49,18 @@ export default function VeliPage() {
 		<>
 			<Stack.Screen options={{ title: 'Raporu velinle paylaş' }} />
 			<ScrollView className="flex-1" contentContainerStyle={{ padding: 16, gap: 20 }}>
-				<Text className="font-display text-xl tracking-tight text-foreground">
-					{rapor.denemeBaslik}
-				</Text>
+				<View className="gap-2">
+					<Text className="text-sm font-semibold text-muted-foreground">{rapor.denemeBaslik}</Text>
+					<Text
+						accessibilityRole="header"
+						className="font-display text-2xl tracking-tight text-foreground"
+					>
+						Raporu birlikte <Text className="text-primary">değerlendirelim.</Text>
+					</Text>
+					<Text className="text-base leading-6 text-muted-foreground">
+						Çağlar Hoca velini arasın, hangi konulardan başlayacağınızı birlikte konuşsunlar.
+					</Text>
+				</View>
 
 				<NumaraFormu raporKey={key} denemeBaslik={rapor.denemeBaslik} />
 

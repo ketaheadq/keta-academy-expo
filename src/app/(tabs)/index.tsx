@@ -49,6 +49,7 @@ import { useCourseProgress } from '@/hooks/use-course-progress';
 import { type ApiCourse, type ApiSubject, getPublishedCourses, getSubjects } from '@/lib/api';
 import { type DenemeSummary, getDenemeler } from '@/lib/deneme';
 import { DEFAULT_SLIDES, getHomeSlides, type Slide } from '@/lib/home';
+import { GRADES } from '@/lib/onboarding';
 import { invalidateRequestCache } from '@/lib/request-cache';
 import { openExternalUrl, toAppRoute } from '@/lib/routes';
 import { subjectColor } from '@/lib/subject-style';
@@ -158,6 +159,7 @@ function SlideCard({
  */
 function HomeHero({ slides }: Readonly<{ slides: Slide[] }>) {
 	const router = useRouter();
+	const colors = useThemeColors();
 	const { width: windowWidth } = useWindowDimensions();
 	const [query, setQuery] = useState('');
 	const cardWidth = Math.min(Math.round(windowWidth * 0.82), 360);
@@ -179,12 +181,27 @@ function HomeHero({ slides }: Readonly<{ slides: Slide[] }>) {
 			<View className="items-center px-5">
 				<Doodles />
 				<FlyingText
-					text="Ders izle, deneme çöz, eksiğini gör."
-					underline="eksiğini"
+					text="Sadece net değil, eksik konular da"
+					underline="eksik"
 					className="font-display-bold text-[32px] leading-[36px] tracking-tight text-foreground"
 				/>
 				<Text className="mt-3 text-center text-base leading-relaxed text-muted-foreground">
-					5–12. sınıf için ücretsiz dersler ve denemeler. Kayıt gerekmez.
+					Kayıt olmadan ücretsiz deneme çöz, netin ve konu raporun hemen çıksın. Raporu bir öğretmen
+					ailenle ücretsiz değerlendirsin.
+				</Text>
+				<Pressable
+					testID="home-exam"
+					onPress={() => router.push('/deneme-sinavlari')}
+					accessibilityRole="link"
+					className="mt-5 h-13 flex-row items-center gap-2.5 rounded-2xl bg-primary px-6 active:bg-primary/90"
+				>
+					<Text className="text-base font-semibold text-primary-foreground">
+						Ücretsiz deneme çöz
+					</Text>
+					<ArrowRight size={18} color={colors.primaryForeground} />
+				</Pressable>
+				<Text className="mt-8 text-center font-semibold text-foreground">
+					Ücretsiz 5–12. sınıf dersleri ve deneme sınavları
 				</Text>
 				<SearchField
 					size="lg"
@@ -194,9 +211,32 @@ function HomeHero({ slides }: Readonly<{ slides: Slide[] }>) {
 					onSubmit={search}
 					placeholder="Bir konu ara: üslü ifadeler, fotosentez…"
 					accessibilityLabel="Ders veya konu ara"
-					className="mt-5 w-full"
+					className="mt-3 w-full"
 				/>
 			</View>
+
+			<Text className="mt-5 px-5 text-sm font-medium text-muted-foreground">Sınıfına git:</Text>
+			<ScrollView
+				horizontal
+				showsHorizontalScrollIndicator={false}
+				accessibilityLabel="Sınıfına göre dersler"
+				className="mt-2.5"
+				contentContainerStyle={{ paddingHorizontal: SIDE_INSET, gap: 8 }}
+			>
+				{GRADES.map((grade) => (
+					<Pressable
+						key={grade}
+						testID={`home-grade-${grade}`}
+						onPress={() =>
+							router.push({ pathname: '/courses', params: { sinif: grade, istek: Date.now() } })
+						}
+						accessibilityRole="link"
+						className="h-11 justify-center rounded-full border border-border bg-card px-4 active:bg-muted"
+					>
+						<Text className="text-sm font-semibold text-foreground">{grade}. sınıf</Text>
+					</Pressable>
+				))}
+			</ScrollView>
 
 			<FlatList
 				data={slides}

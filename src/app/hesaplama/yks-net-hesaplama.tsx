@@ -7,7 +7,7 @@ import {
 } from '@/components/features/hesaplama/hesaplama-sayfasi';
 import { YksNetHesaplayici } from '@/components/features/hesaplama/yks-net-hesaplayici';
 import type { FaqItem } from '@/components/shared/faq-accordion';
-import { DENEMELER_HREF } from '@/lib/hesaplama/araclar';
+import { aracPath } from '@/lib/hesaplama/araclar';
 
 const SSS: FaqItem[] = [
 	{
@@ -40,9 +40,9 @@ export default function YksNetScreen() {
 			sss={SSS}
 			uyari="Netler ÖSYM'nin kuralına göre hesaplanır: dört yanlış bir doğruyu götürür. Tahmini puan için YKS puan hesaplama aracına bakabilirsin."
 			cta={{
-				metin: 'TYT ve AYT denemelerini online çöz, netlerini hemen gör.',
-				href: DENEMELER_HREF,
-				etiket: 'Denemelere git',
+				metin: 'Netlerini hesapladın; şimdi tahmini YKS puanını ve yaklaşık sıralamanı gör.',
+				href: aracPath('yks-puan-hesaplama'),
+				etiket: 'Puanını hesapla',
 			}}
 		>
 			<Bolum baslik="TYT ve AYT testleri">

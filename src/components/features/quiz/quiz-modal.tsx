@@ -21,6 +21,7 @@ import Animated, {
 	withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Kazanc } from '@/components/features/puan/kazanc';
 import { AnimatedProgress, Celebration, CountUp, Pop, Reveal } from '@/components/shared/motion';
 import { RichText } from '@/components/shared/rich-text';
 import { VideoSolutionLink } from '@/components/shared/video-solution-link';
@@ -89,48 +90,47 @@ function useQuizAttempt({ visible, quiz, jwt }: Readonly<Omit<QuizModalProps, 'o
 	const allAnswered = questions.every((q) => answers[q.id] !== undefined);
 	const timeSeconds = quiz.timeLimit ? quiz.timeLimit * 60 : null;
 
+	// Counts down against a fixed deadline, so time in the background is not given back. A retake
+	// flips `clockRunning` back on, which starts a fresh countdown.
+	const clockRunning = visible && !result && remainingSeconds !== null && remainingSeconds > 0;
 	useEffect(() => {
-		if (!visible || result || timeSeconds === null) return;
+		if (!clockRunning || timeSeconds === null) return;
+		const deadline = Date.now() + timeSeconds * 1000;
 		const timer = setInterval(() => {
-			setRemainingSeconds((seconds) => (seconds === null ? null : Math.max(0, seconds - 1)));
+			setRemainingSeconds(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
 		}, 1000);
 		return () => clearInterval(timer);
-	}, [visible, result, timeSeconds]);
+	}, [clockRunning, timeSeconds]);
 
-	const handleSubmit = useCallback(
-		async (automatic = false) => {
-			if (isSubmitting || result || (!automatic && !allAnswered)) return;
-			setIsSubmitting(true);
-			setSubmitError(null);
-			submissionIdRef.current ??= generateUuid();
-			try {
-				const quizResult = await submitQuiz(quiz.documentId, answers, submissionIdRef.current, jwt);
-				setResult(quizResult);
-			} catch {
-				setSubmitError(
-					automatic && remainingSeconds === 0 && !allAnswered
-						? "Süre dolduğu için yarım kalan quiz kaydedilemedi. Quiz'i kapatıp yeniden deneyebilirsiniz."
-						: 'Quiz kaydedilemedi. Lütfen tekrar deneyin.',
-				);
-			} finally {
-				setIsSubmitting(false);
-			}
-		},
-		[allAnswered, answers, isSubmitting, jwt, quiz.documentId, remainingSeconds, result],
-	);
+	const handleSubmit = useCallback(async () => {
+		if (isSubmitting || result || !allAnswered) return;
+		setIsSubmitting(true);
+		setSubmitError(null);
+		submissionIdRef.current ??= generateUuid();
+		try {
+			const quizResult = await submitQuiz(quiz.documentId, answers, submissionIdRef.current, jwt);
+			setResult(quizResult);
+		} catch {
+			setSubmitError('Quiz kaydedilemedi. Lütfen tekrar deneyin.');
+		} finally {
+			setIsSubmitting(false);
+		}
+	}, [allAnswered, answers, isSubmitting, jwt, quiz.documentId, result]);
 
+	// When the time runs out, a finished quiz is sent; an unfinished one offers a retake.
 	useEffect(() => {
 		if (
 			visible &&
+			allAnswered &&
 			remainingSeconds === 0 &&
 			!result &&
 			!isSubmitting &&
 			!expirySubmitAttemptedRef.current
 		) {
 			expirySubmitAttemptedRef.current = true;
-			void handleSubmit(true);
+			void handleSubmit();
 		}
-	}, [visible, remainingSeconds, result, isSubmitting, handleSubmit]);
+	}, [visible, allAnswered, remainingSeconds, result, isSubmitting, handleSubmit]);
 
 	return {
 		currentIndex,
@@ -207,6 +207,7 @@ export default function QuizModal({ visible, quiz, jwt, onClose }: Readonly<Quiz
 				{result ? (
 					<ResultScreen
 						questions={quiz.questions}
+						passingScore={quiz.passingScore || 70}
 						result={result}
 						onRetake={attempt.reset}
 						onClose={onClose}
@@ -319,20 +320,18 @@ function QuestionScreen({
 }
 
 function SubmitError({ attempt }: Readonly<{ attempt: QuizAttempt }>) {
-	const { allAnswered, isSubmitting, remainingSeconds, submit, submitError } = attempt;
+	const { isSubmitting, submit, submitError } = attempt;
 	if (!submitError) return null;
 	return (
 		<View className="gap-2">
 			<Text className="text-sm text-destructive">{submitError}</Text>
-			{remainingSeconds !== 0 || allAnswered ? (
-				<Pressable
-					onPress={() => void submit(true)}
-					disabled={isSubmitting}
-					className="self-start rounded-full border border-input bg-card px-4 py-2 active:bg-muted"
-				>
-					<Text className="text-sm font-semibold text-foreground">Gönderimi tekrar dene</Text>
-				</Pressable>
-			) : null}
+			<Pressable
+				onPress={() => void submit()}
+				disabled={isSubmitting}
+				className="self-start rounded-full border border-input bg-card px-4 py-2 active:bg-muted"
+			>
+				<Text className="text-sm font-semibold text-foreground">Gönderimi tekrar dene</Text>
+			</Pressable>
 		</View>
 	);
 }
@@ -340,11 +339,29 @@ function SubmitError({ attempt }: Readonly<{ attempt: QuizAttempt }>) {
 /** Previous and next; the last question has the submit button instead of next. */
 function QuestionNav({ total, attempt }: Readonly<{ total: number; attempt: QuizAttempt }>) {
 	const colors = useThemeColors();
-	const { allAnswered, currentIndex, go, isSubmitting, remainingSeconds, submit } = attempt;
+	const { allAnswered, currentIndex, go, isSubmitting, remainingSeconds, reset, submit } = attempt;
 	const locked = isSubmitting || remainingSeconds === 0;
 	const submittable = allAnswered && !isSubmitting;
 	return (
 		<View className="items-center gap-3">
+			{!allAnswered && remainingSeconds === 0 ? (
+				<View
+					accessibilityRole="alert"
+					className="items-start gap-3 self-stretch rounded-xl bg-destructive/10 p-4"
+				>
+					<Text className="text-sm leading-5 text-destructive">
+						Süre doldu. Tüm sorular cevaplanmadığı için quiz gönderilemedi.
+					</Text>
+					<Pressable
+						onPress={reset}
+						accessibilityRole="button"
+						className="flex-row items-center gap-2 rounded-full bg-primary px-5 py-3 active:bg-primary/90"
+					>
+						<RotateCcw size={16} color={colors.primaryForeground} />
+						<Text className="text-sm font-semibold text-primary-foreground">Tekrar Dene</Text>
+					</Pressable>
+				</View>
+			) : null}
 			{!allAnswered && remainingSeconds !== 0 ? (
 				<View className="flex-row items-center gap-1.5">
 					<AlertCircle size={14} color={colors.warning} />
@@ -464,11 +481,14 @@ function OptionRow({
 
 function ResultScreen({
 	questions,
+	passingScore,
 	result,
 	onRetake,
 	onClose,
 }: Readonly<{
 	questions: ApiQuestion[];
+	/** Percent. */
+	passingScore: number;
 	result: QuizResult;
 	onRetake: () => void;
 	onClose: () => void;
@@ -503,15 +523,17 @@ function ResultScreen({
 					<Text className="text-center text-muted-foreground">
 						{result.passed
 							? 'Quizi başarıyla tamamladınız!'
-							: `Geçmek için gerekli puana ulaşamadınız. Puanınız %${result.percentage.toFixed(1)}`}
+							: `Geçmek için %${passingScore} gerekli. Puanınız %${result.percentage.toFixed(1)}`}
 					</Text>
 				</View>
 			</Reveal>
 
+			<Kazanc puan={result.puan} onLeave={onClose} />
+
 			<View className="flex-row flex-wrap gap-3">
 				<StatTile
 					value={`${result.percentage.toFixed(1)}%`}
-					label="Final Puan"
+					label="Başarı"
 					tone="primary"
 					delay={70}
 				/>
@@ -524,7 +546,7 @@ function ResultScreen({
 				/>
 				<StatTile
 					value={`${result.earnedPoints}/${result.totalPoints}`}
-					label="Puan"
+					label="Doğru / soru"
 					tone="primary"
 					delay={220}
 				/>
