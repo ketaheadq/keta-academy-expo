@@ -60,6 +60,9 @@ export function toAppRoute(link?: string | null): string | null {
 	// A grade's page, and a grade and subject's, on the website: the same list here, filtered.
 	const grade = /^\/dersler\/(\d{1,2})-sinif(?:\/([^/]+))?\/?$/.exec(path);
 	if (grade) return `/courses?sinif=${grade[1]}${grade[2] ? `&ders=${grade[2]}` : ''}`;
+	// A lesson's own page on the website: the course's screen here, opened on that lesson.
+	const lesson = /^\/dersler\/([^/]+)\/([^/]+)\/?$/.exec(path);
+	if (lesson) return `/courses/${lesson[1]}?ders_ismi=${lesson[2]}`;
 	const course = /^\/(?:dersler|kurslar)(\/.*)?$/.exec(path);
 	if (course) return `/courses${course[1] ?? ''}${suffix}`;
 	if (path.startsWith('/blog/')) return `/sayfalar/${path.slice('/blog/'.length)}${suffix}`;

@@ -152,7 +152,7 @@ export default function CourseDetailScreen() {
 
 	const shareLesson = () => {
 		if (!current) return;
-		const url = `${SITE_ORIGIN}/dersler/${encodeURIComponent(slug)}?ders_ismi=${encodeURIComponent(current.slug)}`;
+		const url = `${SITE_ORIGIN}/dersler/${encodeURIComponent(slug)}/${encodeURIComponent(current.slug)}`;
 		// Closing the share sheet is not an error.
 		Share.share({ message: `${current.title} — ${url}` }).catch(() => {});
 	};
