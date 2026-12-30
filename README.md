@@ -208,10 +208,10 @@ Four tabs (`Ana Sayfa`, `Dersler`, `Blog`, `Profil`) plus a stack screen per web
 | `/hosgeldin` | `/hosgeldin` (grade and goal, after a first sign-in) |
 | `/ayarlar` | `/ayarlar` (username, e-mail with a code sent to it, grade and goal, password, a copy of the member's data) |
 | `/hesabi-sil` | the "Hesabı sil" block of `/ayarlar`: the member deletes their account in the app |
-| `/sayfalar` | `/sayfalar` |
-| `/sayfalar/[slug]` | `/sayfalar/[slug]` (taban puanları / videolar / bloglar) |
-| `/sayfalar/[slug]/[subSlug]` | `/sayfalar/[slug]/[subSlug]` (a blog post has its contents list, a surprise question for members at the end, sharing and what to read next) |
-| `/blog` | blogs, otherwise reached via `/sayfalar/[slug]` |
+| `/sayfalar` | `/blog` |
+| `/sayfalar/[slug]` | `/blog/[slug]` (taban puanları / videolar / bloglar) |
+| `/sayfalar/[slug]/[subSlug]` | `/blog/[slug]/[subSlug]` (a blog post has its contents list, a surprise question for members at the end, sharing and what to read next) |
+| `/blog` | blogs, otherwise reached via `/sayfalar/[slug]` (web: `/blog/[slug]`) |
 | `/sikca-sorulan-sorular` | `/sikca-sorulan-sorular` |
 | `/iletisim` | `/iletisim` (with the contact form) |
 | `/gizlilik-politikasi`, `/hizmet-sartlari` | same |

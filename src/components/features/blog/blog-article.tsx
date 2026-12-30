@@ -134,7 +134,7 @@ export function BlogArticle({
 			<View className="px-4">
 				{finished ? <BlogSurpriz documentId={blog.documentId} /> : null}
 				<ApplyIt blog={blog} pageSlug={page.slug} />
-				<BlogShare url={`${SITE_ORIGIN}/sayfalar/${page.slug}/${blog.slug}`} title={blog.title} />
+				<BlogShare url={`${SITE_ORIGIN}/blog/${page.slug}/${blog.slug}`} title={blog.title} />
 				<View className="mt-6 flex-row gap-4 rounded-3xl border border-border bg-card p-5">
 					<BrandMark size={44} />
 					<View className="flex-1">

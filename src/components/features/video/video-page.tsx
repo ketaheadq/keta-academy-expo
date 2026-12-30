@@ -20,7 +20,7 @@ export function VideoPage({ video }: Readonly<{ video: ApiVideo }>) {
 
 	const current = allVideos[Math.min(currentIndex, allVideos.length - 1)] ?? video;
 	const youtubeId = extractYouTubeVideoId(current.href);
-	const webUrl = `https://ketalearn.cloud/sayfalar/${video.page?.slug ?? ''}/${current.slug}`;
+	const webUrl = `https://ketalearn.cloud/blog/${video.page?.slug ?? ''}/${current.slug}`;
 
 	const share = () => {
 		Share.share({ message: `${current.title} — ${webUrl}` }).catch(() => {});
