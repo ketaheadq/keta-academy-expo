@@ -193,8 +193,8 @@ Four tabs (`Ana Sayfa`, `Dersler`, `Blog`, `Profil`) plus a stack screen per web
 | Screen | Web equivalent |
 | --- | --- |
 | `/` | `/` (home: free-exam button and grade chips, slider, shortcuts to the member's grade, saved reports, exams, yazılı, courses, guides, parents) |
-| `/courses` | `/kurslar` (the search also finds lessons inside the courses) |
-| `/courses/[slug]` | `/kurslar/[slug]` (lesson player + quiz, sharing a lesson) |
+| `/courses` | `/dersler` (the search also finds lessons inside the courses) |
+| `/courses/[slug]` | `/dersler/[slug]` (lesson player + quiz, sharing a lesson) |
 | `/konular/[slug]` | `/konular/[slug]` |
 | `/derslerim` | `/derslerim` (points and weekly goal, inviting a friend, started courses, exam results) |
 | `/davet/[kod]` | `/davet/[kod]`: remembers who invited the student, then opens `/kayit-ol` |

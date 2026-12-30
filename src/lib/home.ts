@@ -17,7 +17,7 @@ export const DEFAULT_SLIDES: Slide[] = [
 		baslik: 'Ders izle',
 		altMetin: 'Konu anlatımları ve soru çözümleri. Kaldığın yerden devam et.',
 		butonYazisi: 'Derslere git',
-		link: '/kurslar',
+		link: '/dersler',
 		gorselUrl: null,
 	},
 	{

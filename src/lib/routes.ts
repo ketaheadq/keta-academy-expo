@@ -31,7 +31,8 @@ export const SITE_ORIGIN = 'https://ketalearn.cloud';
 
 /**
  * Maps a web-app path (what editors type in the admin panel into `link` fields) onto the equivalent
- * expo-router route. The course listing is a tab named `courses`, so `/kurslar` needs rewriting;
+ * expo-router route. The course listing is a tab named `courses`, so `/dersler`
+ * (`/kurslar` until December 2026, still in older links) needs rewriting;
  * every other web path has a native screen at the same path.
  */
 export function toAppRoute(link?: string | null): string | null {
@@ -54,8 +55,8 @@ export function toAppRoute(link?: string | null): string | null {
 	const suffix = suffixIndex === -1 ? '' : link.slice(suffixIndex);
 	// Files the website serves (sample report PDF) have no screen in the app.
 	if (/\.pdf$/i.test(path)) return `${SITE_ORIGIN}${link}`;
-	if (path === '/kurslar') return `/courses${suffix}`;
-	if (path.startsWith('/kurslar/')) return `/courses/${path.slice('/kurslar/'.length)}${suffix}`;
+	const course = /^\/(?:dersler|kurslar)(\/.*)?$/.exec(path);
+	if (course) return `/courses${course[1] ?? ''}${suffix}`;
 	return link;
 }
 
