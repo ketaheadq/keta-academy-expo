@@ -7,6 +7,9 @@ const USERNAME_MIN = 3;
 export const USERNAME_MAX = 30;
 export const PASSWORD_MIN = 6;
 
+/** How long an e-mailed verification code can be used. */
+export const EPOSTA_KODU_DAKIKA = 15;
+
 /**
  * What is wrong with a new username, in Turkish, or null. No "@": sign-in looks a member up by
  * e-mail or username, so a name shaped like an address could stand in for someone else's.
@@ -34,6 +37,8 @@ export function isEmail(value: string): boolean {
 export type AccountSummary = {
 	username: string;
 	email: string;
+	/** The member showed the address is theirs: a code sent to it, or a Google sign-in. */
+	epostaDogrulandi: boolean;
 	/** False for accounts made with Google: there is no password to ask for or change. */
 	sifreVar: boolean;
 	/** The shared demo learner: its name, password and the account itself cannot be changed. */
@@ -57,6 +62,8 @@ export function accountProblem(error: unknown): string {
 		if (error.status === 401) return 'Oturumunun süresi dolmuş. Tekrar giriş yap.';
 		// The one reason the API gives in English.
 		if (/current password/i.test(error.message)) return 'Mevcut şifren hatalı.';
+		// 502: the e-mail with the code could not be sent, and the API says so in Turkish.
+		if (error.status === 502 && error.message) return error.message;
 		if (error.status < 500 && error.status !== 404 && error.message) return error.message;
 	}
 	return 'İşlem tamamlanamadı. Bağlantını kontrol edip tekrar dene.';
@@ -80,10 +87,28 @@ export async function renameAccount(jwt: string, username: string): Promise<stri
 	return (await call<{ username: string }>(jwt, 'hesap', { method: 'PUT', body })).username;
 }
 
-/** Moves the account to another e-mail address; the current password is the proof. */
-export async function changeEmail(jwt: string, email: string, password: string): Promise<string> {
+/**
+ * First step of moving the account to another e-mail address: the current password is checked
+ * and a code goes to the new address. Returns that address; `confirmEmailCode` finishes the move.
+ */
+export async function requestEmailChange(
+	jwt: string,
+	email: string,
+	password: string,
+): Promise<string> {
 	const body = JSON.stringify({ email, password });
-	return (await call<{ email: string }>(jwt, 'hesap', { method: 'PUT', body })).email;
+	return (await call<{ bekleyen: string }>(jwt, 'hesap', { method: 'PUT', body })).bekleyen;
+}
+
+/** E-mails a code to the account's own address, to verify it. */
+export async function sendEmailCode(jwt: string): Promise<void> {
+	await call(jwt, 'hesap/eposta-kodu', { method: 'POST' });
+}
+
+/** Confirms the newest code. Returns the account's (now verified) address. */
+export async function confirmEmailCode(jwt: string, kod: string): Promise<string> {
+	const body = JSON.stringify({ kod });
+	return (await call<{ email: string }>(jwt, 'hesap/eposta-kodu', { method: 'PUT', body })).email;
 }
 
 /** Changes the password and returns the new session, which replaces the old one. */
