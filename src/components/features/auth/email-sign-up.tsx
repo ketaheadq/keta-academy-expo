@@ -8,7 +8,7 @@ import {
 	FormMessage,
 	NEW_PASSWORD_INPUT,
 } from '@/components/shared/form';
-import { isEmail, PASSWORD_MIN, USERNAME_MAX, usernameProblem } from '@/lib/account';
+import { isEmail, PASSWORD_MIN, sendEmailCode, USERNAME_MAX, usernameProblem } from '@/lib/account';
 import { HESAP_METNI_SURUMU } from '@/lib/account-consent';
 import { signUpWithEmail } from '@/lib/auth';
 import { useAuthStore } from '@/stores/auth-store';
@@ -22,14 +22,21 @@ function formProblem(username: string, email: string, password: string): string 
 	return null;
 }
 
-/** A new account with an e-mail address and a password; it is open right away. */
+/** A new account's session and address, once a code has been e-mailed to that address. */
+export type SentCode = { jwt: string; email: string };
+
+/**
+ * A new account with an e-mail address and a password. It is open right away; a code to verify
+ * the address is e-mailed as well.
+ */
 export function EmailSignUp({
 	requireConsent,
 	onSignedUp,
 }: Readonly<{
 	/** Whether the account texts are accepted; shows what is missing when they are not. */
 	requireConsent: () => Promise<boolean>;
-	onSignedUp: () => void;
+	/** Null when the code could not be sent: the member can ask for one in the settings. */
+	onSignedUp: (code: SentCode | null) => void;
 }>) {
 	const setAuth = useAuthStore((state) => state.setAuth);
 	const [username, setUsername] = useState('');
@@ -51,13 +58,19 @@ export function EmailSignUp({
 		}
 		setBusy(true);
 		const result = await signUpWithEmail({ username, email, password, onay: HESAP_METNI_SURUMU });
-		setBusy(false);
 		if ('message' in result) {
+			setBusy(false);
 			setProblem(result.message);
 			return;
 		}
-		setAuth(result.jwt, result.user);
-		onSignedUp();
+		const { jwt, user } = result;
+		setAuth(jwt, user);
+		const sent = await sendEmailCode(jwt).then(
+			() => true,
+			() => false,
+		);
+		setBusy(false);
+		onSignedUp(sent ? { jwt, email: user.email } : null);
 	};
 
 	return (

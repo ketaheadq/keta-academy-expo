@@ -1,11 +1,14 @@
 import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, GraduationCap, HelpCircle, Sparkles, Trophy, Users } from 'lucide-react-native';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { EmailSignUp } from '@/components/features/auth/email-sign-up';
+import { EmailSignUp, type SentCode } from '@/components/features/auth/email-sign-up';
+import { EmailCode } from '@/components/features/settings/email-code';
 import { AccountConsentFields, useAccountConsent } from '@/components/shared/account-consent';
 import { BrandMark } from '@/components/shared/brand-mark';
 import { FORM_SCROLL } from '@/components/shared/form';
 import { useAsync } from '@/hooks/use-async';
+import { sendEmailCode } from '@/lib/account';
 import { HESAP_METNI_SURUMU } from '@/lib/account-consent';
 import { readDavet } from '@/lib/davet';
 import { afterSignInPath } from '@/lib/onboarding';
@@ -43,6 +46,40 @@ const BENEFITS = [
 	'Deneme sonuçlarınız tek yerde',
 ];
 
+/** After an e-mail sign-up: the account is open, its address still needs the code sent to it. */
+function VerifyStep({ code, onDone }: Readonly<{ code: SentCode; onDone: () => void }>) {
+	return (
+		<ScrollView
+			testID="sign-up-verify"
+			className="flex-1"
+			contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+			{...FORM_SCROLL}
+		>
+			<View className="gap-5 rounded-3xl border border-border bg-card p-5">
+				<View className="gap-1">
+					<Text
+						accessibilityRole="header"
+						className="font-display text-xl tracking-tight text-foreground"
+					>
+						Hesabın açıldı. E-postanı doğrula
+					</Text>
+					<Text className="text-sm leading-5 text-muted-foreground">
+						Şimdi geçersen sonra Ayarlar'dan doğrulayabilirsin.
+					</Text>
+				</View>
+				<EmailCode
+					jwt={code.jwt}
+					email={code.email}
+					resend={() => sendEmailCode(code.jwt)}
+					onConfirmed={onDone}
+					onCancel={onDone}
+					cancelLabel="Şimdilik geç"
+				/>
+			</View>
+		</ScrollView>
+	);
+}
+
 export default function SignUpScreen() {
 	const router = useRouter();
 	const { returnTo: requestedReturnTo } = useLocalSearchParams<{ returnTo?: string }>();
@@ -54,6 +91,7 @@ export default function SignUpScreen() {
 	// A new account always asks, even on a device that agreed before.
 	const consent = useAccountConsent();
 	const { data: davet } = useAsync(readDavet);
+	const [code, setCode] = useState<SentCode | null>(null);
 
 	const leave = () => {
 		const auth = useAuthStore.getState();
@@ -64,6 +102,15 @@ export default function SignUpScreen() {
 		if (!(await consent.require())) return;
 		if (await signInWithGoogle(returnTo, HESAP_METNI_SURUMU)) leave();
 	};
+
+	if (code) {
+		return (
+			<View className="flex-1">
+				<Stack.Screen options={{ title: 'Kayıt Ol' }} />
+				<VerifyStep code={code} onDone={leave} />
+			</View>
+		);
+	}
 
 	return (
 		<View className="flex-1">
@@ -157,7 +204,10 @@ export default function SignUpScreen() {
 						<View className="h-px flex-1 bg-border" />
 					</View>
 
-					<EmailSignUp requireConsent={consent.require} onSignedUp={leave} />
+					<EmailSignUp
+						requireConsent={consent.require}
+						onSignedUp={(sent) => (sent ? setCode(sent) : leave())}
+					/>
 
 					<View className="mt-5 border-t border-border pt-4">
 						<Text className="mb-3 text-sm font-semibold text-foreground">

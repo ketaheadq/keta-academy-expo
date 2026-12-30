@@ -17,6 +17,7 @@ export function EmailCode({
 	resend,
 	onConfirmed,
 	onCancel,
+	cancelLabel = 'Vazgeç',
 }: Readonly<{
 	jwt: string;
 	email: string;
@@ -24,6 +25,7 @@ export function EmailCode({
 	/** Gets the address the account has now. */
 	onConfirmed: (email: string) => void;
 	onCancel: () => void;
+	cancelLabel?: string;
 }>) {
 	const [code, setCode] = useState('');
 	const checking = useSaving();
@@ -74,7 +76,7 @@ export function EmailCode({
 				busy={sending.busy}
 				disabled={checking.busy}
 			/>
-			<FormButton outline label="Vazgeç" onPress={onCancel} disabled={checking.busy} />
+			<FormButton outline label={cancelLabel} onPress={onCancel} disabled={checking.busy} />
 		</View>
 	);
 }

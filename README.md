@@ -236,7 +236,7 @@ What to build next in the app, in order. It follows the website's [feature roadm
 - [x] **"Bu soruda hata var" button** in the exam runner and on the result screen (2026-12-29): question number, reason and a short note only. Same endpoint as the website.
 - [x] **What the website had and the app did not** (2026-12-29): points with the weekly goal and invitations, account settings, e-mail sign-up, the contact form, the blog's filters, contents list, surprise question and sharing, the exam's PDF without an account, corrections on the exam page, and the teacher's free call after the report.
 - [x] **Lesson search, video channels, questions per topic** (2026-12-30): the search on Dersler also finds lessons in every course, a lesson names the YouTube channel its video is from, and a written-exam page shows how many questions each topic has with the lessons to watch. They need the website version with `lesson-search`, `…/channel` and `…/topics` under `/api/mobile`; against an older one the app shows what it showed before.
-- [x] **E-mail addresses are verified with a code** (2026-12-30): in Ayarlar a member verifies their address, or moves the account to another one, with the six-digit code sent to it (`src/components/features/settings/email-code.tsx`). Sign-up in the app doesn't ask for the code yet; the website's does.
+- [x] **E-mail addresses are verified with a code** (2026-12-30): in Ayarlar a member verifies their address, or moves the account to another one, with the six-digit code sent to it (`src/components/features/settings/email-code.tsx`). E-mail sign-up asks for the code too, and the step can be skipped.
 - [x] **The report is shared from the system share sheet** (2026-12-29).
 
 ### 🟡 Next
@@ -295,7 +295,7 @@ There is no separate backend server: the website (`../frontend`, Next.js on Verc
 | --- | --- | --- |
 | Public content: courses, lessons, subjects, pages, blog, tutors, home slides, legal texts | `GET /api/mobile/…` | `src/lib/api.ts`, `src/lib/home.ts` |
 | Sign-in (Google, e-mail), the signed-in user, their grade and goal | `GET /api/auth/google`, `POST /api/auth/local`, `GET /api/users/me`, `PUT /api/profil` | `src/lib/auth.ts` |
-| E-mail sign-up | `POST /api/auth/local/register` | `src/lib/auth.ts` |
+| E-mail sign-up, the code that verifies the address | `POST /api/auth/local/register`, `/api/hesap/eposta-kodu` | `src/lib/auth.ts`, `src/lib/account.ts` |
 | Account settings, a copy of the data, deleting the account | `/api/hesap…` | `src/lib/account.ts` |
 | Points, weekly goal, invitations | `/api/puan` | `src/lib/puan.ts`, `src/lib/davet.ts` |
 | The surprise question at the end of a blog post | `/api/blog-sorusu/<documentId>` | `src/lib/puan.ts` |
