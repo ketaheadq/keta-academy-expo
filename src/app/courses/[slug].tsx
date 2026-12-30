@@ -25,13 +25,14 @@ import {
 	type ApiQuiz,
 	getCourse,
 	getCourseLessons,
+	getLessonChannel,
 	getUserLessonProgress,
 	mediaUrl,
 	startCourse,
 	updateLessonProgress,
 } from '@/lib/api';
 import { getLessonExams } from '@/lib/deneme';
-import { appHref, SITE_ORIGIN, withAppReturn } from '@/lib/routes';
+import { appHref, openExternalUrl, SITE_ORIGIN, withAppReturn } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
 import { cn, formatDuration } from '@/lib/utils';
 import { dersPath, sinifLabel, yaziliForCourse, yaziliLabel, yaziliPath } from '@/lib/yazili';
@@ -174,6 +175,7 @@ export default function CourseDetailScreen() {
 					{current ? (
 						<Reveal key={current.documentId} delay={40}>
 							<LessonCard
+								courseSlug={course.slug}
 								lesson={current}
 								exam={exam}
 								index={currentIndex}
@@ -256,8 +258,40 @@ function SignInNote({ onSignIn }: Readonly<{ onSignIn: () => void }>) {
 	);
 }
 
+/** Whose video it is: most lesson videos belong to other teachers' channels. */
+function VideoCredit({
+	courseSlug,
+	lessonSlug,
+}: Readonly<{ courseSlug: string; lessonSlug: string }>) {
+	// The lesson card is remounted per lesson, so this is never another lesson's channel.
+	const { data: channel } = useAsync(
+		() => getLessonChannel(courseSlug, lessonSlug).catch(() => null),
+		[courseSlug, lessonSlug],
+	);
+	return (
+		<Text testID="video-credit" className="mt-2 text-xs leading-5 text-muted-foreground">
+			{channel ? (
+				<>
+					Video:{' '}
+					<Text
+						accessibilityRole="link"
+						className="font-semibold text-foreground underline"
+						onPress={() => openExternalUrl(channel.url)}
+					>
+						{channel.name}
+					</Text>{' '}
+					(YouTube). Hakları kanal sahibine aittir.
+				</>
+			) : (
+				'Video, yayınlandığı YouTube kanalından gösterilir; hakları kanal sahibine aittir.'
+			)}
+		</Text>
+	);
+}
+
 /** The open lesson: video, text, attachments, its exam and quiz. `children` is the completion button. */
 function LessonCard({
+	courseSlug,
 	lesson,
 	exam,
 	index,
@@ -269,6 +303,7 @@ function LessonCard({
 	onShare,
 	children,
 }: Readonly<{
+	courseSlug: string;
 	lesson: CourseLink['lesson'];
 	exam?: CourseData['exams'][string];
 	index: number;
@@ -301,9 +336,7 @@ function LessonCard({
 					)}
 					<Text className="mt-1 text-muted-foreground">{lesson.description}</Text>
 					{lesson.videoURL ? (
-						<Text className="mt-2 text-xs text-muted-foreground">
-							Video, yayınlandığı YouTube kanalından gösterilir; hakları kanal sahibine aittir.
-						</Text>
+						<VideoCredit courseSlug={courseSlug} lessonSlug={lesson.slug} />
 					) : null}
 				</View>
 

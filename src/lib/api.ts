@@ -473,6 +473,47 @@ export async function getCourseLessons(courseSlug: string): Promise<ApiCourseLes
 	return [...links].sort((a, b) => a.order - b.order);
 }
 
+/** Who published a lesson video: the channel's name and its page on YouTube. */
+export type VideoChannel = { name: string; url: string };
+
+/** The channel of a lesson's video; null when YouTube names none. */
+export function getLessonChannel(courseSlug: string, lessonSlug: string) {
+	return content<VideoChannel>(
+		`courses/${segment(courseSlug)}/lessons/${segment(lessonSlug)}/channel`,
+	);
+}
+
+/** One lesson that matched a search, with the course it is taught in. */
+export type LessonHit = {
+	key: string;
+	lessonTitle: string;
+	lessonSlug: string;
+	courseTitle: string;
+	courseSlug: string;
+	subject: { title: string; slug: string } | null;
+	grades: number[];
+};
+
+/** Lessons of every course whose title contains the text ("ucgen" also finds "Üçgen"). */
+export async function searchLessons(text: string): Promise<LessonHit[]> {
+	if (text.length < 2) return [];
+	return (await content<LessonHit[]>(`lesson-search?q=${segment(text)}`)) ?? [];
+}
+
+/** A topic of a yazılı: how many questions its exams ask on it, and the lessons that teach it. */
+export type YaziliKonu = {
+	ad: string;
+	slug: string;
+	soru: number;
+	/** `href` is the lesson's address on the website. */
+	dersler: { title: string; href: string }[];
+};
+
+export async function getYaziliTopics(sinif: string, ders: string, yazili: string) {
+	const path = [sinif, ders, yazili].map(segment).join('/');
+	return (await content<YaziliKonu[]>(`yazili/${path}/topics`)) ?? [];
+}
+
 export function getSubjects() {
 	return requiredContent<ApiSubject[]>('subjects');
 }

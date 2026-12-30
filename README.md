@@ -193,7 +193,7 @@ Four tabs (`Ana Sayfa`, `Dersler`, `Blog`, `Profil`) plus a stack screen per web
 | Screen | Web equivalent |
 | --- | --- |
 | `/` | `/` (home: free-exam button and grade chips, slider, shortcuts to the member's grade, saved reports, exams, yazılı, courses, guides, parents) |
-| `/courses` | `/kurslar` |
+| `/courses` | `/kurslar` (the search also finds lessons inside the courses) |
 | `/courses/[slug]` | `/kurslar/[slug]` (lesson player + quiz, sharing a lesson) |
 | `/konular/[slug]` | `/konular/[slug]` |
 | `/derslerim` | `/derslerim` (points and weekly goal, inviting a friend, started courses, exam results) |
@@ -235,7 +235,7 @@ What to build next in the app, in order. It follows the website's [feature roadm
 - [x] **Drawing on exam questions and the pen animations** (2026-12-29), as on the website but for touch: one finger draws, two scroll, circling an option picks it. See "Drawing on a question" in `DESIGN.md`.
 - [x] **"Bu soruda hata var" button** in the exam runner and on the result screen (2026-12-29): question number, reason and a short note only. Same endpoint as the website.
 - [x] **What the website had and the app did not** (2026-12-29): points with the weekly goal and invitations, account settings, e-mail sign-up, the contact form, the blog's filters, contents list, surprise question and sharing, the exam's PDF without an account, corrections on the exam page, and the teacher's free call after the report.
-- [ ] **Three things that need the website's API first:** searching the lessons of a course by topic (`frontend/src/lib/lesson-search.ts`), the YouTube channel's name under a video, and the number of questions per topic on a written-exam page (`frontend/src/lib/yazili-server.ts`).
+- [x] **Lesson search, video channels, questions per topic** (2026-12-30): the search on Dersler also finds lessons in every course, a lesson names the YouTube channel its video is from, and a written-exam page shows how many questions each topic has with the lessons to watch. They need the website version with `lesson-search`, `…/channel` and `…/topics` under `/api/mobile`; against an older one the app shows what it showed before.
 - [x] **The report is shared from the system share sheet** (2026-12-29).
 
 ### 🟡 Next

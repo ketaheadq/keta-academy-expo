@@ -3,12 +3,14 @@ import { useScrollToTop } from 'expo-router/react-navigation';
 import { BookOpen, GraduationCap, SlidersHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { LessonResults } from '@/components/features/course/lesson-results';
 import { CourseCard } from '@/components/shared/course-card';
 import { Reveal } from '@/components/shared/motion';
 import { SearchField } from '@/components/shared/search-field';
 import { CardSkeletonList } from '@/components/shared/skeleton';
 import { EmptyState } from '@/components/shared/states';
 import { useCourseProgress } from '@/hooks/use-course-progress';
+import { useLessonSearch } from '@/hooks/use-lesson-search';
 import { type ApiCourse, getPublishedCourses } from '@/lib/api';
 import { selectionFeedback } from '@/lib/haptics';
 import { invalidateRequestCache } from '@/lib/request-cache';
@@ -145,6 +147,13 @@ export default function CoursesScreen() {
 		});
 	}, [courses, query, grade, subject]);
 
+	const { lessons: lessonHits, searching } = useLessonSearch(query);
+	const lessons = lessonHits.filter(
+		(hit) =>
+			(grade === ALL_GRADES || hit.grades.includes(gradeNumber(grade) ?? 0)) &&
+			(subject === ALL_SUBJECTS || hit.subject?.title === subject),
+	);
+
 	const activeFilters = (grade !== ALL_GRADES ? 1 : 0) + (subject !== ALL_SUBJECTS ? 1 : 0);
 	const narrowed = activeFilters > 0 || query.trim().length > 0;
 	const clearAll = () => {
@@ -217,20 +226,26 @@ export default function CoursesScreen() {
 						<CourseCount
 							shown={filtered.length}
 							total={courses.length}
+							lessons={lessons.length}
 							narrowed={narrowed}
 							onClear={clearAll}
 						/>
 					)}
+
+					{lessons.length ? <LessonResults key={query.trim()} lessons={lessons} /> : null}
 				</View>
 			}
 			ListEmptyComponent={
-				<CourseListEmpty
-					loading={loading}
-					failed={failed}
-					narrowed={narrowed}
-					onRetry={retry}
-					onClear={clearAll}
-				/>
+				// Lessons found are above; without them the list isn't empty until the search answers.
+				lessons.length && !loading && !failed ? undefined : (
+					<CourseListEmpty
+						loading={loading || (searching && !failed && courses.length > 0)}
+						failed={failed}
+						narrowed={narrowed}
+						onRetry={retry}
+						onClear={clearAll}
+					/>
+				)
 			}
 			renderItem={({ item }) => (
 				<CourseCard
@@ -295,13 +310,22 @@ function GradeSuggestion({
 function CourseCount({
 	shown,
 	total,
+	lessons,
 	narrowed,
 	onClear,
-}: Readonly<{ shown: number; total: number; narrowed: boolean; onClear: () => void }>) {
+}: Readonly<{
+	shown: number;
+	total: number;
+	/** Lessons the search found in any course. */
+	lessons: number;
+	narrowed: boolean;
+	onClear: () => void;
+}>) {
 	return (
 		<View className="min-h-8 flex-row items-center justify-between">
 			<Text testID="courses-count" className="text-sm text-muted-foreground">
 				{narrowed ? `${shown} / ${total} ders` : `${total} ders`}
+				{lessons ? ` · ${lessons} konu` : ''}
 			</Text>
 			{narrowed ? (
 				<Pressable

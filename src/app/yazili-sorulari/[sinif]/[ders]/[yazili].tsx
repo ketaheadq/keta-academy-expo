@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { DenemeCard } from '@/components/features/deneme/deneme-card';
 import {
 	InlineLink,
+	KonuDagilimi,
 	LinkChip,
 	Section,
 	SoruOnizleme,
@@ -28,6 +29,7 @@ import {
 	type YaziliGroup,
 	yaziliDonemi,
 	yaziliFullLabel,
+	yaziliKonulari,
 	yaziliLabel,
 	yaziliPath,
 } from '@/lib/yazili';
@@ -44,14 +46,16 @@ async function loadYazili(params: { sinif: string; ders: string; yazili: string 
 	const catalog = await getYaziliCatalog();
 	const group = catalog.find((entry) => sameYazili(entry, wanted));
 	if (!group) return null;
-	const [course, detail] = await Promise.all([
+	const [course, detail, topics] = await Promise.all([
 		findCourse(sinif, params.ders),
 		getDeneme(group.denemeler[0].slug).catch(() => null),
+		yaziliKonulari(group),
 	]);
 	const sameGrade = catalog.filter((other) => other.sinif === sinif && other !== group);
 	return {
 		group,
 		course,
+		topics,
 		questions: detail?.sorular ?? [],
 		sameSubject: sameGrade.filter((other) => other.dersSlug === group.dersSlug),
 		sameTerm: sameGrade.filter(
@@ -130,6 +134,7 @@ function HowItWorks({ minutes }: Readonly<{ minutes: number }>) {
 function YaziliPage({
 	group,
 	course,
+	topics,
 	questions,
 	sameSubject,
 	sameTerm,
@@ -163,7 +168,19 @@ function YaziliPage({
 				))}
 			</View>
 
-			{group.konular.length ? (
+			{topics.length ? (
+				<Section title="Konulara göre soru dağılımı">
+					<Text className="mb-4 leading-relaxed text-muted-foreground">
+						Seviye tespit {group.denemeler.length > 1 ? 'sınavlarındaki' : 'sınavındaki'}{' '}
+						{topics.reduce((total, konu) => total + konu.soru, 0)} sorunun konulara dağılımı ve
+						çalışırken izleyebileceğin ücretsiz dersler. Bu, KetaLearn sınavının dağılımıdır; kesin
+						kapsam için okulunun konu soru dağılım tablosuna da bak.
+					</Text>
+					<KonuDagilimi konular={topics} />
+				</Section>
+			) : null}
+
+			{!topics.length && group.konular.length ? (
 				<Section title="Bu yazılıda çıkan konular">
 					<TopicList topics={group.konular.map((konu) => konu.ad)} />
 					<Text className="mt-3 text-sm text-muted-foreground">

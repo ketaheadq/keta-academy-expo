@@ -6,9 +6,11 @@ import { MediaImage } from '@/components/features/deneme/media-image';
 import { SHADOW_FLOAT } from '@/components/shared/fx';
 import { PenFrame } from '@/components/shared/pen';
 import { RichText } from '@/components/shared/rich-text';
+import type { YaziliKonu } from '@/lib/api';
 import type { Soru } from '@/lib/deneme';
-import { appHref } from '@/lib/routes';
+import { appHref, toAppRoute } from '@/lib/routes';
 import { useThemeColors } from '@/lib/theme';
+import { cn } from '@/lib/utils';
 import { type YaziliGroup, yaziliDonemi, yaziliLabel, yaziliPath } from '@/lib/yazili';
 
 export function Section({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
@@ -105,6 +107,35 @@ export function TopicList({ topics }: Readonly<{ topics: string[] }>) {
 				<View key={topic} className="flex-row gap-2">
 					<Text className="text-muted-foreground">•</Text>
 					<Text className="flex-1 leading-relaxed text-muted-foreground">{topic}</Text>
+				</View>
+			))}
+		</View>
+	);
+}
+
+/** Each topic with its number of questions and the lessons to watch for it. */
+export function KonuDagilimi({ konular }: Readonly<{ konular: YaziliKonu[] }>) {
+	const router = useRouter();
+	return (
+		<View testID="yazili-topics" className="rounded-2xl border border-border bg-card">
+			{konular.map((konu, index) => (
+				<View key={konu.slug} className={cn('px-4 py-3.5', index && 'border-t border-border')}>
+					<View className="flex-row items-baseline justify-between gap-4">
+						<Text className="flex-1 font-semibold text-foreground">{konu.ad}</Text>
+						<Text className="text-sm font-medium text-muted-foreground">{konu.soru} soru</Text>
+					</View>
+					{konu.dersler.map((ders) => (
+						<Pressable
+							key={ders.href}
+							testID="yazili-topic-lesson"
+							onPress={() => router.push(appHref(toAppRoute(ders.href) ?? '/courses'))}
+							accessibilityRole="link"
+							hitSlop={{ left: 8, right: 8 }}
+							className="min-h-9 justify-center active:opacity-70"
+						>
+							<Text className="text-sm text-foreground underline">{ders.title}</Text>
+						</Pressable>
+					))}
 				</View>
 			))}
 		</View>

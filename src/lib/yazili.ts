@@ -1,4 +1,4 @@
-import { type ApiCourse, getPublishedCourses } from '@/lib/api';
+import { type ApiCourse, getPublishedCourses, getYaziliTopics } from '@/lib/api';
 import { type DenemeSummary, getDenemeler } from '@/lib/deneme';
 
 /**
@@ -8,8 +8,9 @@ import { type DenemeSummary, getDenemeler } from '@/lib/deneme';
  * are already named that way ("9. Sınıf Matematik – 1. Dönem 2. Yazılı Seviye Tespit Sınavı"),
  * so the grade, subject, term and exam number are read from each exam's title and slug; no
  * extra field has to be filled in. Mirrors frontend/src/lib/yazili.ts and yazili-server.ts; the
- * catalog is grouped here, from the public exam list. An exam whose title names no term and exam number (an LGS
- * style exam, say) simply has no yazılı page.
+ * catalog is grouped here, from the public exam list; the questions per topic come from the API.
+ * An exam whose title names no term and exam number (an LGS style exam, say) simply has no yazılı
+ * page.
  */
 
 export const YAZILI_BASE_PATH = '/yazili-sorulari';
@@ -180,6 +181,10 @@ export async function getYaziliCatalog(): Promise<YaziliGroup[]> {
 
 export const sameYazili = (a: Omit<Yazili, 'ders'>, b: Omit<Yazili, 'ders'>) =>
 	groupKey(a) === groupKey(b);
+
+/** The topics of a yazılı by question count. Empty when they can't be read: the page still works. */
+export const yaziliKonulari = (y: Omit<Yazili, 'ders'>) =>
+	getYaziliTopics(sinifSegment(y.sinif), y.dersSlug, yaziliSegment(y)).catch(() => []);
 
 const gradeOf = (title: string | null | undefined) => Number(/\d+/.exec(title ?? '')?.[0]);
 
